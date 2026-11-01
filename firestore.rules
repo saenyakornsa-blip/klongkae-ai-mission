@@ -1,21 +1,25 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // คอลเลกชันเก็บสถิติและรายงานผลของครูโรงเรียนบ้านคลองแค (Klongkae 10 Missions)
+    // 1. คอลเลกชันจัดการรอบการอบรมและปฏิทินนิเทศ (Multi-Tenant Workshops & Sessions)
+    match /klongkae_workshops/{workshopId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // 2. คอลเลกชันเก็บสถิติและรายงานผลของครูผู้เข้าร่วมการอบรม
     match /klongkae_teachers/{teacherId} {
-      // 1. อนุญาตให้อ่านสถิติและรายงานผลได้ทั่วไป (สำหรับแดชบอร์ดและรายงานราชการ One-Page Report)
+      // อนุญาตให้อ่านสถิติและรายงานผลได้ทั่วไป (สำหรับแดชบอร์ดและรายงานราชการ One-Page Report)
       allow read: if true;
       
-      // 2. อนุญาตให้สร้างหรืออัปเดตข้อมูล:
-      // - คุณครูที่ล็อกอินด้วยบัญชี Gmail สามารถบันทึกเฉพาะเอกสารที่เป็น UID ของตนเองได้
-      // - หรือผู้ดูแลระบบ (Admin) saenyakorn.sa@gmail.com สามารถบันทึก/แก้ไขได้ทุกเอกสาร
-      allow create, update: if request.auth != null && (
-        request.auth.uid == teacherId || 
-        request.auth.token.email == 'saenyakorn.sa@gmail.com'
-      );
+      // อนุญาตให้สร้างหรืออัปเดตข้อมูลเมื่อมีการล็อกอินด้วย Gmail
+      allow create, update: if request.auth != null;
       
-      // 3. อนุญาตให้เฉพาะผู้ดูแลระบบ (Admin) ลบข้อมูลสถิติหรือข้อมูลทดสอบได้
-      allow delete: if request.auth != null && request.auth.token.email == 'saenyakorn.sa@gmail.com';
+      // อนุญาตให้ผู้ดูแลระบบ (Super Admin & Co-Admins) ลบข้อมูลสถิติหรือข้อมูลทดสอบได้
+      allow delete: if request.auth != null && (
+        request.auth.token.email == 'saenyakorn.sa@gmail.com' ||
+        request.auth.token.email == 'shiraneekorat@gmail.com'
+      );
     }
   }
 }

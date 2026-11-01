@@ -103,6 +103,11 @@
           🚪 ออกจากระบบ
         </button>
 
+        <button id="btn-open-session-hub" type="button" class="hidden bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-2xs" title="ปฏิทินและบริหารรอบการอบรม (เฉพาะ Admin)">
+          <span>📅</span>
+          <span class="hidden md:inline">ปฏิทิน/รอบอบรม</span>
+        </button>
+
         <button id="btn-open-user-management" type="button" class="hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-2xs" title="ระบบบริหารจัดการบัญชีผู้ใช้ (เฉพาะ Admin)">
           <span>👥</span>
           <span class="hidden md:inline">จัดการผู้ใช้</span>
@@ -120,9 +125,20 @@
         
         <!-- Title & School Badge -->
         <div>
-          <div class="inline-flex items-center gap-2 bg-sky-100 border border-sky-300 text-sky-800 text-xs px-3.5 py-1 rounded-full font-semibold mb-2 shadow-2xs">
+          <div class="inline-flex items-center gap-2 bg-sky-100 border border-sky-300 text-sky-800 text-xs px-3.5 py-1 rounded-full font-semibold mb-2 shadow-2xs flex-wrap">
             <span>🏫</span>
-            <span id="dashboard-school-badge">Workshop Dashboard: การเสริมพลังการจัดการเรียนรู้เชิงรุก</span>
+            <span id="dashboard-school-badge">สถานที่จัด: โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย)</span>
+            <span class="text-sky-300">•</span>
+            <span>📅</span>
+            <span id="dashboard-session-date-badge">30 ต.ค. 2569</span>
+            <span class="text-sky-300">•</span>
+            <span class="font-mono bg-sky-200/80 text-sky-900 px-1.5 py-0.2 rounded text-[11px]" id="dashboard-session-code-badge">รหัสห้อง: KK-2569</span>
+            <button id="btn-quick-switch-session" type="button" class="hidden text-[10px] bg-sky-200 hover:bg-sky-300 text-sky-900 px-2 py-0.5 rounded-full font-bold transition shadow-2xs">
+              🔄 สลับห้อง
+            </button>
+            <button id="btn-quick-project-qr" type="button" class="hidden text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 rounded-full font-bold transition shadow-2xs flex items-center gap-1">
+              <span>📺</span><span>ฉายจอ QR</span>
+            </button>
           </div>
           <h1 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 leading-snug">
             การเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้
@@ -287,6 +303,10 @@
             <span>👥</span>
             <span>จัดการบัญชีผู้ใช้</span>
           </button>
+          <button id="btn-stats-session-hub" type="button" class="hidden bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-2xs">
+            <span>📅</span>
+            <span>ปฏิทิน/รอบอบรม</span>
+          </button>
         </div>
       </div>
 
@@ -333,8 +353,17 @@
       <!-- Teacher Leaderboard & Statistics Table -->
       <div class="mt-6 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm overflow-x-auto">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-sm font-bold text-slate-800">🏅 ตารางสถิติรายบุคคล (ข้อมูลซิงค์ตามบัญชี Gmail)</h3>
-          <span class="text-xs text-slate-500">คลิกที่ปุ่มรายงานผลเพื่อส่งออกเป็นไฟล์ Excel (CSV) หรือพิมพ์ PDF</span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">🏅 ตารางสถิติรายบุคคล (ข้อมูลซิงค์ตามบัญชี Gmail)</h3>
+            <p class="text-xs text-slate-500">คลิกที่ปุ่มรายงานผลเพื่อส่งออกเป็นไฟล์ Excel (CSV) หรือพิมพ์ PDF</p>
+          </div>
+          <!-- School Filter Chips -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-xs font-semibold text-slate-600">กรองโรงเรียน:</span>
+            <div id="stats-school-filter-container" class="flex items-center gap-1 flex-wrap">
+              <!-- Dynamically rendered via JS -->
+            </div>
+          </div>
         </div>
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
@@ -446,6 +475,9 @@
               🏫 รายงานภาพรวมโรงเรียน
             </button>
           </div>
+          <select id="report-school-filter-select" class="hidden text-xs bg-white border border-slate-300 rounded-xl px-2.5 py-2 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
+            <option value="all">รวมทุกโรงเรียนในรอบนี้</option>
+          </select>
 
           <button id="btn-export-csv" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
             <span>📊</span>
@@ -983,12 +1015,20 @@
           </div>
         </div>
 
-        <!-- 4. School / Organization -->
+        <!-- 4. School / Organization (Quick Chips & Custom Input) -->
         <div>
-          <label for="profile-school-input" class="block text-xs font-bold text-slate-700 mb-1">
+          <label class="block text-xs font-bold text-slate-700 mb-1">
             โรงเรียน / สถานศึกษา / หน่วยงานต้นสังกัด
           </label>
-          <input id="profile-school-input" type="text" placeholder="เช่น โรงเรียนบ้านคลองแค, ศธจ.นครราชสีมา หรือหน่วยงานของท่าน" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-400">
+          <div class="mb-2">
+            <span class="text-[11px] text-slate-500 block mb-1">คลิกเลือกชื่อโรงเรียนของคุณในรอบการอบรมนี้:</span>
+            <div id="profile-school-chips-container" class="flex flex-wrap gap-1.5">
+              <!-- Injected dynamically via JS based on state.currentSession.schools -->
+            </div>
+          </div>
+          <div id="profile-school-manual-container" class="mt-1.5">
+            <input id="profile-school-input" type="text" placeholder="เช่น โรงเรียนบ้านคลองแค, ศธจ.นครราชสีมา หรือหน่วยงานของท่าน" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-400">
+          </div>
         </div>
 
         <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
@@ -1132,6 +1172,236 @@
         </div>
         <button id="btn-close-user-management-footer" type="button" class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition self-end">
           ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Session Management & Calendar Hub (เฉพาะ Admin) -->
+  <div id="session-management-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="relative bg-white w-full max-w-5xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+      <button id="btn-close-session-management" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-lg font-bold flex items-center justify-center transition">&times;</button>
+      
+      <!-- Modal Header -->
+      <div class="flex items-center gap-3 border-b border-slate-200 pb-3 mb-4">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl flex-shrink-0 shadow-2xs">
+          📅
+        </div>
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+            ระบบบริหารรอบการอบรมและปฏิทินนิเทศ (Workshop Session Manager)
+            <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">Admin Hub</span>
+          </h3>
+          <p class="text-xs text-slate-500">กำหนดวันเดือนปี สถานที่จัดอบรม รายชื่อโรงเรียนที่เข้าร่วม และสร้างรหัสห้อง/QR Code ให้ผู้เข้าอบรม</p>
+        </div>
+      </div>
+
+      <!-- Active Session Highlight Card -->
+      <div class="bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 border border-emerald-200 rounded-2xl p-4 mb-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
+                <span>🟢</span>
+                <span>รอบการอบรมที่กำลังใช้งานอยู่ (Active Session)</span>
+              </span>
+              <span id="active-session-code-pill" class="font-mono bg-white text-emerald-900 border border-emerald-300 text-xs font-extrabold px-2 py-0.5 rounded-md">
+                KK-2569
+              </span>
+            </div>
+            <h4 id="active-session-venue-title" class="text-base font-extrabold text-slate-800 mt-1.5">
+              โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย)
+            </h4>
+            <p id="active-session-meta-text" class="text-xs text-slate-600 mt-0.5">
+              📅 วันที่ 30 ตุลาคม 2569 • 🏫 โรงเรียนในกลุ่ม: โรงเรียนบ้านคลองแค, โรงเรียนบ้านหนองบัว, โรงเรียนบ้านท่าลาด
+            </p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button id="btn-project-active-qr" type="button" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+              <span>📺</span>
+              <span>ฉายจอ QR & รหัสห้อง</span>
+            </button>
+            <button id="btn-copy-active-room-link" type="button" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1 shadow-2xs">
+              <span>📋</span>
+              <span>คัดลอกลิงก์ห้อง</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content: Create/Edit Form + History Table -->
+      <div class="flex-1 overflow-y-auto space-y-5 pr-1">
+        
+        <!-- Session Form Card -->
+        <div class="bg-slate-50/70 border border-slate-200 rounded-2xl p-4">
+          <h4 id="session-form-heading" class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
+            <span>➕</span>
+            <span>สร้างรอบการอบรมใหม่ / เพิ่มปฏิทินโรงเรียน</span>
+          </h4>
+          <form id="form-workshop-session" class="space-y-3.5">
+            <input type="hidden" id="session-form-editing-id" value="">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- 1. Training Date -->
+              <div>
+                <label for="session-form-date" class="block text-xs font-bold text-slate-700 mb-1">
+                  1. วันที่จัดอบรมจากปฏิทิน *
+                </label>
+                <input id="session-form-date" type="date" required class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <p id="session-form-date-thai-preview" class="text-[11px] text-emerald-700 font-semibold mt-1">
+                  พ.ศ. 2569
+                </p>
+              </div>
+
+              <!-- 2. Venue / Cluster -->
+              <div class="sm:col-span-2">
+                <label for="session-form-venue" class="block text-xs font-bold text-slate-700 mb-1">
+                  2. สถานที่จัดอบรม / ศูนย์เครือข่ายแม่ข่าย *
+                </label>
+                <input id="session-form-venue" type="text" required placeholder="เช่น โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย), สพป.นม. 5" class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- 3. Room Code -->
+              <div>
+                <label for="session-form-code" class="block text-xs font-bold text-slate-700 mb-1">
+                  3. รหัสห้องอบรม (Session Code) *
+                </label>
+                <div class="relative">
+                  <input id="session-form-code" type="text" required placeholder="เช่น KK-2569, BP-2569" class="w-full font-mono uppercase text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 pr-16">
+                  <button type="button" id="btn-generate-code" class="absolute right-1.5 top-1.5 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg font-bold">
+                    สุ่มรหัส
+                  </button>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1">สำหรับต่อท้าย URL เช่น ?room=BP-2569</p>
+              </div>
+
+              <!-- 4. Co-Admins -->
+              <div class="sm:col-span-2">
+                <label for="session-form-coadmins" class="block text-xs font-bold text-slate-700 mb-1">
+                  4. อีเมลแอดมินร่วม / วิทยากรช่วย (Co-Admins)
+                </label>
+                <input id="session-form-coadmins" type="text" placeholder="ระบุอีเมลคั่นด้วยจุลภาค เช่น shiraneekorat@gmail.com, facilitator@gmail.com" class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <p class="text-[10px] text-slate-500 mt-1">ผู้ได้รับสิทธิ์เข้าถึงระบบจัดการผู้ใช้และดูแลห้องนี้</p>
+              </div>
+            </div>
+
+            <!-- 5. Participating Schools List -->
+            <div>
+              <label for="session-form-schools" class="block text-xs font-bold text-slate-700 mb-1">
+                5. รายชื่อโรงเรียนที่เข้าร่วม (จะไปแสดงเป็นปุ่มให้ครูกดเลือกทันที) *
+              </label>
+              <textarea id="session-form-schools" rows="2" placeholder="พิมพ์ชื่อโรงเรียนคั่นด้วยเครื่องหมายจุลภาค (,) เช่น โรงเรียนบ้านคลองแค, โรงเรียนบ้านหนองบัว, โรงเรียนบ้านท่าลาด" class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
+                <span class="text-[11px] font-semibold text-slate-500">ตัวอย่างปุ่มที่ครูจะเห็น:</span>
+                <div id="session-schools-live-preview" class="flex items-center gap-1 flex-wrap">
+                  <!-- Live preview chips -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Options & Submit -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-200">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="session-form-set-active" type="checkbox" checked class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500">
+                <span class="text-xs font-bold text-slate-700">🟢 ตั้งเป็นห้องอบรมหลักปัจจุบันทันที</span>
+              </label>
+
+              <div class="flex items-center gap-2">
+                <button id="btn-reset-session-form" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">
+                  ล้างฟอร์ม
+                </button>
+                <button type="submit" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                  <span>💾</span>
+                  <span id="btn-save-session-label">บันทึกและเปิดรอบอบรม</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Workshop Sessions Table -->
+        <div>
+          <h4 class="text-sm font-bold text-slate-800 mb-2 flex items-center gap-1.5">
+            <span>📋</span>
+            <span>รายการรอบการอบรมทั้งหมดในระบบ</span>
+          </h4>
+          <div class="border border-slate-200 rounded-2xl overflow-x-auto bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-50 text-slate-700 border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3 font-bold">รหัสห้อง</th>
+                  <th class="py-2.5 px-3 font-bold">สถานที่ / ศูนย์เครือข่าย</th>
+                  <th class="py-2.5 px-3 font-bold">วันที่จัด (พ.ศ.)</th>
+                  <th class="py-2.5 px-3 font-bold">โรงเรียนที่เข้าร่วม</th>
+                  <th class="py-2.5 px-3 font-bold text-center">ครูในห้อง</th>
+                  <th class="py-2.5 px-3 font-bold text-center">สถานะ</th>
+                  <th class="py-2.5 px-3 font-bold text-center">คำสั่ง</th>
+                </tr>
+              </thead>
+              <tbody id="session-list-tbody" class="divide-y divide-slate-100">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between pt-3 mt-3 border-t border-slate-200 text-[11px] text-slate-500">
+        <span>💡 ครูที่เข้าผ่านลิงก์ ?room=รหัสห้อง จะถูกล็อกเข้าสู่ห้องและโรงเรียนของรอบนั้นๆ อัตโนมัติ</span>
+        <button id="btn-close-session-management-footer" type="button" class="px-4 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: QR Code & Room Projector Modal (ฉายจอโปรเจกเตอร์) -->
+  <div id="qr-projector-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="relative bg-white w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl text-center border-4 border-emerald-400">
+      <button id="btn-close-qr-projector" type="button" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-xl font-bold flex items-center justify-center transition">&times;</button>
+      
+      <div class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1 rounded-full mb-3">
+        <span>📡</span>
+        <span>ระบบเข้าห้องอบรมเชิงปฏิบัติการ AI ครูไทย</span>
+      </div>
+
+      <h2 id="projector-venue-title" class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
+        โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย)
+      </h2>
+      <p id="projector-date-text" class="text-xs sm:text-sm text-slate-600 mt-1 font-semibold">
+        วันที่ 30 ตุลาคม 2569
+      </p>
+
+      <!-- Big QR Code Image -->
+      <div class="my-5 flex flex-col items-center justify-center">
+        <div class="p-3 bg-white border-2 border-slate-200 rounded-2xl shadow-md inline-block">
+          <img id="projector-qr-img" src="" alt="QR Code" class="w-64 h-64 sm:w-72 sm:h-72 object-contain rounded-xl">
+        </div>
+        <p class="text-xs text-slate-500 mt-2 font-medium">📷 สแกน QR Code ด้วยกล้องมือถือหรือไลน์เพื่อเข้าสู่ระบบทันที</p>
+      </div>
+
+      <!-- Big Room Code Box -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 max-w-md mx-auto">
+        <p class="text-xs font-bold text-slate-500">หรือเข้าสู่ระบบด้วยรหัสห้อง (Room Code)</p>
+        <p id="projector-room-code" class="text-3xl sm:text-4xl font-mono font-black text-emerald-700 tracking-wider my-1">
+          KK-2569
+        </p>
+        <p id="projector-direct-url" class="text-[11px] text-slate-500 font-mono break-all mt-1">
+          https://saenyakornsa-blip.github.io/klongkae-ai-mission/?room=KK-2569
+        </p>
+      </div>
+
+      <div class="mt-6 flex items-center justify-center gap-3">
+        <button id="btn-projector-copy-link" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5">
+          <span>📋</span>
+          <span>คัดลอกลิงก์ตรง</span>
+        </button>
+        <button id="btn-projector-close-btn" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-5 py-2.5 rounded-xl transition">
+          ปิดหน้าต่างฉายจอ
         </button>
       </div>
     </div>
@@ -1345,17 +1615,29 @@
       return grades || role || "ครูผู้สอน";
     }
 
-    // Helper: Identify whether a user record is a participant teacher (Excludes Admin/Supervisor from student statistics)
+    // Helper: Identify whether a user record is a participant teacher
     function isParticipantTeacher(t) {
       if (!t) return false;
       const email = (t.email || "").trim().toLowerCase();
-      if (email === ADMIN_EMAIL.toLowerCase()) return false;
+      const adminList = getAllAdminEmails();
+      if (adminList.includes(email)) return false;
       if (t.accountRole === "admin") return false;
       return true;
     }
 
-    function getParticipantTeachers() {
-      return state.allTeachers.filter(isParticipantTeacher);
+    // Helper: Filter participant teachers scoped to current session and optional school
+    function getParticipantTeachers(sessionId, schoolFilter) {
+      const activeSessionId = sessionId || (state.currentSession ? state.currentSession.id : "KK-2569");
+      const targetSchool = schoolFilter || state.statsSchoolFilter || "all";
+
+      return state.allTeachers.filter(t => {
+        if (!isParticipantTeacher(t)) return false;
+        // Teachers without sessionId fall back to initial default session
+        const tSession = t.sessionId || "KK-2569";
+        if (tSession !== activeSessionId) return false;
+        if (targetSchool !== "all" && (t.school || "").trim() !== targetSchool.trim()) return false;
+        return true;
+      });
     }
 
     function formatTeacherSchool(t) {
@@ -1388,14 +1670,78 @@
       }
     };
 
-    // Admin Configuration & Role-Based Access Control
-    const ADMIN_EMAIL = "saenyakorn.sa@gmail.com";
+    // =========================================================================
+    // MULTI-TENANT WORKSHOP SESSIONS & ROLE-BASED ACCESS CONTROL (RBAC)
+    // =========================================================================
 
-    function checkIsAdmin() {
+    const SUPER_ADMIN_EMAIL = "saenyakorn.sa@gmail.com";
+    const ADMIN_EMAIL = SUPER_ADMIN_EMAIL; // Backward compatibility alias
+
+    // Helper: Format Gregorian Date string YYYY-MM-DD into Thai Buddhist Era Date
+    function formatThaiDate(dateStr, isShort = false) {
+      if (!dateStr) return "-";
+      try {
+        const parts = dateStr.split("-");
+        if (parts.length === 3) {
+          const yearCE = parseInt(parts[0], 10);
+          const month = parseInt(parts[1], 10) - 1;
+          const day = parseInt(parts[2], 10);
+          const yearBE = yearCE > 2400 ? yearCE : yearCE + 543;
+          const thaiMonthsFull = [
+            "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+            "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"
+          ];
+          const thaiMonthsShort = [
+            "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
+            "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."
+          ];
+          const mName = isShort ? thaiMonthsShort[month] : thaiMonthsFull[month];
+          return `${day} ${mName} ${yearBE}`;
+        }
+        return dateStr;
+      } catch (e) {
+        return dateStr;
+      }
+    }
+
+    // Default Seed Sessions (Initial Klongkae Workshop)
+    const defaultWorkshopSessions = [
+      {
+        id: "KK-2569",
+        title: "การเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้ ด้วย AI-Prompt ครูไทย และการนิเทศเพื่อการพัฒนา",
+        venue: "โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย)",
+        date: "2026-10-30",
+        yearBE: 2569,
+        schools: ["โรงเรียนบ้านคลองแค", "โรงเรียนบ้านหนองบัว", "โรงเรียนบ้านท่าลาด"],
+        coAdmins: ["shiraneekorat@gmail.com"],
+        isActive: true,
+        createdAt: "2026-10-30"
+      }
+    ];
+
+    // Helper: Collect all authorized Admin & Co-Admin emails
+    function getAllAdminEmails() {
+      const emails = new Set([SUPER_ADMIN_EMAIL.toLowerCase()]);
+      if (state.currentSession && Array.isArray(state.currentSession.coAdmins)) {
+        state.currentSession.coAdmins.forEach(e => {
+          if (e && e.trim()) emails.add(e.trim().toLowerCase());
+        });
+      }
+      if (Array.isArray(state.globalCoAdmins)) {
+        state.globalCoAdmins.forEach(e => {
+          if (e && e.trim()) emails.add(e.trim().toLowerCase());
+        });
+      }
+      return Array.from(emails);
+    }
+
+    function checkIsAdmin(customEmail) {
       try {
         const urlParams = new URLSearchParams(window.location.search);
         const hasAdminParam = urlParams.get("admin") === "1";
-        const isUserAdmin = Boolean(state.user && state.user.email === ADMIN_EMAIL);
+        const testEmail = (customEmail || (state.user && state.user.email) || "").trim().toLowerCase();
+        const adminList = getAllAdminEmails();
+        const isUserAdmin = Boolean(testEmail && adminList.includes(testEmail));
         return hasAdminParam || isUserAdmin;
       } catch (e) {
         return false;
@@ -1405,6 +1751,24 @@
     function updateAdminUiVisibility() {
       const isAdmin = checkIsAdmin();
 
+      const sessionHubBtn = document.getElementById("btn-open-session-hub");
+      if (sessionHubBtn) sessionHubBtn.classList.toggle("hidden", !isAdmin);
+
+      const statsSessionHubBtn = document.getElementById("btn-stats-session-hub");
+      if (statsSessionHubBtn) statsSessionHubBtn.classList.toggle("hidden", !isAdmin);
+
+      const quickSwitchBtn = document.getElementById("btn-quick-switch-session");
+      if (quickSwitchBtn) quickSwitchBtn.classList.toggle("hidden", !isAdmin);
+
+      const quickProjectBtn = document.getElementById("btn-quick-project-qr");
+      if (quickProjectBtn) quickProjectBtn.classList.toggle("hidden", !isAdmin);
+
+      const userMgmtBtn = document.getElementById("btn-open-user-management");
+      if (userMgmtBtn) userMgmtBtn.classList.toggle("hidden", !isAdmin);
+
+      const statsUserMgmtBtn = document.getElementById("btn-stats-user-mgmt");
+      if (statsUserMgmtBtn) statsUserMgmtBtn.classList.toggle("hidden", !isAdmin);
+
       const fbConfigBtn = document.getElementById("btn-open-firebase-config");
       if (fbConfigBtn) fbConfigBtn.classList.toggle("hidden", !isAdmin);
 
@@ -1413,12 +1777,6 @@
 
       const addDemoBtn = document.getElementById("btn-add-demo-teacher");
       if (addDemoBtn) addDemoBtn.classList.toggle("hidden", !isAdmin);
-
-      const userMgmtBtn = document.getElementById("btn-open-user-management");
-      if (userMgmtBtn) userMgmtBtn.classList.toggle("hidden", !isAdmin);
-
-      const statsUserMgmtBtn = document.getElementById("btn-stats-user-mgmt");
-      if (statsUserMgmtBtn) statsUserMgmtBtn.classList.toggle("hidden", !isAdmin);
 
       const thAdmin = document.getElementById("th-admin-actions");
       const thXp = document.getElementById("th-xp-col");
@@ -1435,7 +1793,7 @@
 
     // Game & Cloud State
     let state = {
-      user: null, // { uid, name, email, role, grades, school, photoURL, arcadeHighScore, arcadeMaxLevel, arcadePlays }
+      user: null, // { uid, name, email, role, grades, school, photoURL, sessionId, sessionDate, arcadeHighScore, arcadeMaxLevel, arcadePlays }
       completed: {}, // { "01": true }
       quizSolved: {}, // { "01": true }
       notes: {}, // { "01": "ลิงก์ชิ้นงาน..." }
@@ -1450,7 +1808,13 @@
       dbReads: 1,
       dbWrites: 0,
       firebaseConnected: false,
-      allTeachers: []
+      allTeachers: [],
+      // Multi-Tenant Workshop Sessions & Clusters
+      workshops: defaultWorkshopSessions.slice(),
+      currentSession: defaultWorkshopSessions[0],
+      statsSchoolFilter: "all", // "all" or specific school name
+      reportSchoolFilter: "all",
+      globalCoAdmins: []
     };
 
     let firebaseApp = null;
@@ -1652,6 +2016,368 @@
       if (modal) modal.classList.add("hidden");
     };
 
+    // =========================================================================
+    // WORKSHOP SESSIONS & CALENDAR HUB MANAGEMENT LOGIC
+    // =========================================================================
+
+    // Update Header Badges to reflect Current Active Session
+    function updateSessionHeaderBadges() {
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const schBadge = document.getElementById("dashboard-school-badge");
+      const dateBadge = document.getElementById("dashboard-session-date-badge");
+      const codeBadge = document.getElementById("dashboard-session-code-badge");
+
+      if (schBadge) schBadge.innerText = `สถานที่จัด: ${sess.venue || "โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย)"}`;
+      if (dateBadge) dateBadge.innerText = formatThaiDate(sess.date, true);
+      if (codeBadge) codeBadge.innerText = `รหัสห้อง: ${sess.id}`;
+    }
+
+    // Render School Filter Chips in Stats View
+    function renderStatsSchoolFilterChips() {
+      const container = document.getElementById("stats-school-filter-container");
+      if (!container) return;
+
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const schools = Array.isArray(sess.schools) && sess.schools.length > 0
+        ? sess.schools
+        : ["โรงเรียนบ้านคลองแค"];
+
+      const allSchoolsOption = ["all", ...schools];
+      const currentFilter = state.statsSchoolFilter || "all";
+
+      container.innerHTML = allSchoolsOption.map(sch => {
+        const isSelected = currentFilter === sch;
+        const label = sch === "all" ? "ทุกโรงเรียนในรอบนี้" : `🏫 ${sch}`;
+        const activeClass = isSelected
+          ? "bg-sky-600 text-white font-bold shadow-2xs"
+          : "bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium";
+        return `
+          <button type="button" onclick="setStatsSchoolFilter('${sch}')" class="text-xs px-2.5 py-1 rounded-lg transition ${activeClass}">
+            ${label}
+          </button>
+        `;
+      }).join("");
+    }
+
+    window.setStatsSchoolFilter = function(schoolName) {
+      state.statsSchoolFilter = schoolName;
+      renderStatsView();
+      playTone("click");
+    };
+
+    // Render School Chips in Edit Profile Modal
+    function renderProfileSchoolChips(selectedSchool) {
+      const container = document.getElementById("profile-school-chips-container");
+      const input = document.getElementById("profile-school-input");
+      const manualContainer = document.getElementById("profile-school-manual-container");
+      if (!container || !input) return;
+
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const schools = Array.isArray(sess.schools) && sess.schools.length > 0
+        ? sess.schools
+        : ["โรงเรียนบ้านคลองแค"];
+
+      const isKnown = schools.includes(selectedSchool);
+
+      container.innerHTML = schools.map(sch => {
+        const isSelected = selectedSchool === sch;
+        const activeClass = isSelected
+          ? "bg-gradient-to-r from-sky-600 to-teal-600 text-white font-bold border-transparent shadow-xs ring-2 ring-sky-300"
+          : "bg-sky-50/80 hover:bg-sky-100 text-sky-900 border-sky-200";
+        return `
+          <button type="button" onclick="selectProfileSchoolChip('${sch}')" class="text-xs px-3 py-1.5 rounded-xl border font-semibold transition flex items-center gap-1.5 ${activeClass}">
+            <span>🏫</span>
+            <span>${sch}</span>
+          </button>
+        `;
+      }).join("") + `
+        <button type="button" onclick="toggleManualSchoolInput()" class="text-xs px-2.5 py-1.5 rounded-xl border border-dashed border-slate-300 hover:border-sky-400 text-slate-600 hover:text-sky-700 transition font-medium">
+          ➕ ระบุโรงเรียนอื่น...
+        </button>
+      `;
+
+      if (manualContainer) {
+        if (!isKnown && selectedSchool && selectedSchool.trim()) {
+          manualContainer.classList.remove("hidden");
+        } else {
+          manualContainer.classList.add("hidden");
+        }
+      }
+    }
+
+    window.selectProfileSchoolChip = function(schName) {
+      const input = document.getElementById("profile-school-input");
+      if (input) input.value = schName;
+      const manualContainer = document.getElementById("profile-school-manual-container");
+      if (manualContainer) manualContainer.classList.add("hidden");
+      renderProfileSchoolChips(schName);
+      playTone("click");
+    };
+
+    window.toggleManualSchoolInput = function() {
+      const manualContainer = document.getElementById("profile-school-manual-container");
+      const input = document.getElementById("profile-school-input");
+      if (manualContainer) {
+        manualContainer.classList.toggle("hidden");
+        if (!manualContainer.classList.contains("hidden") && input) {
+          input.focus();
+        }
+      }
+    };
+
+    // Open & Close Session Hub Modal
+    window.openSessionManagementModal = function() {
+      if (!checkIsAdmin()) {
+        showToast("⚠️", "ไม่มีสิทธิ์เข้าถึง", "เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถจัดการปฏิทินและรอบการอบรมได้");
+        return;
+      }
+      const modal = document.getElementById("session-management-modal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      renderActiveSessionBanner();
+      renderSessionsTable();
+      initSessionFormDateDefault();
+      playTone("click");
+    };
+
+    window.closeSessionManagementModal = function() {
+      const modal = document.getElementById("session-management-modal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    function initSessionFormDateDefault() {
+      const dateInput = document.getElementById("session-form-date");
+      if (dateInput && !dateInput.value) {
+        const todayStr = new Date().toISOString().split("T")[0];
+        dateInput.value = todayStr;
+        updateSessionFormDatePreview(todayStr);
+      }
+    }
+
+    function updateSessionFormDatePreview(dateStr) {
+      const preview = document.getElementById("session-form-date-thai-preview");
+      if (preview) {
+        preview.innerText = `📅 ${formatThaiDate(dateStr, false)}`;
+      }
+    }
+
+    function renderActiveSessionBanner() {
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const pill = document.getElementById("active-session-code-pill");
+      const title = document.getElementById("active-session-venue-title");
+      const meta = document.getElementById("active-session-meta-text");
+
+      if (pill) pill.innerText = sess.id;
+      if (title) title.innerText = sess.venue || sess.title;
+      const schoolsList = Array.isArray(sess.schools) ? sess.schools.join(", ") : "-";
+      if (meta) meta.innerText = `📅 วันที่ ${formatThaiDate(sess.date, false)} • 🏫 โรงเรียนในกลุ่ม: ${schoolsList}`;
+    }
+
+    // Render Sessions Table in Modal
+    function renderSessionsTable() {
+      const tbody = document.getElementById("session-list-tbody");
+      if (!tbody) return;
+
+      const workshops = state.workshops || defaultWorkshopSessions;
+      const currentActiveId = state.currentSession ? state.currentSession.id : "KK-2569";
+
+      tbody.innerHTML = workshops.map(w => {
+        const isCurrent = w.id === currentActiveId;
+        const schoolsStr = Array.isArray(w.schools) ? w.schools.join(", ") : "-";
+        const teacherCount = state.allTeachers.filter(t => (t.sessionId || "KK-2569") === w.id && isParticipantTeacher(t)).length;
+
+        return `
+          <tr class="hover:bg-slate-50 transition ${isCurrent ? 'bg-emerald-50/40 font-semibold' : ''}">
+            <td class="py-2.5 px-3 font-mono font-bold text-slate-800">
+              ${w.id}
+              ${isCurrent ? '<span class="ml-1 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-bold">ใช้งานอยู่</span>' : ''}
+            </td>
+            <td class="py-2.5 px-3">
+              <p class="font-bold text-slate-800">${w.venue || w.title}</p>
+              <p class="text-[11px] text-slate-500 truncate max-w-xs">${w.title || ""}</p>
+            </td>
+            <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">
+              ${formatThaiDate(w.date, true)}
+            </td>
+            <td class="py-2.5 px-3 text-[11px] text-slate-600 max-w-xs truncate">
+              ${schoolsStr}
+            </td>
+            <td class="py-2.5 px-3 text-center font-bold text-teal-700">
+              ${teacherCount} คน
+            </td>
+            <td class="py-2.5 px-3 text-center">
+              ${w.isActive ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">🟢 เปิดรับ</span>' : '<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">⚪ บันทึกแล้ว</span>'}
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                ${!isCurrent ? `
+                  <button type="button" onclick="switchWorkshopSession('${w.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold px-2 py-1 rounded-lg transition" title="สลับมาใช้ห้องนี้">
+                    🔄 สลับ
+                  </button>
+                ` : ''}
+                <button type="button" onclick="openQrProjectorModal('${w.id}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-2 py-1 rounded-lg transition" title="ฉายจอ QR Code และรหัสห้อง">
+                  📺 ฉายจอ
+                </button>
+                <button type="button" onclick="editWorkshopSession('${w.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2 py-1 rounded-lg transition" title="แก้ไขข้อมูล">
+                  ✏️ แก้
+                </button>
+                ${workshops.length > 1 && !isCurrent ? `
+                  <button type="button" onclick="deleteWorkshopSession('${w.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-1 rounded-lg transition" title="ลบห้องนี้">
+                    🗑️
+                  </button>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Switch Active Workshop Session
+    window.switchWorkshopSession = function(sessionId) {
+      const found = state.workshops.find(w => w.id === sessionId);
+      if (!found) return;
+
+      state.currentSession = found;
+      state.statsSchoolFilter = "all";
+      state.reportSchoolFilter = "all";
+
+      // Update URL query parameter cleanly without reloading
+      try {
+        const newUrl = new URL(window.location.href);
+        newUrl.searchParams.set("room", sessionId);
+        window.history.pushState(null, "", newUrl.toString());
+      } catch (e) {}
+
+      saveWorkshopSessionsState();
+      updateSessionHeaderBadges();
+      renderStatsView();
+      renderReportView();
+      renderActiveSessionBanner();
+      renderSessionsTable();
+      updateAdminUiVisibility();
+      playTone("success");
+      showToast("🔄", "สลับรอบการอบรมสำเร็จ", `กำลังใช้งาน: ${found.venue || found.title} (${found.id})`);
+    };
+
+    // Open QR Projector Modal
+    window.openQrProjectorModal = function(sessionId) {
+      const targetId = sessionId || (state.currentSession ? state.currentSession.id : "KK-2569");
+      const sess = state.workshops.find(w => w.id === targetId) || state.currentSession;
+      if (!sess) return;
+
+      const modal = document.getElementById("qr-projector-modal");
+      if (!modal) return;
+
+      const venueEl = document.getElementById("projector-venue-title");
+      const dateEl = document.getElementById("projector-date-text");
+      const codeEl = document.getElementById("projector-room-code");
+      const urlEl = document.getElementById("projector-direct-url");
+      const imgEl = document.getElementById("projector-qr-img");
+
+      const origin = window.location.origin + window.location.pathname;
+      const directUrl = `${origin}?room=${sess.id}`;
+
+      if (venueEl) venueEl.innerText = sess.venue || sess.title;
+      if (dateEl) dateEl.innerText = `วันที่ ${formatThaiDate(sess.date, false)} (พ.ศ. ${sess.yearBE || 2569})`;
+      if (codeEl) codeEl.innerText = sess.id;
+      if (urlEl) urlEl.innerText = directUrl;
+
+      if (imgEl) {
+        // High-resolution clean QR Code using standard QR API
+        imgEl.src = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(directUrl)}`;
+      }
+
+      modal.classList.remove("hidden");
+      playTone("click");
+    };
+
+    window.closeQrProjectorModal = function() {
+      const modal = document.getElementById("qr-projector-modal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    window.editWorkshopSession = function(sessionId) {
+      const sess = state.workshops.find(w => w.id === sessionId);
+      if (!sess) return;
+
+      document.getElementById("session-form-editing-id").value = sess.id;
+      document.getElementById("session-form-date").value = sess.date || "";
+      updateSessionFormDatePreview(sess.date);
+      document.getElementById("session-form-venue").value = sess.venue || sess.title || "";
+      document.getElementById("session-form-code").value = sess.id || "";
+      document.getElementById("session-form-schools").value = Array.isArray(sess.schools) ? sess.schools.join(", ") : "";
+      document.getElementById("session-form-coadmins").value = Array.isArray(sess.coAdmins) ? sess.coAdmins.join(", ") : "";
+      document.getElementById("session-form-set-active").checked = Boolean(sess.isActive);
+
+      document.getElementById("session-form-heading").innerHTML = `<span>✏️</span><span>แก้ไขรอบการอบรม: ${sess.id}</span>`;
+      document.getElementById("btn-save-session-label").innerText = "บันทึกการแก้ไข";
+      updateSessionSchoolsLivePreview();
+
+      const formBox = document.getElementById("form-workshop-session");
+      if (formBox) formBox.scrollIntoView({ behavior: "smooth" });
+      playTone("click");
+    };
+
+    window.deleteWorkshopSession = function(sessionId) {
+      if (!checkIsAdmin()) return;
+      if (state.workshops.length <= 1) {
+        showToast("⚠️", "ไม่สามารถลบได้", "ต้องมีรอบการอบรมในระบบอย่างน้อย 1 รอบ");
+        return;
+      }
+      if (!confirm(`คุณต้องการลบรอบการอบรม "${sessionId}" หรือไม่?`)) return;
+
+      state.workshops = state.workshops.filter(w => w.id !== sessionId);
+      if (state.currentSession && state.currentSession.id === sessionId) {
+        state.currentSession = state.workshops[0];
+      }
+      saveWorkshopSessionsState();
+      renderSessionsTable();
+      renderActiveSessionBanner();
+      updateSessionHeaderBadges();
+      renderStatsView();
+      playTone("click");
+      showToast("🗑️", "ลบรอบการอบรมแล้ว", `ลบรอบ ${sessionId} เรียบร้อย`);
+    };
+
+    function updateSessionSchoolsLivePreview() {
+      const raw = document.getElementById("session-form-schools").value;
+      const previewBox = document.getElementById("session-schools-live-preview");
+      if (!previewBox) return;
+
+      const schools = raw.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+      if (schools.length === 0) {
+        previewBox.innerHTML = '<span class="text-xs text-slate-400 italic">ยังไม่มีรายชื่อ</span>';
+        return;
+      }
+
+      previewBox.innerHTML = schools.map(s => `
+        <span class="inline-flex items-center gap-1 bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-semibold px-2 py-0.5 rounded-lg">
+          <span>🏫</span><span>${s}</span>
+        </span>
+      `).join("");
+    }
+
+    // Persist workshops to localStorage and Firestore
+    async function saveWorkshopSessionsState() {
+      try {
+        localStorage.setItem("klongkae_workshops_v1", JSON.stringify(state.workshops));
+      } catch (e) {}
+
+      // Sync to Cloud Firestore if connected and user is Super Admin
+      if (state.firebaseConnected && firestoreDb && state.user && state.user.email === SUPER_ADMIN_EMAIL) {
+        try {
+          await firestoreDb.collection("klongkae_teachers").doc("system_workshops_registry").set({
+            workshops: state.workshops,
+            activeSessionId: state.currentSession ? state.currentSession.id : "KK-2569",
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+        } catch (err) {
+          console.warn("Could not sync workshops registry to Firestore:", err);
+        }
+      }
+    }
+
     // 5. Render User Management Table & Metrics
     window.renderUserManagementTable = function(searchTerm, statusFilter) {
       const tbody = document.getElementById("user-mgmt-tbody");
@@ -1818,6 +2544,50 @@
         }
       } catch (e) {
         state.allTeachers = defaultSchoolTeachers.slice();
+      }
+
+      // Load Multi-Tenant Workshops
+      try {
+        const rawWorkshops = localStorage.getItem("klongkae_workshops_v1");
+        if (rawWorkshops) {
+          const parsedW = JSON.parse(rawWorkshops);
+          if (Array.isArray(parsedW) && parsedW.length > 0) {
+            state.workshops = parsedW;
+          }
+        }
+      } catch (e) {}
+
+      // Resolve Session from URL Parameter (?room=... or ?session=...) or fallback to Active Session
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomParam = (urlParams.get("room") || urlParams.get("session") || "").trim().toUpperCase();
+        if (roomParam) {
+          const matched = state.workshops.find(w => w.id.toUpperCase() === roomParam);
+          if (matched) {
+            state.currentSession = matched;
+          } else {
+            // Auto-provision requested session code dynamically
+            const newSession = {
+              id: roomParam,
+              title: "การเสริมพลังการจัดการเรียนรู้เชิงรุกด้วย AI",
+              venue: "รอบการอบรมรหัส " + roomParam,
+              date: new Date().toISOString().split("T")[0],
+              yearBE: 2569,
+              schools: ["สถานศึกษาในรอบการอบรม " + roomParam],
+              coAdmins: [],
+              isActive: true,
+              createdAt: new Date().toISOString()
+            };
+            state.workshops.push(newSession);
+            state.currentSession = newSession;
+            saveWorkshopSessionsState();
+          }
+        } else {
+          const activeSess = state.workshops.find(w => w.isActive) || state.workshops[0];
+          state.currentSession = activeSess;
+        }
+      } catch (e) {
+        state.currentSession = state.workshops[0];
       }
       syncCurrentUserIntoTeachersList();
       updateAuthUi();
@@ -2078,7 +2848,22 @@
           if (readsEl) readsEl.innerText = state.dbReads;
 
           const docs = [];
-          snapshot.forEach(doc => docs.push(doc.data()));
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            if (doc.id === "system_workshops_registry" || data.systemType === "workshops") {
+              if (Array.isArray(data.workshops) && data.workshops.length > 0) {
+                state.workshops = data.workshops;
+                if (!state.currentSession || !state.workshops.find(w => w.id === state.currentSession.id)) {
+                  state.currentSession = state.workshops.find(w => w.isActive) || state.workshops[0];
+                }
+                updateSessionHeaderBadges();
+                renderSessionsTable();
+                renderActiveSessionBanner();
+              }
+            } else {
+              docs.push(data);
+            }
+          });
           state.allTeachers = docs;
 
           // Real-time synchronization: If current user is logged in, sync freshest profile from Cloud!
@@ -2473,10 +3258,13 @@
       openModal(id);
     }
 
-    // SYSTEM 1: Render Statistics & Charts View
+    // SYSTEM 1: Render Statistics & Charts View (Scoped to Current Workshop Session)
     function renderStatsView() {
       syncCurrentUserIntoTeachersList();
-      // Exclude Admin from statistics to maintain sample purity and zero error
+      updateSessionHeaderBadges();
+      renderStatsSchoolFilterChips();
+
+      // Exclude Admin & Scope to Active Session and School Filter
       const teachers = getParticipantTeachers();
       const totalTeachers = teachers.length;
 
@@ -2736,12 +3524,33 @@
       const docTitle = document.getElementById("report-doc-title");
       const repName = document.getElementById("report-user-name");
       const repEmail = document.getElementById("report-user-email");
+      const schFilterSelect = document.getElementById("report-school-filter-select");
 
-      const participantTeachers = getParticipantTeachers();
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const targetSchool = state.reportSchoolFilter || "all";
+      const participantTeachers = getParticipantTeachers(sess.id, targetSchool);
+
+      if (schFilterSelect) {
+        if (isSchoolMode) {
+          schFilterSelect.classList.remove("hidden");
+          const schools = Array.isArray(sess.schools) && sess.schools.length > 0 ? sess.schools : ["โรงเรียนบ้านคลองแค"];
+          schFilterSelect.innerHTML = `
+            <option value="all">รวมทุกโรงเรียนในรอบนี้ (${sess.venue || "ศูนย์แม่ข่าย"})</option>
+            ${schools.map(s => `<option value="${s}" ${targetSchool === s ? 'selected' : ''}>เฉพาะ: ${s}</option>`).join("")}
+          `;
+          schFilterSelect.value = targetSchool;
+        } else {
+          schFilterSelect.classList.add("hidden");
+        }
+      }
 
       if (isSchoolMode) {
-        docTitle.innerText = "รายงานสรุปผลภาพรวมทั้งโรงเรียน: ภารกิจกู้ชีพครูไทยด้วย AI (10 Missions)";
-        repName.innerText = `ภาพรวมครูทั้งโรงเรียน (${participantTeachers.length} คน)`;
+        docTitle.innerText = targetSchool === "all"
+          ? `รายงานสรุปผลภาพรวมศูนย์เครือข่าย: ${sess.venue || "ภารกิจกู้ชีพครูไทยด้วย AI"}`
+          : `รายงานสรุปผลภาพรวม: ${targetSchool} (ภารกิจกู้ชีพครูไทยด้วย AI)`;
+        repName.innerText = targetSchool === "all"
+          ? `ภาพรวมศูนย์เครือข่าย (${participantTeachers.length} คน)`
+          : `ภาพรวม ${targetSchool} (${participantTeachers.length} คน)`;
         repEmail.innerText = state.user ? state.user.email : "admin.klongkae@gmail.com";
       } else {
         docTitle.innerText = "รายงานผลการปฏิบัติงานรายบุคคล: ภารกิจกู้ชีพครูไทยด้วย AI";
@@ -4004,7 +4813,9 @@
       document.getElementById("profile-name-input").value = targetUser.name || "";
       document.getElementById("profile-modal-email").innerText = targetUser.email || "";
       document.getElementById("profile-role-input").value = targetUser.role || "";
-      document.getElementById("profile-school-input").value = targetUser.school || "";
+      const userSchool = targetUser.school || (state.currentSession && state.currentSession.schools && state.currentSession.schools[0]) || "โรงเรียนบ้านคลองแค";
+      document.getElementById("profile-school-input").value = userSchool;
+      renderProfileSchoolChips(userSchool);
 
       // Populate Grade Checkboxes
       const userGrades = Array.isArray(targetUser.grades) ? targetUser.grades : [];
@@ -4096,11 +4907,21 @@
         }
 
         const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
+        const activeSessionId = state.currentSession ? state.currentSession.id : "KK-2569";
+        const activeSessionDate = state.currentSession ? state.currentSession.date : "2026-10-30";
+
+        if (isSelf) {
+          state.user.sessionId = activeSessionId;
+          state.user.sessionDate = activeSessionDate;
+        }
+
         const updatePayload = {
           name: newName,
           grades: checkedGrades,
           role: newRole,
           school: newSchool,
+          sessionId: activeSessionId,
+          sessionDate: activeSessionDate,
           updatedAt: nowStr
         };
 
@@ -4294,6 +5115,186 @@
         showToast("🚪", "ออกจากระบบเรียบร้อย", "เปลี่ยนเป็นโหมดผู้เยี่ยมชมแล้ว");
       });
 
+      // Workshop Sessions Hub & Calendar Handlers
+      const btnOpenSessionHub = document.getElementById("btn-open-session-hub");
+      if (btnOpenSessionHub) btnOpenSessionHub.addEventListener("click", openSessionManagementModal);
+
+      const btnStatsSessionHub = document.getElementById("btn-stats-session-hub");
+      if (btnStatsSessionHub) btnStatsSessionHub.addEventListener("click", openSessionManagementModal);
+
+      const btnQuickSwitchSession = document.getElementById("btn-quick-switch-session");
+      if (btnQuickSwitchSession) btnQuickSwitchSession.addEventListener("click", openSessionManagementModal);
+
+      const btnQuickProjectQr = document.getElementById("btn-quick-project-qr");
+      if (btnQuickProjectQr) btnQuickProjectQr.addEventListener("click", () => openQrProjectorModal());
+
+      const btnCloseSessionMgmt = document.getElementById("btn-close-session-management");
+      if (btnCloseSessionMgmt) btnCloseSessionMgmt.addEventListener("click", closeSessionManagementModal);
+
+      const btnCloseSessionMgmtFooter = document.getElementById("btn-close-session-management-footer");
+      if (btnCloseSessionMgmtFooter) btnCloseSessionMgmtFooter.addEventListener("click", closeSessionManagementModal);
+
+      const btnProjectActiveQr = document.getElementById("btn-project-active-qr");
+      if (btnProjectActiveQr) btnProjectActiveQr.addEventListener("click", () => openQrProjectorModal());
+
+      const btnCloseQrProjector = document.getElementById("btn-close-qr-projector");
+      if (btnCloseQrProjector) btnCloseQrProjector.addEventListener("click", closeQrProjectorModal);
+
+      const btnProjectorCloseBtn = document.getElementById("btn-projector-close-btn");
+      if (btnProjectorCloseBtn) btnProjectorCloseBtn.addEventListener("click", closeQrProjectorModal);
+
+      const btnCopyActiveRoomLink = document.getElementById("btn-copy-active-room-link");
+      if (btnCopyActiveRoomLink) {
+        btnCopyActiveRoomLink.addEventListener("click", () => {
+          const sess = state.currentSession || defaultWorkshopSessions[0];
+          const directUrl = `${window.location.origin}${window.location.pathname}?room=${sess.id}`;
+          navigator.clipboard.writeText(directUrl).then(() => {
+            showToast("📋", "คัดลอกลิงก์ห้องแล้ว!", directUrl);
+          });
+        });
+      }
+
+      const btnProjectorCopyLink = document.getElementById("btn-projector-copy-link");
+      if (btnProjectorCopyLink) {
+        btnProjectorCopyLink.addEventListener("click", () => {
+          const sess = state.currentSession || defaultWorkshopSessions[0];
+          const directUrl = `${window.location.origin}${window.location.pathname}?room=${sess.id}`;
+          navigator.clipboard.writeText(directUrl).then(() => {
+            showToast("📋", "คัดลอกลิงก์ตรงแล้ว!", directUrl);
+          });
+        });
+      }
+
+      const sessionFormDate = document.getElementById("session-form-date");
+      if (sessionFormDate) {
+        sessionFormDate.addEventListener("input", (e) => {
+          updateSessionFormDatePreview(e.target.value);
+        });
+      }
+
+      const sessionFormSchools = document.getElementById("session-form-schools");
+      if (sessionFormSchools) {
+        sessionFormSchools.addEventListener("input", updateSessionSchoolsLivePreview);
+      }
+
+      const btnGenerateCode = document.getElementById("btn-generate-code");
+      if (btnGenerateCode) {
+        btnGenerateCode.addEventListener("click", () => {
+          const venue = document.getElementById("session-form-venue").value.trim();
+          let prefix = "ROOM";
+          if (venue) {
+            const words = venue.replace(/โรงเรียน|ศูนย์|บ้าน/g, "").trim().split(/\s+/);
+            prefix = words[0] ? words[0].substring(0, 3).toUpperCase() : "WS";
+          }
+          const num = Math.floor(100 + Math.random() * 900);
+          document.getElementById("session-form-code").value = `${prefix}-${num}`;
+          playTone("click");
+        });
+      }
+
+      const btnResetSessionForm = document.getElementById("btn-reset-session-form");
+      if (btnResetSessionForm) {
+        btnResetSessionForm.addEventListener("click", () => {
+          document.getElementById("form-workshop-session").reset();
+          document.getElementById("session-form-editing-id").value = "";
+          document.getElementById("session-form-heading").innerHTML = '<span>➕</span><span>สร้างรอบการอบรมใหม่ / เพิ่มปฏิทินโรงเรียน</span>';
+          document.getElementById("btn-save-session-label").innerText = "บันทึกและเปิดรอบอบรม";
+          initSessionFormDateDefault();
+          updateSessionSchoolsLivePreview();
+        });
+      }
+
+      // Session Form Submit Handler
+      const formWorkshopSession = document.getElementById("form-workshop-session");
+      if (formWorkshopSession) {
+        formWorkshopSession.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const editingId = document.getElementById("session-form-editing-id").value.trim();
+          const dateVal = document.getElementById("session-form-date").value;
+          const venueVal = document.getElementById("session-form-venue").value.trim();
+          const codeVal = document.getElementById("session-form-code").value.trim().toUpperCase();
+          const schoolsRaw = document.getElementById("session-form-schools").value;
+          const coadminsRaw = document.getElementById("session-form-coadmins").value;
+          const isActive = document.getElementById("session-form-set-active").checked;
+
+          if (!dateVal || !venueVal || !codeVal) {
+            showToast("⚠️", "กรอกข้อมูลไม่ครบ", "กรุณาระบุวันที่ สถานที่ และรหัสห้อง");
+            return;
+          }
+
+          const schoolsList = schoolsRaw.split(/[,\n]/).map(s => s.trim()).filter(Boolean);
+          if (schoolsList.length === 0) {
+            showToast("⚠️", "กรุณาระบุโรงเรียน", "ระบุโรงเรียนที่เข้าร่วมอย่างน้อย 1 โรงเรียน");
+            return;
+          }
+
+          const coAdminsList = coadminsRaw.split(/[,\n]/).map(e => e.trim().toLowerCase()).filter(Boolean);
+          const yearBE = dateVal ? parseInt(dateVal.split("-")[0], 10) + 543 : 2569;
+
+          if (isActive) {
+            state.workshops.forEach(w => w.isActive = false);
+          }
+
+          if (editingId) {
+            const idx = state.workshops.findIndex(w => w.id === editingId);
+            if (idx >= 0) {
+              state.workshops[idx] = {
+                ...state.workshops[idx],
+                id: codeVal,
+                venue: venueVal,
+                date: dateVal,
+                yearBE: yearBE,
+                schools: schoolsList,
+                coAdmins: coAdminsList,
+                isActive: isActive
+              };
+              if (state.currentSession && state.currentSession.id === editingId) {
+                state.currentSession = state.workshops[idx];
+              }
+            }
+          } else {
+            const exists = state.workshops.find(w => w.id.toUpperCase() === codeVal);
+            if (exists) {
+              showToast("⚠️", "รหัสห้องซ้ำ", `รหัสห้อง ${codeVal} มีอยู่ในระบบแล้ว กรุณาใช้รหัสอื่น`);
+              return;
+            }
+            const newSess = {
+              id: codeVal,
+              title: "การเสริมพลังการจัดการเรียนรู้เชิงรุกด้วย AI",
+              venue: venueVal,
+              date: dateVal,
+              yearBE: yearBE,
+              schools: schoolsList,
+              coAdmins: coAdminsList,
+              isActive: isActive,
+              createdAt: new Date().toISOString()
+            };
+            state.workshops.unshift(newSess);
+            if (isActive) {
+              state.currentSession = newSess;
+            }
+          }
+
+          saveWorkshopSessionsState();
+          updateSessionHeaderBadges();
+          renderSessionsTable();
+          renderActiveSessionBanner();
+          renderStatsView();
+          renderReportView();
+          updateAdminUiVisibility();
+
+          formWorkshopSession.reset();
+          document.getElementById("session-form-editing-id").value = "";
+          document.getElementById("session-form-heading").innerHTML = '<span>➕</span><span>สร้างรอบการอบรมใหม่ / เพิ่มปฏิทินโรงเรียน</span>';
+          document.getElementById("btn-save-session-label").innerText = "บันทึกและเปิดรอบอบรม";
+          initSessionFormDateDefault();
+          updateSessionSchoolsLivePreview();
+
+          playTone("success");
+          showToast("🎉", "บันทึกรอบการอบรมสำเร็จ!", `รอบ ${venueVal} (${codeVal}) พร้อมใช้งาน`);
+        });
+      }
+
       // User Management Modal handlers
       const btnOpenUserMgmt = document.getElementById("btn-open-user-management");
       if (btnOpenUserMgmt) {
@@ -4447,6 +5448,14 @@
       });
 
       // Report View Actions
+      const reportSchoolFilterSelect = document.getElementById("report-school-filter-select");
+      if (reportSchoolFilterSelect) {
+        reportSchoolFilterSelect.addEventListener("change", (e) => {
+          state.reportSchoolFilter = e.target.value;
+          renderReportView();
+        });
+      }
+
       document.getElementById("btn-report-mode-individual").addEventListener("click", () => {
         state.reportMode = "individual";
         document.getElementById("btn-report-mode-individual").className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition";
