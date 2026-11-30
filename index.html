@@ -66,6 +66,31 @@
 
   <!-- Top Navigation & Game HUD -->
   <header class="max-w-6xl mx-auto mb-6 no-print">
+    <!-- Isolated Test Mode Banner (Sandbox Mode) -->
+    <div id="test-mode-banner" class="hidden mb-3 bg-gradient-to-r from-amber-500 via-orange-500 to-purple-600 text-white rounded-2xl px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-3 border-2 border-amber-300">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl animate-pulse">🧪</span>
+        <div>
+          <p class="text-xs sm:text-sm font-extrabold leading-tight">กำลังใช้งาน: โหมดทดสอบระบบ (Sandbox Mode)</p>
+          <p class="text-[11px] text-amber-50 font-medium leading-tight">ข้อมูลจำลองแยกอิสระ 100% ไม่บันทึกและไม่กระทบฐานข้อมูลใช้งานจริง</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-test-toggle-role" type="button" class="bg-white/20 hover:bg-white/30 text-white border border-white/40 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+          <span>🎭</span>
+          <span id="test-role-label">มุมมอง: คุณครูผู้เข้าอบรม (คลิกสลับเป็น Admin)</span>
+        </button>
+        <button id="btn-test-reset" type="button" class="bg-white/20 hover:bg-white/30 text-white border border-white/40 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+          <span>🔄</span>
+          <span>รีเซ็ตข้อมูลทดสอบ</span>
+        </button>
+        <button id="btn-test-exit" type="button" class="bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1 shadow-sm">
+          <span>🚪</span>
+          <span>ออกจากโหมดทดสอบ</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Top Auth & Firebase Status Bar -->
     <div class="glass-panel border border-sky-200/90 rounded-2xl px-4 py-2.5 mb-3 shadow-sm flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2">
@@ -116,6 +141,11 @@
         <button id="btn-open-firebase-config" type="button" class="hidden bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1 shadow-sm" title="ตั้งค่าการเชื่อมต่อ Firebase Free Tier (เฉพาะ Admin)">
           <span>⚙️</span>
           <span class="hidden md:inline">ตั้งค่า Firebase</span>
+        </button>
+
+        <button id="btn-enter-test-mode" type="button" class="hidden bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-2xs" title="เข้าสู่โหมดทดสอบ Sandbox แยกอิสระจากฐานข้อมูลจริง (เฉพาะ Admin)">
+          <span>🧪</span>
+          <span class="hidden md:inline">โหมดทดสอบ</span>
         </button>
       </div>
     </div>
@@ -1753,6 +1783,9 @@
 
     function checkIsAdmin(customEmail) {
       try {
+        if (!customEmail && state.isTestMode) {
+          return state.testRole === "admin";
+        }
         const urlParams = new URLSearchParams(window.location.search);
         const hasAdminParam = urlParams.get("admin") === "1";
         const testEmail = (customEmail || (state.user && state.user.email) || "").trim().toLowerCase();
@@ -1786,7 +1819,10 @@
       if (statsUserMgmtBtn) statsUserMgmtBtn.classList.toggle("hidden", !isAdmin);
 
       const fbConfigBtn = document.getElementById("btn-open-firebase-config");
-      if (fbConfigBtn) fbConfigBtn.classList.toggle("hidden", !isAdmin);
+      if (fbConfigBtn) fbConfigBtn.classList.toggle("hidden", !isAdmin || state.isTestMode);
+
+      const enterTestBtn = document.getElementById("btn-enter-test-mode");
+      if (enterTestBtn) enterTestBtn.classList.toggle("hidden", !isAdmin || state.isTestMode);
 
       const quotaBadge = document.getElementById("quota-counter-badge");
       if (quotaBadge) quotaBadge.classList.toggle("hidden", !isAdmin);
@@ -1830,7 +1866,235 @@
       currentSession: defaultWorkshopSessions[0],
       statsSchoolFilter: "all", // "all" or specific school name
       reportSchoolFilter: "all",
-      globalCoAdmins: []
+      globalCoAdmins: [],
+      // Isolated Sandbox Test Mode
+      isTestMode: false,
+      testRole: "teacher" // "teacher" | "admin"
+    };
+
+    const TEST_SANDBOX_STORAGE_KEY = "klongkae_test_sandbox_v1";
+
+    function persistLocalCacheOnly() {
+      const storageKey = state.isTestMode ? TEST_SANDBOX_STORAGE_KEY : "klongkae_mission_bright_v2";
+      try {
+        const payload = {
+          user: state.user,
+          completed: state.completed,
+          quizSolved: state.quizSolved,
+          notes: state.notes,
+          arcadeBonusXp: state.arcadeBonusXp,
+          arcadeHighScore: state.arcadeHighScore,
+          arcadeMaxLevel: state.arcadeMaxLevel,
+          arcadePlays: state.arcadePlays,
+          allTeachers: state.allTeachers
+        };
+        if (state.isTestMode) {
+          payload.workshops = state.workshops;
+          payload.currentSessionId = state.currentSession ? state.currentSession.id : "KK-2569";
+          payload.testRole = state.testRole;
+        }
+        localStorage.setItem(storageKey, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function buildSandboxUser(role, sessionObj) {
+      const sess = sessionObj || state.currentSession || defaultWorkshopSessions[0];
+      const defaultSchool = (Array.isArray(sess.schools) && sess.schools[0]) ? sess.schools[0] : "โรงเรียนบ้านคลองแค";
+      if (role === "admin") {
+        return {
+          uid: "sandbox_admin_demo",
+          name: "แสนยากร (ทดสอบมุมมอง Admin)",
+          email: SUPER_ADMIN_EMAIL,
+          photoURL: "",
+          grades: [],
+          role: "ศึกษานิเทศก์ ศธจ.นครราชสีมา",
+          school: sess.venue || "ศธจ.นครราชสีมา",
+          sessionId: sess.id,
+          sessionDate: sess.date,
+          arcadeHighScore: 0,
+          arcadeMaxLevel: "ง่าย",
+          arcadePlays: 0,
+          arcadeLastPlayed: "-"
+        };
+      }
+      return {
+        uid: "sandbox_teacher_demo",
+        name: "คุณครูสมศรี ทดสอบระบบ",
+        email: "somsee.sandbox@gmail.com",
+        photoURL: "",
+        grades: ["ป.5"],
+        role: "ครูประจำชั้น ป.5",
+        school: defaultSchool,
+        sessionId: sess.id,
+        sessionDate: sess.date,
+        arcadeHighScore: 0,
+        arcadeMaxLevel: "ง่าย",
+        arcadePlays: 0,
+        arcadeLastPlayed: "-"
+      };
+    }
+
+    function initFreshSandboxState(role) {
+      const targetRole = role || state.testRole || "teacher";
+      state.isTestMode = true;
+      state.testRole = targetRole;
+
+      // Clone active workshops so facilitator can rehearse real room/school chips safely
+      const clonedWorkshops = (state.workshops && state.workshops.length > 0 ? state.workshops : defaultWorkshopSessions)
+        .map(w => ({ ...w, schools: Array.isArray(w.schools) ? [...w.schools] : [], coAdmins: Array.isArray(w.coAdmins) ? [...w.coAdmins] : [] }));
+      state.workshops = clonedWorkshops;
+
+      let activeSess = state.currentSession
+        ? (state.workshops.find(w => w.id === state.currentSession.id) || state.workshops[0])
+        : (state.workshops.find(w => w.isActive) || state.workshops[0]);
+      state.currentSession = activeSess;
+
+      const sampleSchools = Array.isArray(activeSess.schools) && activeSess.schools.length > 0 ? activeSess.schools : ["โรงเรียนบ้านคลองแค"];
+      state.allTeachers = defaultSchoolTeachers.map((t, i) => ({
+        ...t,
+        completed: { ...t.completed },
+        quizSolved: { ...t.quizSolved },
+        notes: { ...t.notes },
+        sessionId: activeSess.id,
+        sessionDate: activeSess.date,
+        school: sampleSchools[i % sampleSchools.length]
+      }));
+
+      state.completed = {};
+      state.quizSolved = {};
+      state.notes = {};
+      state.arcadeBonusXp = 0;
+      state.arcadeHighScore = 0;
+      state.arcadeMaxLevel = "ง่าย";
+      state.arcadePlays = 0;
+      state.statsSchoolFilter = "all";
+      state.reportSchoolFilter = "all";
+      state.user = buildSandboxUser(targetRole, activeSess);
+      persistLocalCacheOnly();
+    }
+
+    function updateTestModeUi() {
+      const banner = document.getElementById("test-mode-banner");
+      const roleLabel = document.getElementById("test-role-label");
+      const badge = document.getElementById("db-mode-badge");
+      const dot = document.getElementById("db-status-dot");
+      const txt = document.getElementById("db-mode-text");
+
+      if (banner) banner.classList.toggle("hidden", !state.isTestMode);
+      if (roleLabel) {
+        roleLabel.innerText = state.testRole === "admin"
+          ? "มุมมอง: วิทยากร/Admin (คลิกสลับเป็นคุณครู)"
+          : "มุมมอง: คุณครูผู้เข้าอบรม (คลิกสลับเป็น Admin)";
+      }
+
+      if (state.isTestMode && badge && dot && txt) {
+        badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-900 border border-purple-300";
+        dot.className = "w-2 h-2 rounded-full bg-purple-600 animate-pulse";
+        txt.innerText = "🧪 โหมดทดสอบ (Sandbox) — ปิดการบันทึกขึ้นฐานข้อมูลจริง 100%";
+      }
+    }
+
+    window.enterTestMode = function(role) {
+      state.isTestMode = true;
+      state.testRole = role || "teacher";
+
+      let loaded = false;
+      try {
+        const raw = localStorage.getItem(TEST_SANDBOX_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.workshops) && parsed.workshops.length > 0) {
+            state.workshops = parsed.workshops;
+          }
+          const matchedSess = state.workshops.find(w => w.id === parsed.currentSessionId) || state.workshops.find(w => w.isActive) || state.workshops[0];
+          state.currentSession = matchedSess;
+          state.user = parsed.user || buildSandboxUser(state.testRole, matchedSess);
+          state.completed = parsed.completed || {};
+          state.quizSolved = parsed.quizSolved || {};
+          state.notes = parsed.notes || {};
+          state.arcadeBonusXp = parsed.arcadeBonusXp || 0;
+          state.arcadeHighScore = parsed.arcadeHighScore || 0;
+          state.arcadeMaxLevel = parsed.arcadeMaxLevel || "ง่าย";
+          state.arcadePlays = parsed.arcadePlays || 0;
+          state.allTeachers = Array.isArray(parsed.allTeachers) ? parsed.allTeachers : [];
+          if (role) {
+            state.testRole = role;
+            state.user = buildSandboxUser(role, matchedSess);
+          } else if (parsed.testRole) {
+            state.testRole = parsed.testRole;
+          }
+          loaded = true;
+        }
+      } catch (e) {}
+
+      if (!loaded) {
+        initFreshSandboxState(state.testRole);
+      }
+
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set("test", "1");
+        window.history.replaceState(null, "", u.toString());
+      } catch (e) {}
+
+      updateTestModeUi();
+      syncCurrentUserIntoTeachersList();
+      updateAuthUi();
+      updateSessionHeaderBadges();
+      renderCards();
+      renderStatsView();
+      renderReportView();
+      playTone("success");
+      showToast("🧪", "เข้าสู่โหมดทดสอบ (Sandbox) แล้ว", "ข้อมูลทั้งหมดแยกอิสระ ไม่กระทบฐานข้อมูลจริง 100%");
+    };
+
+    window.toggleTestModeRole = function() {
+      if (!state.isTestMode) return;
+      const nextRole = state.testRole === "admin" ? "teacher" : "admin";
+      state.testRole = nextRole;
+      state.user = buildSandboxUser(nextRole, state.currentSession);
+      if (nextRole === "teacher") {
+        // Keep teacher's sandbox test progress clean
+      }
+      persistLocalCacheOnly();
+      updateTestModeUi();
+      syncCurrentUserIntoTeachersList();
+      updateAuthUi();
+      renderCards();
+      renderStatsView();
+      renderReportView();
+      playTone("click");
+      showToast("🎭", nextRole === "admin" ? "สลับเป็นมุมมอง: วิทยากร/Admin" : "สลับเป็นมุมมอง: คุณครูผู้เข้าอบรม", "กำลังจำลองหน้าจอตามสิทธิ์ที่เลือก");
+    };
+
+    window.resetTestSandbox = function() {
+      if (!state.isTestMode) return;
+      if (!confirm("ต้องการล้างคะแนนและข้อมูลจำลองในโหมดทดสอบกลับเป็นค่าเริ่มต้นหรือไม่?\n\n(ไม่กระทบฐานข้อมูลใช้งานจริง)")) {
+        return;
+      }
+      try { localStorage.removeItem(TEST_SANDBOX_STORAGE_KEY); } catch (e) {}
+      initFreshSandboxState(state.testRole);
+      updateTestModeUi();
+      syncCurrentUserIntoTeachersList();
+      updateAuthUi();
+      updateSessionHeaderBadges();
+      renderCards();
+      renderStatsView();
+      renderReportView();
+      playTone("click");
+      showToast("🔄", "รีเซ็ตโหมดทดสอบแล้ว", "เริ่มรอบการทดสอบใหม่เรียบร้อย");
+    };
+
+    window.exitTestMode = function() {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.delete("test");
+        u.searchParams.delete("sandbox");
+        u.searchParams.delete("mode");
+        window.location.href = u.toString();
+      } catch (e) {
+        window.location.reload();
+      }
     };
 
     let firebaseApp = null;
@@ -1863,7 +2127,7 @@
       }
 
       try {
-        if (state.firebaseConnected && firestoreDb) {
+        if (!state.isTestMode && state.firebaseConnected && firestoreDb) {
           await firestoreDb.collection("klongkae_teachers").doc(uid).delete();
           state.dbWrites += 1;
           const writesEl = document.getElementById("stat-writes");
@@ -1872,20 +2136,7 @@
 
         // Clean removal from memory without re-triggering saveState self-healing
         state.allTeachers = state.allTeachers.filter(t => t.uid !== uid);
-
-        try {
-          localStorage.setItem("klongkae_mission_bright_v2", JSON.stringify({
-            user: state.user,
-            completed: state.completed,
-            quizSolved: state.quizSolved,
-            notes: state.notes,
-            arcadeBonusXp: state.arcadeBonusXp,
-            arcadeHighScore: state.arcadeHighScore,
-            arcadeMaxLevel: state.arcadeMaxLevel,
-            arcadePlays: state.arcadePlays,
-            allTeachers: state.allTeachers
-          }));
-        } catch (e) {}
+        persistLocalCacheOnly();
 
         renderStatsView();
         renderReportView();
@@ -1940,7 +2191,7 @@
           };
         }
 
-        if (state.firebaseConnected && firestoreDb) {
+        if (!state.isTestMode && state.firebaseConnected && firestoreDb) {
           await firestoreDb.collection("klongkae_teachers").doc(uid).set({
             completed: {},
             quizSolved: {},
@@ -1993,7 +2244,7 @@
           state.allTeachers[idx].accountStatus = newStatus;
         }
 
-        if (state.firebaseConnected && firestoreDb) {
+        if (!state.isTestMode && state.firebaseConnected && firestoreDb) {
           await firestoreDb.collection("klongkae_teachers").doc(uid).set({
             accountStatus: newStatus
           }, { merge: true });
@@ -2374,14 +2625,19 @@
       `).join("");
     }
 
-    // Persist workshops to localStorage and Firestore
+    // Persist workshops to localStorage and Firestore (Isolated in Test Mode)
     async function saveWorkshopSessionsState() {
+      if (state.isTestMode) {
+        persistLocalCacheOnly();
+        return;
+      }
+
       try {
         localStorage.setItem("klongkae_workshops_v1", JSON.stringify(state.workshops));
       } catch (e) {}
 
       // Sync to Cloud Firestore if connected and user is Super Admin or Co-Admin
-      if (state.firebaseConnected && firestoreDb && state.user && checkIsAdmin()) {
+      if (!state.isTestMode && state.firebaseConnected && firestoreDb && state.user && checkIsAdmin()) {
         try {
           await firestoreDb.collection("klongkae_teachers").doc("system_workshops_registry").set({
             workshops: state.workshops,
@@ -2542,6 +2798,17 @@
 
     // Load saved progress safely
     function loadState() {
+      // Check if booted directly into Isolated Test Mode (?test=1 / ?sandbox=1 / ?mode=test)
+      try {
+        const bootParams = new URLSearchParams(window.location.search);
+        const testFlag = (bootParams.get("test") || bootParams.get("sandbox") || bootParams.get("mode") || "").toLowerCase();
+        if (testFlag === "1" || testFlag === "true" || testFlag === "test") {
+          state.isTestMode = true;
+          enterTestMode(bootParams.get("role") === "admin" ? "admin" : "teacher");
+          return;
+        }
+      } catch (e) {}
+
       try {
         const raw = localStorage.getItem("klongkae_mission_bright_v2");
         if (raw) {
@@ -2609,30 +2876,20 @@
     }
 
     function saveState() {
+      syncCurrentUserIntoTeachersList();
+      persistLocalCacheOnly();
+
+      // Isolated Sandbox Test Mode: NEVER write to Cloud Firestore or increment production write quota
+      if (state.isTestMode) {
+        return;
+      }
+
       state.dbWrites += 1;
       const writesEl = document.getElementById("stat-writes");
       if (writesEl) writesEl.innerText = state.dbWrites;
 
-      syncCurrentUserIntoTeachersList();
-
-      try {
-        localStorage.setItem("klongkae_mission_bright_v2", JSON.stringify({
-          user: state.user,
-          completed: state.completed,
-          quizSolved: state.quizSolved,
-          notes: state.notes,
-          arcadeBonusXp: state.arcadeBonusXp,
-          arcadeHighScore: state.arcadeHighScore,
-          arcadeMaxLevel: state.arcadeMaxLevel,
-          arcadePlays: state.arcadePlays,
-          allTeachers: state.allTeachers
-        }));
-      } catch (e) {
-        // Ignore storage errors
-      }
-
       // Sync to Cloud Firestore if Firebase is connected & user is logged in
-      if (state.firebaseConnected && firestoreDb && state.user) {
+      if (!state.isTestMode && state.firebaseConnected && firestoreDb && state.user) {
         try {
           const activeSessId = state.user.sessionId || (state.currentSession ? state.currentSession.id : "KK-2569");
           const activeSessDate = state.user.sessionDate || (state.currentSession ? state.currentSession.date : "2026-10-30");
@@ -2780,6 +3037,7 @@
 
         // Auto-restore Google Auth session and check Admin
         firebaseAuth.onAuthStateChanged(async u => {
+          if (state.isTestMode) return;
           if (u) {
             // Single Source of Truth: Fetch user document directly from Cloud Firestore first
             let firestoreDoc = null;
@@ -2832,19 +3090,7 @@
             if (!firestoreDoc) {
               saveState();
             } else {
-              try {
-                localStorage.setItem("klongkae_mission_bright_v2", JSON.stringify({
-                  user: state.user,
-                  completed: state.completed,
-                  quizSolved: state.quizSolved,
-                  notes: state.notes,
-                  arcadeBonusXp: state.arcadeBonusXp,
-                  arcadeHighScore: state.arcadeHighScore,
-                  arcadeMaxLevel: state.arcadeMaxLevel,
-                  arcadePlays: state.arcadePlays,
-                  allTeachers: state.allTeachers
-                }));
-              } catch (e) {}
+              persistLocalCacheOnly();
             }
 
             updateAuthUi();
@@ -2866,6 +3112,7 @@
 
         // 1. Dedicated real-time listener for system_workshops_registry (isolated from teacher limit)
         firestoreDb.collection("klongkae_teachers").doc("system_workshops_registry").onSnapshot(regDoc => {
+          if (state.isTestMode) return;
           if (!regDoc.exists) return;
           const regData = regDoc.data() || {};
           if (Array.isArray(regData.workshops) && regData.workshops.length > 0) {
@@ -2902,6 +3149,7 @@
 
         // 2. Listen to Teacher documents in real-time (capped at 250 docs inside Spark Free Tier)
         firestoreDb.collection("klongkae_teachers").limit(250).onSnapshot(snapshot => {
+          if (state.isTestMode) return;
           state.dbReads += 1;
           const readsEl = document.getElementById("stat-reads");
           if (readsEl) readsEl.innerText = state.dbReads;
@@ -4910,9 +5158,21 @@
     // Event Listeners Setup
     window.onload = function () {
       loadState();
-      initFirebaseFromStorage();
+      if (!state.isTestMode) {
+        initFirebaseFromStorage();
+      }
       renderCards();
       resizeConfetti();
+
+      // Test Mode (Sandbox) Controls
+      const btnEnterTestMode = document.getElementById("btn-enter-test-mode");
+      if (btnEnterTestMode) btnEnterTestMode.addEventListener("click", () => enterTestMode("teacher"));
+      const btnTestToggleRole = document.getElementById("btn-test-toggle-role");
+      if (btnTestToggleRole) btnTestToggleRole.addEventListener("click", toggleTestModeRole);
+      const btnTestReset = document.getElementById("btn-test-reset");
+      if (btnTestReset) btnTestReset.addEventListener("click", resetTestSandbox);
+      const btnTestExit = document.getElementById("btn-test-exit");
+      if (btnTestExit) btnTestExit.addEventListener("click", exitTestMode);
 
       // Tabs
       document.getElementById("tab-board").addEventListener("click", () => switchTab("board"));
@@ -4987,8 +5247,8 @@
           };
         }
 
-        // Save directly to Firestore if connected
-        if (state.firebaseConnected && firestoreDb) {
+        // Save directly to Firestore if connected (skip in Sandbox Test Mode)
+        if (!state.isTestMode && state.firebaseConnected && firestoreDb) {
           try {
             await firestoreDb.collection("klongkae_teachers").doc(targetUid).set(updatePayload, { merge: true });
             state.dbWrites += 1;
@@ -5033,6 +5293,18 @@
       // Google OAuth via Firebase Auth
       document.getElementById("btn-google-oauth").addEventListener("click", async () => {
         playTone("click");
+        if (state.isTestMode) {
+          state.user = buildSandboxUser(state.testRole, state.currentSession);
+          saveState();
+          updateAuthUi();
+          renderStatsView();
+          renderReportView();
+          renderCards();
+          loginModal.classList.add("hidden");
+          playTone("success");
+          showToast("🧪", "ล็อกอินจำลองในโหมดทดสอบสำเร็จ!", `ใช้งานในนาม ${state.user.name} (ไม่เชื่อมฐานข้อมูลจริง)`);
+          return;
+        }
         if (state.firebaseConnected && firebaseAuth) {
           try {
             const provider = new firebase.auth.GoogleAuthProvider();
@@ -5155,7 +5427,7 @@
 
       // Logout button
       document.getElementById("btn-logout").addEventListener("click", () => {
-        if (state.firebaseConnected && firebaseAuth) {
+        if (!state.isTestMode && state.firebaseConnected && firebaseAuth) {
           try { firebaseAuth.signOut(); } catch (e) {}
         }
         state.user = null;
