@@ -1,25 +1,228 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 1. คอลเลกชันจัดการรอบการอบรมและปฏิทินนิเทศ (Multi-Tenant Workshops & Sessions)
-    match /klongkae_workshops/{workshopId} {
-      allow read: if true;
-      allow write: if request.auth != null;
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: klongkae_teachers
+    // Special Document ID: system_workshops_registry
+    //   - workshops: list (required, max 100 workshop session objects)
+    //   - activeSessionId: string (optional, 1..64 chars)
+    //   - systemType: string (optional, 1..32 chars)
+    //   - updatedAt: string (<= 64 chars) or timestamp (optional)
+    //
+    // Document ID: {teacherId} (where teacherId != 'system_workshops_registry')
+    //   - uid: string (optional on partial merge, must equal teacherId for owners, 1..128 chars)
+    //   - name: string (required on owner create, 1..200 chars)
+    //   - email: string (optional, empty or valid email, <= 320 chars)
+    //   - photoURL: string (optional, empty or http(s) URL, <= 2048 chars)
+    //   - grades: list (optional, max 20 grade strings)
+    //   - role: string (optional, <= 200 chars)
+    //   - school: string (optional, <= 300 chars)
+    //   - completed: map (optional, max 50 mission entries)
+    //   - quizSolved: map (optional, max 50 quiz entries)
+    //   - notes: map (optional, max 50 reflection note entries)
+    //   - arcadeBonusXp: int (optional, 0..1000000)
+    //   - arcadeHighScore: int (optional, 0..1000000)
+    //   - arcadeMaxLevel: string (optional, <= 64 chars)
+    //   - arcadePlays: int (optional, 0..1000000)
+    //   - arcadeLastPlayed: string (optional, <= 128 chars)
+    //   - updatedAt: string (<= 128 chars) or timestamp (optional)
+    //   - sessionId: string (optional, <= 64 chars)
+    //   - sessionDate: string (optional, <= 64 chars)
+    //   - accountStatus: string (optional, 'active' | 'suspended', ADMIN-ONLY)
+    //   - accountRole: string (optional, 'teacher' | 'admin', ADMIN-ONLY)
+    //
+    // Collection: klongkae_workshops
+    // Document ID: {workshopId}
+    //   - id: string (optional, 1..64 chars)
+    //   - title: string (optional, 1..300 chars)
+    //   - venue: string (optional, <= 300 chars)
+    //   - date: string (optional, <= 64 chars)
+    //   - yearBE: int (optional, 2500..2700)
+    //   - schools: list (optional, max 200 items)
+    //   - coAdmins: list (optional, max 50 items)
+    //   - isActive: bool (optional)
+    //   - createdAt: string (<= 64 chars) or timestamp (optional)
+    //   - updatedAt: string (<= 64 chars) or timestamp (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
     }
 
-    // 2. คอลเลกชันเก็บสถิติและรายงานผลของครูผู้เข้าร่วมการอบรม
-    match /klongkae_teachers/{teacherId} {
-      // อนุญาตให้อ่านสถิติและรายงานผลได้ทั่วไป (สำหรับแดชบอร์ดและรายงานราชการ One-Page Report)
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in [
+          'saenyakorn.sa@gmail.com',
+          'shiraneekorat@gmail.com',
+          'ksiranee9@gmail.com'
+        ];
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged(teacherId) {
+      return !('uid' in request.resource.data)
+        || (request.resource.data.uid is string
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.uid == teacherId);
+    }
+
+    function uidNotModified(teacherId) {
+      return (!('uid' in request.resource.data)
+              || (request.resource.data.uid is string
+                  && request.resource.data.uid == teacherId))
+        && (!('uid' in resource.data)
+            || !('uid' in request.resource.data)
+            || request.resource.data.uid == resource.data.uid);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 320
+        && (email == "" || email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"));
+    }
+
+    function isValidUrl(url) {
+      return url is string
+        && url.size() <= 2048
+        && (url == "" || url.matches("^https?://.*"));
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidWorkshopRegistry(data) {
+      return hasOnlyAllowedFields(['workshops', 'activeSessionId', 'systemType', 'updatedAt'])
+        && 'workshops' in data
+        && data.workshops is list
+        && data.workshops.size() <= 100
+        && (!('activeSessionId' in data) || (data.activeSessionId is string && data.activeSessionId.size() > 0 && data.activeSessionId.size() <= 64))
+        && (!('systemType' in data) || (data.systemType is string && data.systemType.size() > 0 && data.systemType.size() <= 32))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64) || data.updatedAt is timestamp);
+    }
+
+    function isValidWorkshop(data) {
+      return hasOnlyAllowedFields(['id', 'title', 'venue', 'date', 'yearBE', 'schools', 'coAdmins', 'isActive', 'createdAt', 'updatedAt'])
+        && (!('id' in data) || (data.id is string && data.id.size() > 0 && data.id.size() <= 64))
+        && (!('title' in data) || (data.title is string && data.title.size() > 0 && data.title.size() <= 300))
+        && (!('venue' in data) || (data.venue is string && data.venue.size() <= 300))
+        && (!('date' in data) || (data.date is string && data.date.size() <= 64))
+        && (!('yearBE' in data) || (data.yearBE is int && data.yearBE >= 2500 && data.yearBE <= 2700))
+        && (!('schools' in data) || (data.schools is list && data.schools.size() <= 200))
+        && (!('coAdmins' in data) || (data.coAdmins is list && data.coAdmins.size() <= 50))
+        && (!('isActive' in data) || data.isActive is bool)
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64) || data.createdAt is timestamp)
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64) || data.updatedAt is timestamp);
+    }
+
+    function isValidTeacherData(data) {
+      return hasOnlyAllowedFields([
+          'uid', 'name', 'email', 'photoURL', 'grades', 'role', 'school',
+          'completed', 'quizSolved', 'notes',
+          'arcadeBonusXp', 'arcadeHighScore', 'arcadeMaxLevel', 'arcadePlays', 'arcadeLastPlayed',
+          'updatedAt', 'sessionId', 'sessionDate',
+          'accountStatus', 'accountRole'
+        ])
+        && (!('uid' in data) || (data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128))
+        && (!('name' in data) || (data.name is string && data.name.size() > 0 && data.name.size() <= 200))
+        && (!('email' in data) || isValidEmail(data.email))
+        && (!('photoURL' in data) || isValidUrl(data.photoURL))
+        && (!('grades' in data) || (data.grades is list && data.grades.size() <= 20 && (data.grades.size() == 0 || (data.grades[0] is string && data.grades[0].size() <= 64))))
+        && (!('role' in data) || (data.role is string && data.role.size() <= 200))
+        && (!('school' in data) || (data.school is string && data.school.size() <= 300))
+        && (!('completed' in data) || (data.completed is map && data.completed.size() <= 50))
+        && (!('quizSolved' in data) || (data.quizSolved is map && data.quizSolved.size() <= 50))
+        && (!('notes' in data) || (data.notes is map && data.notes.size() <= 50))
+        && (!('arcadeBonusXp' in data) || (data.arcadeBonusXp is int && data.arcadeBonusXp >= 0 && data.arcadeBonusXp <= 1000000))
+        && (!('arcadeHighScore' in data) || (data.arcadeHighScore is int && data.arcadeHighScore >= 0 && data.arcadeHighScore <= 1000000))
+        && (!('arcadeMaxLevel' in data) || (data.arcadeMaxLevel is string && data.arcadeMaxLevel.size() <= 64))
+        && (!('arcadePlays' in data) || (data.arcadePlays is int && data.arcadePlays >= 0 && data.arcadePlays <= 1000000))
+        && (!('arcadeLastPlayed' in data) || (data.arcadeLastPlayed is string && data.arcadeLastPlayed.size() <= 128))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 128) || data.updatedAt is timestamp)
+        && (!('sessionId' in data) || (data.sessionId is string && data.sessionId.size() <= 64))
+        && (!('sessionDate' in data) || (data.sessionDate is string && data.sessionDate.size() <= 64))
+        && (!('accountStatus' in data) || data.accountStatus in ['active', 'suspended'])
+        && (!('accountRole' in data) || data.accountRole in ['teacher', 'admin']);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. Special Workshop Registry Document inside klongkae_teachers
+    //    Public read required by pre-login listener; writes strictly Admin-only.
+    match /klongkae_teachers/system_workshops_registry {
       allow read: if true;
-      
-      // อนุญาตให้สร้างหรืออัปเดตข้อมูลเมื่อมีการล็อกอินด้วย Gmail
-      allow create, update: if request.auth != null;
-      
-      // อนุญาตให้ผู้ดูแลระบบ (Super Admin & Co-Admins) ลบข้อมูลสถิติหรือข้อมูลทดสอบได้
-      allow delete: if request.auth != null && (
-        request.auth.token.email == 'saenyakorn.sa@gmail.com' ||
-        request.auth.token.email == 'shiraneekorat@gmail.com'
-      );
+      allow create, update: if isAdmin() && isValidWorkshopRegistry(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 2. Teacher Progress & Profile Documents
+    //    Public read required for Live Leaderboard, Stats Dashboard & One-Page Report.
+    //    Writes restricted to document owner (without privilege/status tampering) or verified Admins.
+    match /klongkae_teachers/{teacherId} {
+      allow read: if true;
+
+      allow create: if teacherId != 'system_workshops_registry'
+        && isValidTeacherData(request.resource.data)
+        && (
+          (isOwner(teacherId)
+            && hasRequiredFields(['name'])
+            && uidUnchanged(teacherId)
+            && !('accountStatus' in request.resource.data)
+            && !('accountRole' in request.resource.data))
+          || isAdmin()
+        );
+
+      allow update: if teacherId != 'system_workshops_registry'
+        && isValidTeacherData(request.resource.data)
+        && (
+          (isOwner(teacherId)
+            && uidNotModified(teacherId)
+            && areImmutableFieldsUnchanged(['accountStatus', 'accountRole']))
+          || isAdmin()
+        );
+
+      allow delete: if teacherId != 'system_workshops_registry' && isAdmin();
+    }
+
+    // 3. Multi-Tenant Workshops Collection
+    //    Public read; writes strictly verified Admin-only.
+    match /klongkae_workshops/{workshopId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidWorkshop(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // 4. Explicit Default Deny for all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
