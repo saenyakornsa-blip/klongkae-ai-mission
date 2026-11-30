@@ -172,8 +172,12 @@
             </div>
           </div>
 
-          <!-- Controls: Sound & Randomizer -->
-          <div class="flex items-center gap-2 self-end sm:self-center">
+          <!-- Controls: Classroom, Sound & Randomizer -->
+          <div class="flex flex-wrap items-center gap-2 self-end sm:self-center">
+            <a id="btn-open-classroom" href="https://classroom.google.com/w/ODk2MjUyMzc3NDgy/t/all" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm" title="เปิดห้องเรียน Google Classroom (รหัส: 7q6ouxym)">
+              <span>📚</span>
+              <span>Classroom (7q6ouxym)</span>
+            </a>
             <button id="btn-random-mission" type="button" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm" title="สุ่มภารกิจ">
               <span>🎲</span>
               <span>สุ่มภารกิจ</span>
@@ -799,6 +803,17 @@
         <p class="text-xs text-slate-600 mt-1">ผูกบัญชี Gmail เพื่อเก็บสถิติความก้าวหน้าและออกรายงานผลรายบุคคล</p>
       </div>
 
+      <!-- In-App Browser Warning (LINE / Facebook / Instagram) -->
+      <div id="inapp-browser-warning" class="hidden mb-4 bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 text-left">
+        <p class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+          <span>⚠️</span>
+          <span>ตรวจพบการเปิดผ่านแอป LINE / โซเชียล</span>
+        </p>
+        <p class="text-[11px] text-amber-800 mt-1 leading-relaxed">
+          เบราว์เซอร์ในแอป LINE มักบล็อกหน้าต่างล็อกอิน Google กรุณากดปุ่ม <strong>จุด 3 จุด (⋮)</strong> หรือ <strong>ไอคอนแชร์</strong> ที่มุมจอ แล้วเลือก <strong>"เปิดใน Chrome / Safari"</strong> ก่อนกดล็อกอินครับ
+        </p>
+      </div>
+
       <!-- Option 1: Real Firebase Google OAuth Popup Button -->
       <div class="mb-4">
         <button id="btn-google-oauth" type="button" class="w-full bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-300 font-bold py-3 px-4 rounded-2xl shadow-sm transition flex items-center justify-center gap-2.5 text-sm">
@@ -1381,7 +1396,8 @@
         <div class="p-3 bg-white border-2 border-slate-200 rounded-2xl shadow-md inline-block">
           <img id="projector-qr-img" src="" alt="QR Code" class="w-64 h-64 sm:w-72 sm:h-72 object-contain rounded-xl">
         </div>
-        <p class="text-xs text-slate-500 mt-2 font-medium">📷 สแกน QR Code ด้วยกล้องมือถือหรือไลน์เพื่อเข้าสู่ระบบทันที</p>
+        <p class="text-xs text-slate-600 mt-2 font-medium">📷 สแกนด้วย <strong>กล้องมือถือ</strong> หรือเปิดผ่าน <strong>Chrome / Safari</strong></p>
+        <p class="text-[11px] text-amber-700 font-bold mt-0.5">*หากสแกนผ่าน LINE ให้กดเมนูมุมจอแล้วเลือก "เปิดในเบราว์เซอร์" ก่อนล็อกอิน Google</p>
       </div>
 
       <!-- Big Room Code Box -->
@@ -1416,7 +1432,7 @@
         group: "morning",
         icon: "🌾",
         title: "คาบแรกแทบสลบ พบโจทย์ไม่กระดิก",
-        desc: "เด็ก ป.6 แก้โจทย์ปัญหาเศษส่วน/ร้อยละไม่ได้ นั่งเงียบทั้งห้อง คะแนน O-NET ตกเกณฑ์ (เฉลี่ย 22.09%)",
+        desc: "(กรณีศึกษาต้นแบบ) เด็ก ป.6 แก้โจทย์ปัญหาเศษส่วน/ร้อยละไม่ได้ นั่งเงียบทั้งห้อง คะแนน O-NET ตกเกณฑ์ (สามารถปรับบริบทเป็นระดับชั้นของท่านได้)",
         task: "สร้างแผน Active Learning 1 คาบ เชื่อมโยงบริบทชุมชนเกษตรด่านขุนทด พร้อมคำถามคิดขั้นสูง",
         badge: "คณิตศาสตร์ O-NET",
         bcolor: "bg-amber-100 text-amber-800 border-amber-300",
@@ -1461,7 +1477,7 @@
         group: "morning",
         icon: "🗣️",
         title: "ฝรั่งมาเยือน เด็กเบือนหน้าหนี",
-        desc: "เด็ก ป.3 มี 6 คน กลัวการพูดภาษาอังกฤษ ขาดความมั่นใจในการออกเสียงและการสนทนาโต้ตอบพื้นฐาน",
+        desc: "(กรณีศึกษาต้นแบบ) เด็กประถมขนาดห้องเรียนเล็ก กลัวการพูดภาษาอังกฤษ ขาดความมั่นใจในการออกเสียงและการสนทนาโต้ตอบพื้นฐาน",
         task: "สร้างกิจกรรม Active Learning ผ่านเกมหรือ Role-play ให้เด็กทุกคนได้ฝึกพูด 100%",
         badge: "ภาษาอังกฤษสื่อสาร",
         bcolor: "bg-cyan-100 text-cyan-800 border-cyan-300",
@@ -1476,7 +1492,7 @@
         group: "morning",
         icon: "⏰",
         title: "ระเบิดเวลา NT ป.3 อีก 2 สัปดาห์สอบ!",
-        desc: "คะแนน NT คณิตศาสตร์ สาระเรขาคณิตและเวลา ต่ำกว่าเกณฑ์เขตพื้นที่อย่างมีนัยสำคัญ (เฉลี่ย 32.16%)",
+        desc: "(กรณีศึกษาต้นแบบ) คะแนน NT คณิตศาสตร์ สาระเรขาคณิตและเวลา ต่ำกว่าเกณฑ์ (สามารถปรับเป็นวิชา/ระดับชั้นที่เตรียมสอบของโรงเรียนท่านได้)",
         task: "สร้างข้อสอบคู่ขนาน NT 5 ข้อ พร้อมแนวทางเฉลยอธิบายทีละขั้นตอนอย่างละเอียด",
         badge: "ซ่อมเสริมสอบ NT",
         bcolor: "bg-rose-100 text-rose-800 border-rose-300",
@@ -1713,7 +1729,7 @@
         date: "2026-10-30",
         yearBE: 2569,
         schools: ["โรงเรียนบ้านคลองแค", "โรงเรียนบ้านหนองบัว", "โรงเรียนบ้านท่าลาด"],
-        coAdmins: ["shiraneekorat@gmail.com"],
+        coAdmins: ["shiraneekorat@gmail.com", "ksiranee9@gmail.com"],
         isActive: true,
         createdAt: "2026-10-30"
       }
@@ -2364,8 +2380,8 @@
         localStorage.setItem("klongkae_workshops_v1", JSON.stringify(state.workshops));
       } catch (e) {}
 
-      // Sync to Cloud Firestore if connected and user is Super Admin
-      if (state.firebaseConnected && firestoreDb && state.user && state.user.email === SUPER_ADMIN_EMAIL) {
+      // Sync to Cloud Firestore if connected and user is Super Admin or Co-Admin
+      if (state.firebaseConnected && firestoreDb && state.user && checkIsAdmin()) {
         try {
           await firestoreDb.collection("klongkae_teachers").doc("system_workshops_registry").set({
             workshops: state.workshops,
@@ -2440,7 +2456,7 @@
 
       tbody.innerHTML = filtered.map((t) => {
         const isSelf = state.user && (state.user.uid === t.uid || state.user.email === t.email);
-        const isUserAdmin = (t.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        const isUserAdmin = checkIsAdmin(t.email) || t.accountRole === "admin";
         const isSuspended = t.accountStatus === "suspended";
         const missionsDone = Object.keys(t.completed || {}).filter(k => t.completed[k]).length;
         const quizDone = Object.keys(t.quizSolved || {}).filter(k => t.quizSolved[k]).length;
@@ -2580,7 +2596,6 @@
             };
             state.workshops.push(newSession);
             state.currentSession = newSession;
-            saveWorkshopSessionsState();
           }
         } else {
           const activeSess = state.workshops.find(w => w.isActive) || state.workshops[0];
@@ -2619,6 +2634,8 @@
       // Sync to Cloud Firestore if Firebase is connected & user is logged in
       if (state.firebaseConnected && firestoreDb && state.user) {
         try {
+          const activeSessId = state.user.sessionId || (state.currentSession ? state.currentSession.id : "KK-2569");
+          const activeSessDate = state.user.sessionDate || (state.currentSession ? state.currentSession.date : "2026-10-30");
           firestoreDb.collection("klongkae_teachers").doc(state.user.uid).set({
             uid: state.user.uid,
             name: state.user.name,
@@ -2627,6 +2644,8 @@
             grades: Array.isArray(state.user.grades) ? state.user.grades : [],
             role: state.user.role || "ครูผู้สอน",
             school: state.user.school || "โรงเรียนบ้านคลองแค",
+            sessionId: activeSessId,
+            sessionDate: activeSessDate,
             completed: state.completed,
             quizSolved: state.quizSolved,
             notes: state.notes,
@@ -2654,7 +2673,7 @@
       const currentRole = state.user ? state.user.role : "ครูผู้เข้าร่วมอบรม";
 
       const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
-      const isCurrAdmin = (currentEmail || "").trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      const isCurrAdmin = checkIsAdmin(currentEmail);
       const entry = {
         uid: currentUid,
         name: currentName,
@@ -2664,6 +2683,8 @@
         grades: (state.user && Array.isArray(state.user.grades)) ? state.user.grades : [],
         role: currentRole,
         school: (state.user && state.user.school) || "โรงเรียนบ้านคลองแค",
+        sessionId: (state.user && state.user.sessionId) || (state.currentSession ? state.currentSession.id : "KK-2569"),
+        sessionDate: (state.user && state.user.sessionDate) || (state.currentSession ? state.currentSession.date : "2026-10-30"),
         completed: { ...state.completed },
         quizSolved: { ...state.quizSolved },
         notes: { ...state.notes },
@@ -2788,6 +2809,8 @@
               grades: finalGrades,
               role: finalRole,
               school: finalSchool,
+              sessionId: (existing && existing.sessionId) || (state.currentSession ? state.currentSession.id : "KK-2569"),
+              sessionDate: (existing && existing.sessionDate) || (state.currentSession ? state.currentSession.date : "2026-10-30"),
               arcadeHighScore: (existing && existing.arcadeHighScore) || 0,
               arcadeMaxLevel: (existing && existing.arcadeMaxLevel) || "ง่าย",
               arcadePlays: (existing && existing.arcadePlays) || 0,
@@ -2841,8 +2864,44 @@
         dot.className = "w-2 h-2 rounded-full bg-emerald-500";
         txt.innerText = `เชื่อมต่อ Firebase Free Tier แล้ว (${cfg.projectId || "Cloud Firestore"})`;
 
-        // Listen to Firestore collection in real-time (limited to 50 docs to stay inside Free Tier)
-        firestoreDb.collection("klongkae_teachers").limit(50).onSnapshot(snapshot => {
+        // 1. Dedicated real-time listener for system_workshops_registry (isolated from teacher limit)
+        firestoreDb.collection("klongkae_teachers").doc("system_workshops_registry").onSnapshot(regDoc => {
+          if (!regDoc.exists) return;
+          const regData = regDoc.data() || {};
+          if (Array.isArray(regData.workshops) && regData.workshops.length > 0) {
+            state.workshops = regData.workshops;
+            try { localStorage.setItem("klongkae_workshops_v1", JSON.stringify(state.workshops)); } catch (e) {}
+
+            // Always resolve currentSession cleanly against latest Cloud workshops
+            let roomParam = "";
+            try {
+              const urlParams = new URLSearchParams(window.location.search);
+              roomParam = (urlParams.get("room") || urlParams.get("session") || "").trim().toUpperCase();
+            } catch (e) {}
+
+            if (roomParam) {
+              const matchedRoom = state.workshops.find(w => w.id.toUpperCase() === roomParam);
+              if (matchedRoom) {
+                state.currentSession = matchedRoom;
+              }
+            } else {
+              state.currentSession = state.workshops.find(w => w.isActive) || state.workshops[0];
+            }
+
+            updateSessionHeaderBadges();
+            renderSessionsTable();
+            renderActiveSessionBanner();
+            updateAdminUiVisibility();
+            if (!document.getElementById("profile-modal").classList.contains("hidden")) {
+              renderProfileSchoolChips(document.getElementById("profile-school-input")?.value || "");
+            }
+            renderStatsView();
+            renderReportView();
+          }
+        });
+
+        // 2. Listen to Teacher documents in real-time (capped at 250 docs inside Spark Free Tier)
+        firestoreDb.collection("klongkae_teachers").limit(250).onSnapshot(snapshot => {
           state.dbReads += 1;
           const readsEl = document.getElementById("stat-reads");
           if (readsEl) readsEl.innerText = state.dbReads;
@@ -2851,15 +2910,7 @@
           snapshot.forEach(doc => {
             const data = doc.data();
             if (doc.id === "system_workshops_registry" || data.systemType === "workshops") {
-              if (Array.isArray(data.workshops) && data.workshops.length > 0) {
-                state.workshops = data.workshops;
-                if (!state.currentSession || !state.workshops.find(w => w.id === state.currentSession.id)) {
-                  state.currentSession = state.workshops.find(w => w.isActive) || state.workshops[0];
-                }
-                updateSessionHeaderBadges();
-                renderSessionsTable();
-                renderActiveSessionBanner();
-              }
+              // Handled by dedicated registry listener above
             } else {
               docs.push(data);
             }
@@ -2874,6 +2925,8 @@
               state.user.role = myDoc.role || state.user.role;
               state.user.grades = Array.isArray(myDoc.grades) ? myDoc.grades : state.user.grades;
               state.user.school = myDoc.school || state.user.school;
+              if (myDoc.sessionId) state.user.sessionId = myDoc.sessionId;
+              if (myDoc.sessionDate) state.user.sessionDate = myDoc.sessionDate;
               if (myDoc.photoURL) state.user.photoURL = myDoc.photoURL;
               if (myDoc.completed) state.completed = { ...myDoc.completed };
               if (myDoc.quizSolved) state.quizSolved = { ...myDoc.quizSolved };
@@ -4959,6 +5012,12 @@
 
       document.getElementById("btn-open-login").addEventListener("click", () => {
         playTone("click");
+        const inAppWarn = document.getElementById("inapp-browser-warning");
+        if (inAppWarn) {
+          const ua = navigator.userAgent || "";
+          const isInApp = /Line\/|FBAN|FBAV|Instagram/i.test(ua);
+          inAppWarn.classList.toggle("hidden", !isInApp);
+        }
         if (state.user) {
           document.getElementById("login-name-input").value = state.user.name || "";
           document.getElementById("login-email-input").value = state.user.email || "";
@@ -5008,6 +5067,8 @@
                 grades: finalGrades,
                 role: finalRole,
                 school: finalSchool,
+                sessionId: (existing && existing.sessionId) || (state.currentSession ? state.currentSession.id : "KK-2569"),
+                sessionDate: (existing && existing.sessionDate) || (state.currentSession ? state.currentSession.date : "2026-10-30"),
                 arcadeHighScore: (existing && existing.arcadeHighScore) || 0,
                 arcadeMaxLevel: (existing && existing.arcadeMaxLevel) || "ง่าย",
                 arcadePlays: (existing && existing.arcadePlays) || 0,
