@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-Prompt Studio (18 ภารกิจ) — ศธจ.นครราชสีมา</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Sarabun', 'Prompt', sans-serif;
+      background: linear-gradient(135deg, #f0f9ff 0%, #f8fafc 45%, #ecfdf5 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4, .font-head {
+      font-family: 'Prompt', 'Sarabun', sans-serif;
+    }
+    pre.prompt-pre {
+      font-family: 'Sarabun', 'Prompt', sans-serif;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.65;
+    }
+  </style>
+</head>
+<body class="pb-16">
+
+  <!-- Sandbox Top Banner -->
+  <div id="sandbox-banner" class="hidden bg-amber-500 text-amber-950 border-b-2 border-amber-600 px-4 py-2.5 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+      <div class="flex items-center gap-2">
+        <span>🧪</span>
+        <span>กำลังใช้งาน: โหมดทดสอบระบบ (Sandbox Mode) — ข้อมูลทุกอย่างแยกอิสระ ไม่กระทบฐานข้อมูลจริง 100%</span>
+      </div>
+      <span class="bg-amber-950/15 px-2.5 py-0.5 rounded-full text-xs">klongkae_studio_memory_sandbox_v1</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Mission Anchor -->
+  <header class="bg-white/90 backdrop-blur border-b border-slate-200 sticky top-0 z-40 shadow-2xs" id="main-header">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a id="btn-back-board" href="./index.html" class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl border border-slate-300 transition">
+          <span>←</span>
+          <span>กลับหน้ากระดานภารกิจ</span>
+        </a>
+        <div class="hidden sm:flex items-center gap-2 text-xs text-slate-600 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl">
+          <span>🏫</span>
+          <span id="hdr-user-school" class="font-bold text-sky-900 truncate max-w-[260px]">สถานศึกษา</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="mission-switcher" class="sr-only">เปลี่ยนภารกิจ</label>
+        <select id="mission-switcher" class="text-xs sm:text-sm font-bold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 max-w-full sm:max-w-[340px]">
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 mt-5 space-y-5">
+
+    <!-- Mobile School Pill -->
+    <div class="sm:hidden flex items-center gap-2 text-xs text-sky-900 bg-sky-50 border border-sky-200 px-3 py-2 rounded-xl font-bold">
+      <span>🏫</span>
+      <span id="hdr-user-school-mobile" class="truncate">สถานศึกษา</span>
+    </div>
+
+    <!-- Mission Anchor Card -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 relative overflow-hidden">
+      <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+        <div class="space-y-2 flex-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="m-icon" class="text-2xl">🎯</span>
+            <span id="m-code-pill" class="font-head text-xs font-extrabold px-3 py-1 rounded-full bg-sky-600 text-white">#M01</span>
+            <span id="m-badge-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">หมวดภารกิจ</span>
+            <span id="m-time-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">⏱️ ~15 นาที</span>
+          </div>
+          <h1 id="m-title" class="font-head text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">ชื่อภารกิจ</h1>
+          <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl px-4 py-3 text-xs sm:text-sm text-emerald-950">
+            <span class="font-bold text-emerald-800">🎯 ชิ้นงานปลายทางที่จะได้: </span>
+            <span id="m-deliverable">รายละเอียดชิ้นงาน</span>
+          </div>
+        </div>
+
+        <!-- Gemini & Skill Toolbar -->
+        <div class="w-full md:w-72 bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5 shrink-0">
+          <p class="text-xs font-extrabold text-slate-700 flex items-center justify-between">
+            <span>🤖 ตัวช่วยเปิดใช้งาน Gemini</span>
+            <span class="text-[11px] font-semibold text-sky-700">1 ภารกิจ = 1 แชตใหม่</span>
+          </p>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="w-full bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold text-xs sm:text-sm py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 shadow-xs transition">
+            <span>✨</span>
+            <span>เปิด Google Gemini (แท็บใหม่)</span>
+          </a>
+          <button id="btn-copy-skill" type="button" class="w-full bg-white hover:bg-sky-50 text-sky-800 border border-sky-300 font-bold text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+            <span>⚡</span>
+            <span id="lbl-copy-skill">คัดลอกคำสั่ง Skill (/khru-obec-korat5)</span>
+          </button>
+          <button id="btn-toggle-fallback" type="button" class="w-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+            <span>🛟</span>
+            <span>ไม่มีเมนู Skills (@dlit.ac.th)? กดตรงนี้</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Fallback Prompt Drawer -->
+      <div id="fallback-drawer" class="hidden mt-4 bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="text-xs sm:text-sm font-extrabold text-amber-950">🛟 คำสั่งตั้งต้น (Fallback Prompt สำหรับบัญชี @dlit.ac.th ที่ยังไม่มีเมนู Skills)</p>
+            <p class="text-xs text-amber-800">คัดลอกข้อความนี้ไปวางเป็นข้อความแรกในแชตใหม่ของ Gemini แล้วรอ Gemini ตอบรับ จากนั้นวางขั้นที่ 1–3 ต่อได้เลยครับ</p>
+          </div>
+          <button id="btn-copy-fallback" type="button" class="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2 rounded-xl shrink-0 transition">
+            📋 คัดลอกคำสั่งตั้งต้น
+          </button>
+        </div>
+        <pre id="fallback-text" class="prompt-pre bg-white border border-amber-200 rounded-xl p-3 text-xs text-slate-800 max-h-48 overflow-y-auto"></pre>
+      </div>
+    </section>
+
+    <!-- BLOCK 1: Dynamic Context Form -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-extrabold text-sky-700 uppercase tracking-wide">ส่วนที่ 1 • ข้อมูลเฉพาะภารกิจ</span>
+          <h2 class="font-head text-lg sm:text-xl font-extrabold text-slate-900">กรอกข้อมูลบริบทหน้างานจริง (ระบบอัปเดตคำสั่งให้ทันที)</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-fill-sample" type="button" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5">
+            <span>✨</span>
+            <span id="lbl-fill-sample">เติมข้อมูลตัวอย่าง (1 คลิก)</span>
+          </button>
+          <button id="btn-clear-form" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-2 rounded-xl border border-slate-300 transition">
+            🔄 ล้างช่องกรอก
+          </button>
+        </div>
+      </div>
+
+      <!-- Carry-over Notice Banner -->
+      <div id="carryover-banner" class="hidden bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center gap-2">
+        <span>🔗</span>
+        <span id="carryover-text">ดึงข้อมูลจากภารกิจช่วงเช้ามาต่อยอดให้อัตโนมัติแล้ว</span>
+      </div>
+
+      <!-- Dynamic Fields Container -->
+      <div id="dynamic-fields" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- BLOCK 2: True Multi-Turn 3-Step Chain -->
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div>
+          <span class="text-xs font-extrabold text-teal-700 uppercase tracking-wide">ส่วนที่ 2 • โซ่คำสั่ง 3 ขั้นต่อเนื่อง (True Multi-Turn Chain)</span>
+          <h2 class="font-head text-lg sm:text-xl font-extrabold text-slate-900">คัดลอกไปวางใน Gemini ทีละขั้นตามลำดับ (ไม่ต้องกรอกซ้ำ)</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="chain-progress-pill" class="text-xs font-extrabold bg-teal-100 text-teal-900 border border-teal-300 px-3 py-1.5 rounded-full">
+            ทำแล้ว 0/3 ขั้น
+          </span>
+        </div>
+      </div>
+
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-sky-900 flex items-start gap-2">
+        <span class="text-base">💡</span>
+        <span><strong>กฎทองหน้างาน:</strong> 1 ภารกิจให้กด <strong>"+ แชตใหม่"</strong> ใน Gemini เสมอ แล้ววาง <strong>ขั้นที่ 1 ➔ รอตอบ ➔ วางขั้นที่ 2 ➔ รอตอบ ➔ วางขั้นที่ 3</strong> ในแชตเดียวกัน เพื่อให้ได้ชิ้นงานที่สมบูรณ์พร้อมนำไปใช้จริงครับ</span>
+      </div>
+
+      <div id="steps-container" class="space-y-4"></div>
+    </section>
+
+    <!-- BLOCK 3: Auto-Drafted Evidence & 1-Click Complete + Return -->
+    <section class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-3xl border-2 border-emerald-300 shadow-sm p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold text-emerald-800 uppercase tracking-wide">ส่วนที่ 3 • สรุปผลลัพธ์และส่งคืนกระดานภารกิจ</span>
+          <h2 class="font-head text-lg sm:text-xl font-extrabold text-emerald-950">บันทึกผลสำเร็จลงใบรายงานผล 1 หน้า (PDF) อัตโนมัติ</h2>
+        </div>
+        <button id="btn-redraft-note" type="button" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1.5 rounded-xl transition self-start sm:self-center">
+          🔄 ร่างสรุปใหม่อัตโนมัติ
+        </button>
+      </div>
+
+      <div>
+        <label for="evidence-note" class="block text-xs font-bold text-emerald-900 mb-1.5">
+          📝 ข้อความบันทึกผลสำเร็จ / ลิงก์ชิ้นงาน (แก้ไขหรือวางลิงก์ Canva / Google Drive เพิ่มเติมได้):
+        </label>
+        <textarea id="evidence-note" rows="3" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-emerald-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+        <a id="btn-bonus-library" href="https://saenyakornsa-blip.github.io/ai-prompt-kruthai/" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-slate-600 hover:text-sky-700 underline underline-offset-4 flex items-center gap-1.5">
+          <span>📚</span>
+          <span>คลัง 344 Prompts เสริมสำหรับค้นคว้าเพิ่มเติม (ai-prompt-kruthai)</span>
+        </a>
+        <button id="btn-complete-return" type="button" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-head font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+          <span>✅</span>
+          <span>บันทึกพิชิตภารกิจ (+100 XP) และกลับหน้ากระดาน</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="studio-toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-slate-700 max-w-sm"></div>
+
+  <script src="./studio-data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const params = new URLSearchParams(window.location.search);
+      const testFlag = (params.get("test") || params.get("sandbox") || params.get("mode") || "").toLowerCase();
+      const isTestMode = testFlag === "1" || testFlag === "true" || testFlag === "test";
+      const roomParam = (params.get("room") || params.get("session") || "").trim();
+
+      const MEMORY_KEY = isTestMode ? "klongkae_studio_memory_sandbox_v1" : "klongkae_studio_memory_v1";
+      const RETURN_KEY = isTestMode ? "klongkae_studio_return_sandbox_v1" : "klongkae_studio_return_v1";
+      const BOARD_KEY = isTestMode ? "klongkae_test_sandbox_v1" : "klongkae_mission_bright_v2";
+
+      let boardUser = null;
+      try {
+        const rawBoard = localStorage.getItem(BOARD_KEY);
+        if (rawBoard) {
+          const parsedBoard = JSON.parse(rawBoard);
+          boardUser = parsedBoard && parsedBoard.user ? parsedBoard.user : null;
+        }
+      } catch (e) {}
+
+      const userSchool = (params.get("school") || (boardUser && boardUser.school) || "สถานศึกษาของท่าน").trim();
+      const userName = (boardUser && boardUser.name) ? boardUser.name : (isTestMode ? "โหมดทดสอบระบบ" : "ผู้เข้าร่วมอบรม");
+      const urlGrade = (params.get("grade") || (boardUser && Array.isArray(boardUser.grades) ? boardUser.grades.join(", ") : "") || "").trim();
+
+      let studioMemory = { morning: null, E01: null, drafts: {}, stepDone: {} };
+      try {
+        const rawMem = localStorage.getItem(MEMORY_KEY);
+        if (rawMem) {
+          const parsedMem = JSON.parse(rawMem);
+          if (parsedMem && typeof parsedMem === "object") {
+            studioMemory = Object.assign({ morning: null, E01: null, drafts: {}, stepDone: {} }, parsedMem);
+            if (!studioMemory.drafts) studioMemory.drafts = {};
+            if (!studioMemory.stepDone) studioMemory.stepDone = {};
+          }
+        }
+      } catch (e) {}
+
+      function persistMemory() {
+        try {
+          localStorage.setItem(MEMORY_KEY, JSON.stringify(studioMemory));
+        } catch (e) {}
+      }
+
+      function buildBoardUrl(extraParams) {
+        const q = new URLSearchParams();
+        if (isTestMode) q.set("test", "1");
+        if (roomParam) q.set("room", roomParam);
+        if (extraParams) {
+          Object.keys(extraParams).forEach(function (k) {
+            if (extraParams[k] !== undefined && extraParams[k] !== null && extraParams[k] !== "") {
+              q.set(k, extraParams[k]);
+            }
+          });
+        }
+        const qs = q.toString();
+        return "./index.html" + (qs ? "?" + qs : "");
+      }
+
+      // Initialize Sandbox UI & User Display
+      if (isTestMode) {
+        document.getElementById("sandbox-banner").classList.remove("hidden");
+        document.getElementById("main-header").classList.remove("top-0");
+        document.getElementById("main-header").classList.add("top-[40px]");
+      }
+      const userSchoolLabel = userName + " • " + userSchool;
+      document.getElementById("hdr-user-school").innerText = userSchoolLabel;
+      document.getElementById("hdr-user-school-mobile").innerText = userSchoolLabel;
+      document.getElementById("btn-back-board").href = buildBoardUrl();
+
+      // Populate Mission Switcher
+      const ordered = window.STUDIO_HELPERS.getOrderedMissions();
+      const switcher = document.getElementById("mission-switcher");
+      const groupLabels = {
+        morning: "☀️ ช่วงเช้า: ห้องเรียนเชิงรุก (M01–M10)",
+        shared: "🎨 ช่วงสาย: สื่อสร้างสรรค์ Canva (S01)",
+        afternoon: "🌤️ ช่วงบ่าย: คุณภาพ & ว.PA (A01–A05)",
+        executive: "🏛️ สายงานผู้บริหารสถานศึกษา (E01–E02)"
+      };
+      ["morning", "shared", "afternoon", "executive"].forEach(function (grp) {
+        const og = document.createElement("optgroup");
+        og.label = groupLabels[grp];
+        ordered.filter(function (m) { return m.group === grp; }).forEach(function (m) {
+          const opt = document.createElement("option");
+          opt.value = m.code;
+          opt.textContent = "#" + m.code + " " + m.title;
+          og.appendChild(opt);
+        });
+        switcher.appendChild(og);
+      });
+
+      let currentMission = window.STUDIO_HELPERS.getMission(params.get("mission") || params.get("id") || "M01");
+      let currentValues = {};
+      let noteManuallyEdited = false;
+
+      function showToast(msg) {
+        const el = document.getElementById("studio-toast");
+        el.innerText = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._timer);
+        el._timer = setTimeout(function () { el.classList.add("hidden"); }, 2600);
+      }
+
+      async function copyText(text, successMsg) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast(successMsg || "คัดลอกเรียบร้อยแล้ว!");
+        } catch (e) {
+          showToast("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากด Ctrl+C");
+        }
+      }
+
+      function computeInitialValues(mission) {
+        const savedDraft = (studioMemory.drafts && studioMemory.drafts[mission.code])
+          ? Object.assign({}, studioMemory.drafts[mission.code])
+          : {};
+        let usedCarryOver = null;
+
+        // Carry-over from Morning -> S01 or A02-A05
+        if (mission.carryOverFrom === "morning" && studioMemory.morning) {
+          const m = studioMemory.morning;
+          if (mission.family === "canva_media") {
+            if (!savedDraft.morningTopic && m.subjectTopic) { savedDraft.morningTopic = m.subjectTopic + " (จากภารกิจ #" + m.code + ")"; usedCarryOver = m.code; }
+            if (!savedDraft.grade && m.grade) { savedDraft.grade = m.grade; usedCarryOver = m.code; }
+          } else if (mission.family === "qa_docs") {
+            if (!savedDraft.morningInnovation && m.subjectTopic) { savedDraft.morningInnovation = m.subjectTopic + " (ต่อยอดจากภารกิจ #" + m.code + ")"; usedCarryOver = m.code; }
+            if (!savedDraft.gradeTarget && m.grade) { savedDraft.gradeTarget = m.grade; usedCarryOver = m.code; }
+            if (!savedDraft.evidenceResult && m.studentGap) { savedDraft.evidenceResult = m.studentGap; usedCarryOver = m.code; }
+          }
+        }
+
+        // Carry-over from E01 -> E02
+        if (mission.carryOverFrom === "E01" && studioMemory.E01) {
+          const e1 = studioMemory.E01;
+          if (!savedDraft.schoolModel && e1.schoolModel) { savedDraft.schoolModel = e1.schoolModel; usedCarryOver = "E01"; }
+          if (!savedDraft.teacherConstraint && e1.teacherConstraint) { savedDraft.teacherConstraint = e1.teacherConstraint; usedCarryOver = "E01"; }
+        }
+
+        // Pre-fill grade from URL or User Profile if still empty
+        if (urlGrade) {
+          if (mission.family === "classroom_plan" && !savedDraft.grade) savedDraft.grade = urlGrade;
+          if (mission.family === "exam_remedial" && !savedDraft.gradeSubject) savedDraft.gradeSubject = urlGrade;
+          if (mission.family === "canva_media" && !savedDraft.grade) savedDraft.grade = urlGrade;
+          if (mission.family === "qa_docs" && !savedDraft.gradeTarget) savedDraft.gradeTarget = urlGrade;
+        }
+
+        return { values: savedDraft, carryOverCode: usedCarryOver };
+      }
+
+      function saveCurrentToMemory() {
+        if (!studioMemory.drafts) studioMemory.drafts = {};
+        studioMemory.drafts[currentMission.code] = Object.assign({}, currentValues);
+
+        if (currentMission.group === "morning") {
+          studioMemory.morning = {
+            code: currentMission.code,
+            title: currentMission.title,
+            subjectTopic: currentValues.subjectTopic || currentValues.targetIndicators || currentMission.title,
+            grade: currentValues.grade || currentValues.gradeSubject || urlGrade,
+            studentGap: currentValues.studentGap || "",
+            savedAt: new Date().toISOString()
+          };
+        } else if (currentMission.code === "E01") {
+          studioMemory.E01 = {
+            schoolModel: currentValues.schoolModel || "",
+            sarMetricsGap: currentValues.sarMetricsGap || "",
+            teacherConstraint: currentValues.teacherConstraint || "",
+            strategicGoal: currentValues.strategicGoal || "",
+            savedAt: new Date().toISOString()
+          };
+        }
+        persistMemory();
+      }
+
+      function updateEvidenceNote(force) {
+        if (!noteManuallyEdited || force) {
+          document.getElementById("evidence-note").value = currentMission.buildEvidenceSummary(currentValues, userSchool);
+        }
+      }
+
+      function renderSteps() {
+        const container = document.getElementById("steps-container");
+        container.innerHTML = "";
+        const steps = currentMission.buildSteps(currentValues, userSchool);
+        const doneMap = (studioMemory.stepDone && studioMemory.stepDone[currentMission.code]) || {};
+        let doneCount = 0;
+
+        steps.forEach(function (st, idx) {
+          const isDone = !!doneMap[idx];
+          if (isDone) doneCount++;
+
+          const card = document.createElement("div");
+          card.className = "rounded-2xl border-2 transition p-4 sm:p-5 " + (isDone ? "bg-emerald-50/60 border-emerald-300" : "bg-slate-50/80 border-slate-200");
+
+          const head = document.createElement("div");
+          head.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3";
+
+          const left = document.createElement("div");
+          left.innerHTML =
+            '<div class="flex flex-wrap items-center gap-2 mb-1">' +
+              '<span class="font-head text-xs font-extrabold px-2.5 py-0.5 rounded-lg ' + (isDone ? 'bg-emerald-600 text-white' : 'bg-sky-600 text-white') + '">ขั้นตอนที่ ' + (idx + 1) + '</span>' +
+              '<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">' + st.badge + '</span>' +
+            '</div>' +
+            '<h3 class="font-head text-base sm:text-lg font-extrabold text-slate-900">' + st.title + '</h3>' +
+            '<p class="text-xs text-slate-600 mt-0.5">🎯 เป้าหมายขั้นนี้: ' + st.goal + '</p>';
+
+          const right = document.createElement("div");
+          right.className = "flex items-center gap-2 shrink-0";
+
+          const chkLabel = document.createElement("label");
+          chkLabel.className = "inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer bg-white border border-slate-300 px-3 py-2 rounded-xl text-slate-700 hover:bg-slate-100";
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.checked = isDone;
+          chk.className = "rounded text-emerald-600 focus:ring-emerald-500";
+          chk.addEventListener("change", function () {
+            if (!studioMemory.stepDone[currentMission.code]) studioMemory.stepDone[currentMission.code] = {};
+            studioMemory.stepDone[currentMission.code][idx] = chk.checked;
+            persistMemory();
+            renderSteps();
+          });
+          chkLabel.appendChild(chk);
+          const spanChk = document.createElement("span");
+          spanChk.textContent = "ทำขั้นนี้แล้ว";
+          chkLabel.appendChild(spanChk);
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5";
+          copyBtn.innerHTML = "<span>📋</span><span>คัดลอกขั้นที่ " + (idx + 1) + "</span>";
+          copyBtn.addEventListener("click", function () {
+            copyText(st.prompt, "✅ คัดลอกคำสั่งขั้นที่ " + (idx + 1) + " แล้ว! นำไปวางใน Gemini ได้เลย");
+            if (!studioMemory.stepDone[currentMission.code]) studioMemory.stepDone[currentMission.code] = {};
+            studioMemory.stepDone[currentMission.code][idx] = true;
+            persistMemory();
+            renderSteps();
+          });
+
+          right.appendChild(chkLabel);
+          right.appendChild(copyBtn);
+          head.appendChild(left);
+          head.appendChild(right);
+
+          const pre = document.createElement("pre");
+          pre.className = "prompt-pre bg-white border border-slate-200 rounded-xl p-3.5 text-xs sm:text-sm text-slate-800 shadow-2xs";
+          pre.textContent = st.prompt;
+
+          card.appendChild(head);
+          card.appendChild(pre);
+          container.appendChild(card);
+        });
+
+        document.getElementById("chain-progress-pill").textContent = "ทำแล้ว " + doneCount + "/" + steps.length + " ขั้น";
+      }
+
+      function renderDynamicFields() {
+        const wrap = document.getElementById("dynamic-fields");
+        wrap.innerHTML = "";
+        currentMission.fields.forEach(function (f) {
+          const box = document.createElement("div");
+          box.className = (f.type === "textarea") ? "md:col-span-2" : "";
+
+          const lbl = document.createElement("label");
+          lbl.className = "block text-xs sm:text-sm font-bold text-slate-700 mb-1";
+          lbl.textContent = f.label;
+          box.appendChild(lbl);
+
+          let inputEl;
+          if (f.type === "textarea") {
+            inputEl = document.createElement("textarea");
+            inputEl.rows = 2;
+            inputEl.className = "w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500";
+            inputEl.placeholder = f.placeholder || "";
+            inputEl.value = currentValues[f.key] || "";
+          } else if (f.type === "select") {
+            inputEl = document.createElement("select");
+            inputEl.className = "w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500";
+            (f.options || []).forEach(function (optVal) {
+              const o = document.createElement("option");
+              o.value = optVal;
+              o.textContent = optVal;
+              inputEl.appendChild(o);
+            });
+            if (currentValues[f.key]) inputEl.value = currentValues[f.key];
+            else currentValues[f.key] = inputEl.value;
+          } else {
+            inputEl = document.createElement("input");
+            inputEl.type = "text";
+            inputEl.className = "w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500";
+            inputEl.placeholder = f.placeholder || "";
+            inputEl.value = currentValues[f.key] || "";
+          }
+
+          inputEl.addEventListener("input", function () {
+            currentValues[f.key] = inputEl.value;
+            saveCurrentToMemory();
+            renderSteps();
+            updateEvidenceNote(false);
+          });
+          inputEl.addEventListener("change", function () {
+            currentValues[f.key] = inputEl.value;
+            saveCurrentToMemory();
+            renderSteps();
+            updateEvidenceNote(false);
+          });
+
+          box.appendChild(inputEl);
+          wrap.appendChild(box);
+        });
+      }
+
+      function loadMission(codeOrId) {
+        currentMission = window.STUDIO_HELPERS.getMission(codeOrId);
+        switcher.value = currentMission.code;
+        noteManuallyEdited = false;
+
+        // Update Header / Anchor
+        document.getElementById("m-icon").textContent = currentMission.icon;
+        document.getElementById("m-code-pill").textContent = "#" + currentMission.code;
+        document.getElementById("m-badge-pill").textContent = currentMission.badge;
+        document.getElementById("m-time-pill").textContent = "⏱️ " + currentMission.estimatedTime;
+        document.getElementById("m-title").textContent = currentMission.title;
+        document.getElementById("m-deliverable").textContent = currentMission.deliverable;
+        document.getElementById("lbl-copy-skill").textContent = "คัดลอกคำสั่ง Skill (" + currentMission.skillCmd + ")";
+        document.getElementById("fallback-text").textContent = window.STUDIO_FALLBACK_PROMPTS.build(currentMission.track, userSchool);
+
+        const schKey = window.STUDIO_HELPERS.detectSchoolKey(userSchool);
+        const sampleLbl = schKey === "generic" ? "เติมข้อมูลตัวอย่าง (1 คลิก)" : "เติมข้อมูลตัวอย่างของ " + userSchool.replace(/^โรงเรียน/, "รร.") + " (1 คลิก)";
+        document.getElementById("lbl-fill-sample").textContent = sampleLbl;
+
+        const init = computeInitialValues(currentMission);
+        currentValues = init.values;
+
+        const coBanner = document.getElementById("carryover-banner");
+        if (init.carryOverCode) {
+          document.getElementById("carryover-text").textContent =
+            "ดึงข้อมูลจากภารกิจ #" + init.carryOverCode + " ที่คุณบันทึกไว้มาต่อยอดให้อัตโนมัติแล้ว (แก้ไขเพิ่มเติมได้ทันที)";
+          coBanner.classList.remove("hidden");
+        } else {
+          coBanner.classList.add("hidden");
+        }
+
+        renderDynamicFields();
+        renderSteps();
+        updateEvidenceNote(true);
+      }
+
+      // Wire Controls
+      switcher.addEventListener("change", function () {
+        loadMission(switcher.value);
+      });
+
+      document.getElementById("btn-copy-skill").addEventListener("click", function () {
+        copyText(currentMission.skillCmd + " ", "✅ คัดลอกคำสั่ง " + currentMission.skillCmd + " แล้ว!");
+      });
+
+      document.getElementById("btn-toggle-fallback").addEventListener("click", function () {
+        document.getElementById("fallback-drawer").classList.toggle("hidden");
+      });
+
+      document.getElementById("btn-copy-fallback").addEventListener("click", function () {
+        copyText(document.getElementById("fallback-text").textContent, "✅ คัดลอกคำสั่งตั้งต้นแล้ว! นำไปวางเป็นข้อความแรกใน Gemini");
+      });
+
+      document.getElementById("btn-fill-sample").addEventListener("click", function () {
+        const sample = window.STUDIO_HELPERS.getSample(currentMission.code, userSchool);
+        currentValues = Object.assign({}, sample);
+        saveCurrentToMemory();
+        renderDynamicFields();
+        renderSteps();
+        updateEvidenceNote(true);
+        showToast("✨ เติมข้อมูลตัวอย่างพร้อมสร้าง Prompt ทั้ง 3 ขั้นให้แล้ว!");
+      });
+
+      document.getElementById("btn-clear-form").addEventListener("click", function () {
+        currentValues = {};
+        if (studioMemory.drafts) delete studioMemory.drafts[currentMission.code];
+        persistMemory();
+        renderDynamicFields();
+        renderSteps();
+        updateEvidenceNote(true);
+        showToast("🔄 ล้างช่องกรอกแล้ว");
+      });
+
+      document.getElementById("evidence-note").addEventListener("input", function () {
+        noteManuallyEdited = true;
+      });
+
+      document.getElementById("btn-redraft-note").addEventListener("click", function () {
+        noteManuallyEdited = false;
+        updateEvidenceNote(true);
+        showToast("🔄 ร่างสรุปผลสำเร็จใหม่ให้แล้ว");
+      });
+
+      document.getElementById("btn-complete-return").addEventListener("click", function () {
+        saveCurrentToMemory();
+        const noteText = document.getElementById("evidence-note").value.trim() || currentMission.buildEvidenceSummary(currentValues, userSchool);
+        const returnPayload = {
+          id: currentMission.id,
+          code: currentMission.code,
+          note: noteText,
+          completedAt: new Date().toISOString()
+        };
+        try {
+          localStorage.setItem(RETURN_KEY, JSON.stringify(returnPayload));
+        } catch (e) {}
+        window.location.href = buildBoardUrl({ complete: currentMission.id });
+      });
+
+      // Boot initial mission
+      loadMission(currentMission.code);
+    })();
+  </script>
+</body>
+</html>

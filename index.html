@@ -202,11 +202,15 @@
             </div>
           </div>
 
-          <!-- Controls: Classroom, Sound & Randomizer -->
+          <!-- Controls: Classroom, Library, Sound & Randomizer -->
           <div class="flex flex-wrap items-center gap-2 self-end sm:self-center">
             <a id="btn-open-classroom" href="https://classroom.google.com/w/ODk2MjUyMzc3NDgy/t/all" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm" title="เปิดห้องเรียน Google Classroom (รหัส: 7q6ouxym)">
               <span>📚</span>
               <span>Classroom (7q6ouxym)</span>
+            </a>
+            <a id="btn-open-library" href="https://saenyakornsa-blip.github.io/ai-prompt-kruthai/" target="_blank" rel="noopener noreferrer" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm" title="คลัง 344 Prompts เสริมสำหรับค้นคว้าเพิ่มเติม">
+              <span>📖</span>
+              <span>คลัง 344 Prompts</span>
             </a>
             <button id="btn-random-mission" type="button" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm" title="สุ่มภารกิจ">
               <span>🎲</span>
@@ -829,12 +833,16 @@
 
       <!-- Action Buttons -->
       <div class="flex flex-col sm:flex-row gap-2.5">
-        <a id="m-link" href="https://saenyakornsa-blip.github.io/ai-prompt-kruthai/" target="_blank" rel="noopener noreferrer" class="flex-1 bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2">
-          <span>🚀</span> เปิด AI-Prompt ครูไทย เพื่อพิชิตข้อนี้
+        <a id="m-link" href="./studio.html" class="flex-1 bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2">
+          <span>🚀</span> เปิด AI-Prompt Studio เพื่อพิชิตข้อนี้
         </a>
         <button id="btn-complete-mission" type="button" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
           <span>✅</span>
           <span id="btn-complete-text">บันทึกพิชิตภารกิจ (+100 XP)</span>
+        </button>
+        <button id="btn-reset-mission" type="button" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-3 px-3.5 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1" title="ยกเลิกสถานะพิชิตภารกิจนี้">
+          <span>↩️</span>
+          <span>ยกเลิกสถานะ</span>
         </button>
         <button id="btn-close-modal" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold transition">
           ปิดหน้าต่าง
@@ -1477,7 +1485,7 @@
   </div>
 
   <script>
-    // Mission Cards Data (10 Morning + 1 Shared Canva + 5 Afternoon + 2 Executive = 18 Missions grounded in Klongkae & Non Teng e-SAR 2568)
+    // Mission Cards Data (10 Morning + 1 Shared Canva + 5 Afternoon + 2 Executive = 18 Missions — School-Agnostic OBEC Context)
     const cards = [
       // ═══ Morning Scenarios (M01 - M10): ครูเลือกคนละ 1 ภารกิจตามปัญหาจริง ═══
       {
@@ -1487,14 +1495,14 @@
         roleTags: ["primary"],
         icon: "🌾",
         title: "คาบแรกแทบสลบ พบโจทย์ร้อยละ-เศษส่วนไม่กระดิก",
-        desc: "อิง e-SAR: ป.6 แก้โจทย์เศษส่วน/ร้อยละไม่ได้ คะแนน O-NET คณิต ป.6 ต่ำกว่าเกณฑ์ (คลองแค 22.09% / โนนเต็ง ป.6 เกรด 3+ คณิต 50%)",
-        task: "สร้างแผน Active Learning 5E เชื่อมโยงบริบทชุมชนเกษตรด่านขุนทด พร้อมคำถามคิดขั้นสูง (HOTS) และ Exit Ticket",
+        desc: "อิงสภาพจริง รร.ขนาดเล็ก: ป.6 แก้โจทย์เศษส่วน/ร้อยละไม่ได้ คะแนน O-NET คณิตศาสตร์ต่ำกว่าเกณฑ์ และกลุ่มได้เกรด 3+ ยังไม่ถึงเป้า",
+        task: "สร้างแผน Active Learning 5E เชื่อมโยงบริบทชุมชนเกษตรและตลาดนัดท้องถิ่น พร้อมคำถามคิดขั้นสูง (HOTS) และ Exit Ticket",
         badge: "คณิตศาสตร์ O-NET",
         bcolor: "bg-amber-100 text-amber-800 border-amber-300",
         cardBg: "hover:border-amber-400",
         quizOptions: [
           { text: "สั่งให้ AI ออกข้อสอบปรนัย 50 ข้อแบบเดิมให้เด็กท่องจำ", correct: false },
-          { text: "ระบุบทบาทครูคณิตฯ สร้างโจทย์ซื้อขายมันสำปะหลัง/เกษตรชุมชน + กิจกรรมกลุ่ม Active Learning 5E", correct: true }
+          { text: "ระบุบทบาทครูคณิตฯ สร้างโจทย์ซื้อขายผลผลิต/ตลาดนัดชุมชน + กิจกรรมกลุ่ม Active Learning 5E", correct: true }
         ]
       },
       {
@@ -1504,7 +1512,7 @@
         roleTags: ["primary", "secondary"],
         icon: "📖",
         title: "อ่านออกทุกคำ แต่จับใจความ-สรุปความไม่ได้",
-        desc: "อิง e-SAR: เด็กอ่านออกแต่ลอกตอบทั้งดุ้น O-NET ไทยต่ำกว่าเขต/ประเทศ (โนนเต็ง ป.6=36.58, ม.3=33.85, ม.1=62.5% / คลองแค ป.4=42.86%)",
+        desc: "อิงสภาพจริง: เด็กอ่านออกแต่ลอกตอบทั้งดุ้น O-NET ภาษาไทย ป.6/ม.3 ต่ำกว่าเกณฑ์ระดับเขต และคะแนนอ่านคิดวิเคราะห์ลดลงในชั้นกลาง",
         task: "สร้างบทอ่านบริบทท้องถิ่นสไตล์ PISA + ใบงานบันได 5 ขั้นคิดวิเคราะห์ พร้อมเกณฑ์ Rubric ที่เด็กเข้าใจง่าย",
         badge: "ภาษาไทย คิดวิเคราะห์",
         bcolor: "bg-sky-100 text-sky-800 border-sky-300",
@@ -1521,7 +1529,7 @@
         roleTags: ["early", "primary", "secondary"],
         icon: "🪜",
         title: "สอนคละชั้น เด็กเก่งเสร็จไว-เด็กอ่อนตามไม่ทัน",
-        desc: "อิง e-SAR: รร.ขนาดเล็กต้องสอนคละ >2 ชั้น (โนนเต็ง Input=1) หรือความต่างรายบุคคลสูง (คลองแค ป.4 เกรดเฉลี่ยต่ำสุด 65.08%)",
+        desc: "อิงสภาพจริง รร.ขนาดเล็ก: ต้องสอนคละ >2 ระดับชั้น หรือผู้เรียนในห้องเดียวมีความต่างรายบุคคลสูง เกรดเฉลี่ยบางระดับชั้นต่ำสุดในโรงเรียน",
         task: "สร้างชุดใบงานบันได 3 ขั้น (Differentiated Task) ง่าย-กลาง-ท้าทาย ในชีตเดียว + Micro-Lesson ซ่อมเสริม 10 นาที",
         badge: "คละชั้น & ต่างระดับ",
         bcolor: "bg-emerald-100 text-emerald-800 border-emerald-300",
@@ -1538,7 +1546,7 @@
         roleTags: ["early", "primary", "secondary"],
         icon: "🗣️",
         title: "ปลดล็อกอังกฤษสื่อสาร กู้วิกฤต O-NET 15–28%",
-        desc: "อิง e-SAR: เด็กขี้อายไม่กล้าพูด อังกฤษ O-NET ดิ่งหนัก (โนนเต็ง ม.3=15.63, ป.6=22.92, เกรด 3+ ม.3=0% / คลองแค ป.6=28.91)",
+        desc: "อิงสภาพจริง: เด็กขี้อายไม่กล้าพูด อังกฤษ O-NET ดิ่งต่ำกว่าเกณฑ์ระดับประเทศ (ช่วง 15–28%) และผู้ได้เกรด 3+ มีสัดส่วนต่ำมาก",
         task: "สร้างกิจกรรม Role-Play ให้เด็กทุกคนฝึกพูด 100% + ชุดบัตรคำศัพท์ (Flash Cards) และแบบฝึกต่อยอดทีละขั้น",
         badge: "ภาษาอังกฤษสื่อสาร",
         bcolor: "bg-cyan-100 text-cyan-800 border-cyan-300",
@@ -1555,7 +1563,7 @@
         roleTags: ["early"],
         icon: "⏰",
         title: "ระเบิดเวลา NT ป.3 & หลักสูตร ป.1–3 ใหม่ 8 ด้าน",
-        desc: "อิง e-SAR: NT คณิต ป.3 ตกเกณฑ์ (คลองแค 32.16% / โนนเต็งลด -6.95) พร้อมรับมือหลักสูตร ป.1–3 ฐานความสามารถ 8 ข้อ",
+        desc: "อิงสภาพจริง: คะแนน NT คณิตศาสตร์ ป.3 ต่ำกว่าเกณฑ์เป้าหมาย พร้อมต้องปรับแผนการสอนรับหลักสูตร ป.1–3 ใหม่ ฐานความสามารถ 8 ด้าน",
         task: "สร้างข้อสอบคู่ขนาน NT พร้อมแนวทางเฉลยทีละขั้น วิเคราะห์จุดอ่อนรายตัวชี้วัด และทำแผนซ่อมเสริมตรงจุด",
         badge: "NT ป.3 & ป.1–3 ใหม่",
         bcolor: "bg-rose-100 text-rose-800 border-rose-300",
@@ -1572,7 +1580,7 @@
         roleTags: ["early"],
         icon: "🧸",
         title: "ฐานเล่นเชิงรุกปฐมวัย & บ้านนักวิทยาศาสตร์น้อย",
-        desc: "อิง e-SAR: ออกแบบประสบการณ์อนุบาล 2–3 ครบ 4 ด้าน (คลองแค 16 คน/2 ครู, โนนเต็ง 9 คน/1 ครู) เชื่อมโครงการบ้านวิทย์น้อย",
+        desc: "อิงสภาพจริงปฐมวัย: ออกแบบประสบการณ์อนุบาล 2–3 คละวัยให้ครบพัฒนาการ 4 ด้าน เชื่อมโครงการบ้านนักวิทยาศาสตร์น้อยด้วยวัสดุใกล้ตัว",
         task: "ออกแบบฐานการเรียนรู้เชิงเล่น (Learning Stations) ใช้วัสดุใกล้ตัว พร้อมแบบสังเกตพัฒนาการรายบุคคลสำหรับ SAR ปฐมวัย",
         badge: "ปฐมวัย & บ้านวิทย์น้อย",
         bcolor: "bg-yellow-100 text-yellow-800 border-yellow-300",
@@ -1589,7 +1597,7 @@
         roleTags: ["primary", "secondary", "stem"],
         icon: "🔬",
         title: "ห้องแล็บไม่พร้อม แต่ต้องติววิทย์ & ทดลองจริง",
-        desc: "อิง e-SAR: ห้องปฏิบัติการไม่เพียงพอ/ไม่พร้อมใช้ (โนนเต็ง Input=1, O-NET วิทย์ ม.3=27.25) ต้องสอนสืบเสาะด้วยวัสดุใกล้ตัว",
+        desc: "อิงสภาพจริง: ห้องปฏิบัติการวิทยาศาสตร์ไม่เพียงพอ/ไม่พร้อมใช้ แต่ต้องสอนเชิงสืบเสาะให้เด็กเข้าใจตัวแปรและยกระดับ O-NET วิทยาศาสตร์",
         task: "สร้างแผนสืบเสาะ 5E + ใบงานทดลองและสังเกตด้วยวัสดุท้องถิ่น พร้อมแผนสำรองกรณีอุปกรณ์/อินเทอร์เน็ตไม่พร้อม",
         badge: "วิทย์ทดลองไร้แล็บ",
         bcolor: "bg-teal-100 text-teal-800 border-teal-300",
@@ -1640,7 +1648,7 @@
         roleTags: ["primary", "secondary", "stem"],
         icon: "💻",
         title: "พลิกห้องเรียนด้วยเกมควิซ ฐาน QR & พลเมืองดิจิทัล",
-        desc: "อิง e-SAR: ยกระดับสื่อดิจิทัล/มัลติมีเดีย (คลองแค) และลดภาระครูไอทีที่สอน 29 ชม./สัปดาห์ (โนนเต็ง) ด้วยกิจกรรมเชิงโต้ตอบ",
+        desc: "อิงสภาพจริง: ต้องการยกระดับสื่อดิจิทัล/มัลติมีเดียในห้องเรียน และลดภาระครูไอทีที่สอนหลายชั่วโมงต่อสัปดาห์ด้วยกิจกรรมเชิงโต้ตอบ",
         task: "ออกแบบฐานสำรวจ QR Code Hunt รอบโรงเรียน + ชุดคำถามเกมควิซ Kahoot/Quizizz และบทเรียนพลเมืองดิจิทัล/AI Ethics",
         badge: "สื่อดิจิทัล & เกมห้องเรียน",
         bcolor: "bg-violet-100 text-violet-800 border-violet-300",
@@ -1751,21 +1759,21 @@
         ]
       },
 
-      // ═══ Executive Track (E01 - E02): สายงานผู้บริหารสถานศึกษา (ผอ.คมศร & ผอ.ชาญชัย) ═══
+      // ═══ Executive Track (E01 - E02): สายงานผู้บริหารสถานศึกษา ═══
       {
         id: "E1",
         code: "E01",
         group: "executive",
         icon: "🧭",
         title: "[ผอ.ภาคเช้า] ผ่า Data Paradox จาก SAR สู่แผนนิเทศ 90 วัน & PLC ข้ามโรงเรียน",
-        desc: "ชี้ปัญหาจริง: SAR ตนเอง 'ยอดเยี่ยม' (90.6–96.9%) แต่ผล O-NET/NT/เกรด ป.4 & ม.1–2 ยังตกเกณฑ์ และ สมศ. ได้ระดับ 'ดี' — แต่ทั้ง 2 รร. ต.โนนเมืองพัฒนาเก่งสลับวิชากัน!",
-        task: "ป้อนตัวเลข SAR ทำ Root-Cause Gap Analysis → วางแผนนิเทศ 90 วันเชื่อม BKS Plus / NONTENG+4P Model → สร้างพิมพ์เขียว PLC ข้ามโรงเรียน 2 แห่ง",
+        desc: "ชี้ปัญหาจริง: SAR ตนเอง 'ยอดเยี่ยม' แต่ผล O-NET/NT/เกรดบางระดับชั้นยังตกเกณฑ์ และ สมศ. ได้ระดับ 'ดี' — ต้องเชื่อมจุดแข็งระหว่างโรงเรียน!",
+        task: "ป้อนตัวเลข SAR ทำ Root-Cause Gap Analysis → วางแผนนิเทศ 90 วันเชื่อมโมเดลบริหารโรงเรียน → สร้างพิมพ์เขียว PLC ข้ามโรงเรียนในศูนย์เครือข่าย",
         badge: "ผอ. • นิเทศ & Data Paradox",
         bcolor: "bg-amber-100 text-amber-900 border-amber-400",
         cardBg: "hover:border-amber-500",
         quizOptions: [
           { text: "สั่งเพิ่มคาบติวข้อสอบเก่าทุกเย็นโดยไม่วิเคราะห์สาเหตุรายชั้นและไม่ลดภาระงานเอกสารครู", correct: false },
-          { text: "ใช้ AI ผ่า Gap Analysis รายชั้น เชื่อมเข้าโมเดลบริหารโรงเรียน และจับคู่ PLC ข้ามโรงเรียนให้ครูเก่งคณิตฯ โนนเต็ง แลกเปลี่ยนกับครูเก่งไทย/วิทย์ คลองแค", correct: true }
+          { text: "ใช้ AI ผ่า Gap Analysis รายชั้น เชื่อมเข้าโมเดลบริหารโรงเรียน และจับคู่ PLC ข้ามโรงเรียนให้ครูแลกเปลี่ยนจุดแข็งระหว่างโรงเรียนในเครือข่าย", correct: true }
         ]
       },
       {
@@ -1774,7 +1782,7 @@
         group: "executive",
         icon: "🏛️",
         title: "[ผอ.ภาคบ่าย] ควบรวมโครงการ 4 ฝ่ายลดภาระครู ปั้น Best Practice & สื่อสารชุมชน",
-        desc: "ชี้ปัญหาจริง: คลองแคไม่มีธุรการ (ครู 1 คนถือ 10+ โครงการ) / โนนเต็ง Input='N' (คละชั้น+ครูสอน 28–29 ชม.) + สมศ. ทักเรื่อง Best Practice และสื่อประชาสัมพันธ์ออนไลน์",
+        desc: "ชี้ปัญหาจริง: รร.ขนาดเล็กไม่มีธุรการ/ครูถือหลายโครงการ หรือ Input='N' (คละชั้น+ครูสอนหนัก) + สมศ. ทักเรื่อง Best Practice และสื่อสารออนไลน์",
         task: "ใช้ AI วิเคราะห์ควบรวมโครงการ 4 ฝ่ายให้ 1 กิจกรรมตอบทั้ง SAR+PA+สมศ. → ร่าง Executive Best Practice → สร้างโพสต์ Facebook & LINE สื่อสารผู้ปกครอง",
         badge: "ผอ. • ลดภาระครู & สมศ.",
         bcolor: "bg-purple-100 text-purple-900 border-purple-400",
@@ -2043,7 +2051,8 @@
       globalCoAdmins: [],
       // Isolated Sandbox Test Mode
       isTestMode: false,
-      testRole: "teacher" // "teacher" | "admin"
+      testRole: "teacher", // "teacher" | "admin"
+      pendingStudioCompletion: null
     };
 
     const TEST_SANDBOX_STORAGE_KEY = "klongkae_test_sandbox_v1";
@@ -3260,8 +3269,19 @@
               if (typeof existing.arcadePlays === "number") state.arcadePlays = existing.arcadePlays;
             }
 
-            // If brand new user in Firestore, write initial record; otherwise cache to localStorage
-            if (!firestoreDoc) {
+            // Merge any pending completion returned from Dedicated Studio so Cloud Firestore never overwrites it
+            let hasPendingStudio = false;
+            if (state.pendingStudioCompletion && state.pendingStudioCompletion.id) {
+              state.completed[state.pendingStudioCompletion.id] = true;
+              if (state.pendingStudioCompletion.note) {
+                state.notes[state.pendingStudioCompletion.id] = state.pendingStudioCompletion.note;
+              }
+              state.pendingStudioCompletion = null;
+              hasPendingStudio = true;
+            }
+
+            // If brand new user in Firestore or pending Studio completion, write record; otherwise cache to localStorage
+            if (!firestoreDoc || hasPendingStudio) {
               saveState();
             } else {
               persistLocalCacheOnly();
@@ -3718,24 +3738,31 @@
       document.getElementById("m-desc").innerText = c.desc;
       document.getElementById("m-task").innerText = c.task;
 
-      // Smart Context Handoff URL to ai-prompt-kruthai (?mission=...&school=...&grade=...)
+      // Smart Context Handoff URL to Dedicated 18-Mission Studio (./studio.html)
       const handoffParams = new URLSearchParams();
       handoffParams.set("mission", displayCode);
+      handoffParams.set("id", id);
       if (state.user && state.user.school) handoffParams.set("school", state.user.school);
       if (state.user && Array.isArray(state.user.grades) && state.user.grades.length > 0) {
         handoffParams.set("grade", state.user.grades.join(", "));
       }
-      document.getElementById("m-link").href = `https://saenyakornsa-blip.github.io/ai-prompt-kruthai/?${handoffParams.toString()}`;
+      if (state.user && state.user.role) handoffParams.set("role", state.user.role);
+      if (state.currentSession && state.currentSession.id) handoffParams.set("room", state.currentSession.id);
+      if (state.isTestMode) handoffParams.set("test", "1");
+      document.getElementById("m-link").href = `./studio.html?${handoffParams.toString()}`;
       document.getElementById("m-note-input").value = state.notes[id] || "";
 
       const donePill = document.getElementById("m-done-pill");
       const completeBtnText = document.getElementById("btn-complete-text");
+      const resetMissionBtn = document.getElementById("btn-reset-mission");
       if (isDone) {
         donePill.classList.remove("hidden");
-        completeBtnText.innerText = "อัปเดตบันทึก / ยกเลิกสถานะ";
+        completeBtnText.innerText = "💾 อัปเดตบันทึกผลสำเร็จ";
+        if (resetMissionBtn) resetMissionBtn.classList.remove("hidden");
       } else {
         donePill.classList.add("hidden");
         completeBtnText.innerText = "บันทึกพิชิตภารกิจ (+100 XP)";
+        if (resetMissionBtn) resetMissionBtn.classList.add("hidden");
       }
 
       // Render mini tactical quiz
@@ -3794,7 +3821,7 @@
       state.currentModalId = null;
     }
 
-    // Complete / Toggle Mission
+    // Complete / Update Mission (Never accidentally deletes completed status!)
     function toggleCompleteCurrentMission() {
       const id = state.currentModalId;
       if (!id) return;
@@ -3805,18 +3832,70 @@
       }
 
       if (state.completed[id]) {
-        delete state.completed[id];
-        playTone("click");
-        showToast("🔄", `รีเซ็ตภารกิจ #${id}`, "เปลี่ยนสถานะกลับเป็นรอพิชิตแล้ว");
+        playTone("success");
+        showToast("💾", `อัปเดตบันทึกภารกิจ #${c ? (c.code || id) : id} สำเร็จ!`, "ข้อมูลถูกบันทึกเข้าใบรายงานผลแล้ว");
       } else {
         state.completed[id] = true;
         playTone("success");
         launchConfetti();
-        showToast("🎉", `พิชิตภารกิจ #${id} สำเร็จ! (+100 XP)`, c ? c.title : "");
+        showToast("🎉", `พิชิตภารกิจ #${c ? (c.code || id) : id} สำเร็จ! (+100 XP)`, c ? c.title : "");
       }
       saveState();
       renderCards();
+      renderReportView();
       openModal(id);
+    }
+
+    function resetCurrentMissionStatus() {
+      const id = state.currentModalId;
+      if (!id) return;
+      const c = cards.find(item => item.id === id);
+      delete state.completed[id];
+      playTone("click");
+      showToast("🔄", `ยกเลิกสถานะภารกิจ #${c ? (c.code || id) : id}`, "เปลี่ยนสถานะกลับเป็นรอพิชิตแล้ว");
+      saveState();
+      renderCards();
+      renderReportView();
+      openModal(id);
+    }
+
+    function processStudioReturn() {
+      try {
+        const retParams = new URLSearchParams(window.location.search);
+        const completeId = (retParams.get("complete") || "").trim();
+        if (!completeId) return;
+
+        const retKey = state.isTestMode ? "klongkae_studio_return_sandbox_v1" : "klongkae_studio_return_v1";
+        let payload = null;
+        try {
+          const rawRet = localStorage.getItem(retKey);
+          if (rawRet) payload = JSON.parse(rawRet);
+        } catch (e) {}
+
+        const c = cards.find(item => item.id === completeId || (item.code && item.code.toUpperCase() === completeId.toUpperCase()));
+        const targetId = c ? c.id : completeId;
+        const noteText = (payload && payload.note) ? payload.note : "";
+
+        state.completed[targetId] = true;
+        if (noteText) {
+          state.notes[targetId] = noteText;
+        }
+        if (!state.isTestMode) {
+          state.pendingStudioCompletion = { id: targetId, note: noteText };
+        }
+        try { localStorage.removeItem(retKey); } catch (e) {}
+
+        saveState();
+        renderCards();
+        renderReportView();
+        playTone("success");
+        launchConfetti();
+        showToast("🎉", `พิชิตภารกิจ #${c ? (c.code || targetId) : targetId} จาก Studio สำเร็จ! (+100 XP)`, c ? c.title : "");
+
+        retParams.delete("complete");
+        const cleanUrl = window.location.pathname + (retParams.toString() ? "?" + retParams.toString() : "") + window.location.hash;
+        window.history.replaceState({}, "", cleanUrl);
+      } catch (e) {}
     }
 
     // SYSTEM 1: Render Statistics & Charts View (Scoped to Current Workshop Session)
@@ -5455,6 +5534,7 @@
         initFirebaseFromStorage();
       }
       renderCards();
+      processStudioReturn();
       resizeConfetti();
 
       // Test Mode (Sandbox) Controls
@@ -6165,6 +6245,8 @@
       document.getElementById("btn-close-modal").addEventListener("click", closeModal);
       document.getElementById("btn-close-modal-x").addEventListener("click", closeModal);
       document.getElementById("btn-complete-mission").addEventListener("click", toggleCompleteCurrentMission);
+      const resetMissionEl = document.getElementById("btn-reset-mission");
+      if (resetMissionEl) resetMissionEl.addEventListener("click", resetCurrentMissionStatus);
       document.getElementById("card-modal").addEventListener("click", (e) => {
         if (e.target.id === "card-modal") closeModal();
       });
