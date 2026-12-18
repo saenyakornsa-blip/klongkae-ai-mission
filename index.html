@@ -177,7 +177,7 @@
             </span>
           </h1>
           <p class="text-slate-600 text-xs sm:text-sm mt-1.5">
-            ภารกิจกู้ชีพครูไทย (10 Missions) • เลือกการ์ดสถานการณ์จริงที่ตรงกับใจ พิชิตมินิเกมวางแผน แล้วใช้อาวุธ <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-semibold border border-amber-300">AI-Prompt ครูไทย</span> พิชิตปัญหา!
+            ภารกิจกู้ชีพครูไทย &amp; ผู้นำวิชาการ (เช้า 10 สถานการณ์ • สาย Canva 1 • บ่าย 5 • ผอ. 2) • เลือกการ์ดที่ตรงกับปัญหาจริงแล้วใช้อาวุธ <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-semibold border border-amber-300">AI-Prompt ครูไทย</span> พิชิตปัญหา!
           </p>
         </div>
 
@@ -193,7 +193,7 @@
                 <span id="player-title" class="text-sm font-bold text-slate-800">ครูผู้กล้าหน้าใหม่</span>
               </div>
               <div class="text-xs text-slate-600 mt-0.5">
-                คะแนนสะสม: <strong id="xp-count" class="text-teal-700 font-bold">0</strong> XP • พิชิตแล้ว <strong id="completed-count" class="text-sky-700 font-bold">0/10</strong> ภารกิจ
+                คะแนนสะสม: <strong id="xp-count" class="text-teal-700 font-bold">0</strong> XP • ผ่านเกณฑ์ <strong id="completed-count" class="text-sky-700 font-bold">0/3 ช่วง</strong>
               </div>
               <!-- Progress Bar -->
               <div class="w-44 sm:w-48 h-2.5 bg-slate-200 rounded-full overflow-hidden mt-1.5 border border-slate-300/60">
@@ -251,7 +251,7 @@
         <div id="board-filters" class="flex flex-wrap items-center gap-1.5">
           <span class="text-xs text-slate-500 mr-1">ตัวกรอง:</span>
           <button data-filter="all" type="button" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-teal-600 text-white transition">
-            ทั้งหมด (10)
+            ทั้งหมด (18)
           </button>
           <button data-filter="todo" type="button" class="filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 transition">
             รอพิชิต
@@ -267,21 +267,30 @@
   <!-- VIEW 1: Main Mission Card Grid -->
   <main id="view-board" class="max-w-6xl mx-auto space-y-8 no-print">
     
-    <!-- Section 1: Morning Cards (01-05) -->
+    <!-- Section 1: Morning Cards (M01-M10 — เลือกคนละ 1 ภารกิจตามปัญหาจริง) -->
     <section class="glass-panel border border-amber-200/90 rounded-3xl p-4 sm:p-6 shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-amber-200/70">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-amber-200/70">
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="bg-amber-100 text-amber-800 border border-amber-300 text-xs px-3 py-1 rounded-full font-bold flex items-center gap-1">
             <span>☀️</span> ช่วงเช้า (09.00 - 10.30)
           </span>
-          <h2 class="text-base sm:text-lg font-bold text-slate-800">ห้องเรียนเชิงรุก: ครูเลือกคนละ 1 ภารกิจตามปัญหาจริง</h2>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">ห้องเรียนเชิงรุก: ครูเลือกคนละ 1 ภารกิจตามปัญหาจริง (10 สถานการณ์)</h2>
         </div>
-        <span id="status-morning" class="text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">พิชิตแล้ว 0/5</span>
+        <span id="status-morning" class="text-xs font-semibold text-amber-800 bg-amber-50 px-3 py-1 rounded-lg border border-amber-200">🎯 เป้าหมาย: เลือก 1 ภารกิจ (0/1)</span>
+      </div>
+      <!-- Quick Role Filter for 10 Morning Scenarios -->
+      <div id="morning-role-filters" class="flex flex-wrap items-center gap-1.5 mb-4">
+        <span class="text-xs font-semibold text-slate-500 mr-1">กรองตามกลุ่มผู้สอน:</span>
+        <button data-role-filter="all" type="button" onclick="setMorningRoleFilter('all')" class="role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white shadow-2xs transition">ทั้งหมด (10)</button>
+        <button data-role-filter="early" type="button" onclick="setMorningRoleFilter('early')" class="role-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-amber-50 text-slate-700 border border-amber-200 transition">🧸 ปฐมวัย / ป.1–3</button>
+        <button data-role-filter="primary" type="button" onclick="setMorningRoleFilter('primary')" class="role-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-amber-50 text-slate-700 border border-amber-200 transition">📚 ประถมปลาย ป.4–6</button>
+        <button data-role-filter="secondary" type="button" onclick="setMorningRoleFilter('secondary')" class="role-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-amber-50 text-slate-700 border border-amber-200 transition">🎓 ม.ต้น / ขยายโอกาส</button>
+        <button data-role-filter="stem" type="button" onclick="setMorningRoleFilter('stem')" class="role-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-amber-50 text-slate-700 border border-amber-200 transition">🔬 วิทย์–ไอที–โครงงาน</button>
       </div>
       <div id="grid-morning" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
     </section>
 
-    <!-- Section 2: Shared Creative Card (06) -->
+    <!-- Section 2: Shared Creative Card (S01 / #06) -->
     <section class="glass-panel border border-pink-200/90 rounded-3xl p-4 sm:p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-pink-200/70">
         <div class="flex flex-wrap items-center gap-2.5">
@@ -290,23 +299,37 @@
           </span>
           <h2 class="text-base sm:text-lg font-bold text-slate-800">สื่อสร้างสรรค์: ภารกิจรวมที่ครูทุกคนร่วมกันปลดล็อก</h2>
         </div>
-        <span id="status-shared" class="text-xs font-semibold text-pink-800 bg-pink-50 px-2.5 py-1 rounded-lg border border-pink-200">พิชิตแล้ว 0/1</span>
+        <span id="status-shared" class="text-xs font-semibold text-pink-800 bg-pink-50 px-3 py-1 rounded-lg border border-pink-200">🎯 เป้าหมาย: ทุกคน 1 ภารกิจ (0/1)</span>
       </div>
       <div id="grid-shared" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- Section 3: Afternoon Cards (07-10) -->
+    <!-- Section 3: Afternoon Cards (A01-A05 — เลือกอย่างน้อย 1 ภารกิจ) -->
     <section class="glass-panel border border-sky-200/90 rounded-3xl p-4 sm:p-6 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-sky-200/70">
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="bg-sky-100 text-sky-800 border border-sky-300 text-xs px-3 py-1 rounded-full font-bold flex items-center gap-1">
             <span>🌤️</span> ช่วงบ่าย (13.00 - 15.30)
           </span>
-          <h2 class="text-base sm:text-lg font-bold text-slate-800">คุณภาพ & วิทยฐานะ: นำพาโดย ศน.ศิราณี</h2>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">คุณภาพ ประกันฯ วิจัย & วิทยฐานะ: เลือก ≥ 1 ภารกิจ (นำพาโดย ศน.ศิราณี)</h2>
         </div>
-        <span id="status-afternoon" class="text-xs font-semibold text-sky-800 bg-sky-50 px-2.5 py-1 rounded-lg border border-sky-200">พิชิตแล้ว 0/4</span>
+        <span id="status-afternoon" class="text-xs font-semibold text-sky-800 bg-sky-50 px-3 py-1 rounded-lg border border-sky-200">🎯 เป้าหมาย: เลือก 1 ภารกิจ (0/1)</span>
       </div>
-      <div id="grid-afternoon" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4"></div>
+      <div id="grid-afternoon" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+    </section>
+
+    <!-- Section 4: Executive Track for School Principals (E01-E02) -->
+    <section class="glass-panel border-2 border-purple-300/90 bg-gradient-to-br from-purple-50/60 via-white to-amber-50/50 rounded-3xl p-4 sm:p-6 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-purple-200/80">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="bg-purple-100 text-purple-900 border border-purple-300 text-xs px-3 py-1 rounded-full font-bold flex items-center gap-1">
+            <span>🏛️</span> สายงานผู้บริหารสถานศึกษา (ผอ.โรงเรียน)
+          </span>
+          <h2 class="text-base sm:text-lg font-bold text-slate-800">ผู้นำทางวิชาการ: ผ่า e-SAR แก้จุดบอด & ยุทธศาสตร์ลดภาระครู (เช้า–บ่าย)</h2>
+        </div>
+        <span id="status-executive" class="text-xs font-semibold text-purple-900 bg-purple-50 px-3 py-1 rounded-lg border border-purple-200">🏛️ ภารกิจผู้บริหาร: 0/2</span>
+      </div>
+      <div id="grid-executive" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
   </main>
@@ -371,7 +394,7 @@
       <!-- Charts Row -->
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
         <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-800 mb-3">📈 สถิติจำนวนครูที่พิชิตแต่ละภารกิจ (Mission #01 - #10)</h3>
+          <h3 class="text-sm font-bold text-slate-800 mb-3">📈 สถิติจำนวนผู้พิชิตแต่ละภารกิจ (M01–M10, S01, A01–A05, E01–E02)</h3>
           <div class="relative h-72">
             <canvas id="chart-missions-bar"></canvas>
           </div>
@@ -405,10 +428,10 @@
               <th class="py-2.5 px-3 font-bold rounded-tl-xl">อันดับ</th>
               <th class="py-2.5 px-3 font-bold">ชื่อ-สกุล / บัญชี Gmail</th>
               <th class="py-2.5 px-3 font-bold">ระดับชั้น / ตำแหน่ง</th>
-              <th class="py-2.5 px-3 font-bold text-center">ช่วงเช้า (5)</th>
+              <th class="py-2.5 px-3 font-bold text-center">ช่วงเช้า (≥1)</th>
               <th class="py-2.5 px-3 font-bold text-center">ช่วงสาย (1)</th>
-              <th class="py-2.5 px-3 font-bold text-center">ช่วงบ่าย (4)</th>
-              <th class="py-2.5 px-3 font-bold text-center">รวมภารกิจ</th>
+              <th class="py-2.5 px-3 font-bold text-center">ช่วงบ่าย (≥1)</th>
+              <th class="py-2.5 px-3 font-bold text-center">ผ่านเกณฑ์ / รวม</th>
               <th id="th-xp-col" class="py-2.5 px-3 font-bold text-right rounded-tr-xl">คะแนน XP</th>
               <th id="th-admin-actions" class="py-2.5 px-3 font-bold text-center rounded-tr-xl hidden">จัดการ (Admin)</th>
             </tr>
@@ -1454,47 +1477,53 @@
   </div>
 
   <script>
-    // Mission Cards Data (Preserving all 10 Klongkae Missions + Adding bright theme & mini-quiz)
+    // Mission Cards Data (10 Morning + 1 Shared Canva + 5 Afternoon + 2 Executive = 18 Missions grounded in Klongkae & Non Teng e-SAR 2568)
     const cards = [
-      // Morning (01-05)
+      // ═══ Morning Scenarios (M01 - M10): ครูเลือกคนละ 1 ภารกิจตามปัญหาจริง ═══
       {
         id: "01",
+        code: "M01",
         group: "morning",
+        roleTags: ["primary"],
         icon: "🌾",
-        title: "คาบแรกแทบสลบ พบโจทย์ไม่กระดิก",
-        desc: "(กรณีศึกษาต้นแบบ) เด็ก ป.6 แก้โจทย์ปัญหาเศษส่วน/ร้อยละไม่ได้ นั่งเงียบทั้งห้อง คะแนน O-NET ตกเกณฑ์ (สามารถปรับบริบทเป็นระดับชั้นของท่านได้)",
-        task: "สร้างแผน Active Learning 1 คาบ เชื่อมโยงบริบทชุมชนเกษตรด่านขุนทด พร้อมคำถามคิดขั้นสูง",
+        title: "คาบแรกแทบสลบ พบโจทย์ร้อยละ-เศษส่วนไม่กระดิก",
+        desc: "อิง e-SAR: ป.6 แก้โจทย์เศษส่วน/ร้อยละไม่ได้ คะแนน O-NET คณิต ป.6 ต่ำกว่าเกณฑ์ (คลองแค 22.09% / โนนเต็ง ป.6 เกรด 3+ คณิต 50%)",
+        task: "สร้างแผน Active Learning 5E เชื่อมโยงบริบทชุมชนเกษตรด่านขุนทด พร้อมคำถามคิดขั้นสูง (HOTS) และ Exit Ticket",
         badge: "คณิตศาสตร์ O-NET",
         bcolor: "bg-amber-100 text-amber-800 border-amber-300",
         cardBg: "hover:border-amber-400",
         quizOptions: [
           { text: "สั่งให้ AI ออกข้อสอบปรนัย 50 ข้อแบบเดิมให้เด็กท่องจำ", correct: false },
-          { text: "ระบุบทบาทครูคณิตฯ สร้างโจทย์ซื้อขายมันสำปะหลังด่านขุนทด + กิจกรรมกลุ่ม Active Learning", correct: true }
+          { text: "ระบุบทบาทครูคณิตฯ สร้างโจทย์ซื้อขายมันสำปะหลัง/เกษตรชุมชน + กิจกรรมกลุ่ม Active Learning 5E", correct: true }
         ]
       },
       {
         id: "02",
+        code: "M02",
         group: "morning",
+        roleTags: ["primary", "secondary"],
         icon: "📖",
-        title: "อ่านได้แต่ไม่เก็ต เช็กแล้วเขียนไม่ออก",
-        desc: "เด็ก ป.5 อ่านบทความออกทุกคำ แต่พอให้สรุปความกลับลอกมาทั้งดุ้น ขาดทักษะคิดวิเคราะห์และสรุปประเด็น",
-        task: "สร้างบทอ่านบริบทชุมชน + ใบงานบันได 5 ขั้นสรุปความ พร้อมเกณฑ์ประเมิน",
+        title: "อ่านออกทุกคำ แต่จับใจความ-สรุปความไม่ได้",
+        desc: "อิง e-SAR: เด็กอ่านออกแต่ลอกตอบทั้งดุ้น O-NET ไทยต่ำกว่าเขต/ประเทศ (โนนเต็ง ป.6=36.58, ม.3=33.85, ม.1=62.5% / คลองแค ป.4=42.86%)",
+        task: "สร้างบทอ่านบริบทท้องถิ่นสไตล์ PISA + ใบงานบันได 5 ขั้นคิดวิเคราะห์ พร้อมเกณฑ์ Rubric ที่เด็กเข้าใจง่าย",
         badge: "ภาษาไทย คิดวิเคราะห์",
         bcolor: "bg-sky-100 text-sky-800 border-sky-300",
         cardBg: "hover:border-sky-400",
         quizOptions: [
-          { text: "สั่งให้ AI สร้างนิทานสั้นบริบทชุมชนท้องถิ่น พร้อมใบงานบันได 5 ขั้น (ใคร ทำอะไร ที่ไหน อย่างไร สรุป)", correct: true },
+          { text: "สั่งให้ AI สร้างบทอ่านสั้นบริบทชุมชน พร้อมใบงานบันได 5 ขั้น (ใคร ทำอะไร ที่ไหน อย่างไร สรุป)", correct: true },
           { text: "สั่งให้ AI สรุปบทความยาวๆ มาให้ครูแจกเด็กคัดลอกลงสมุด", correct: false }
         ]
       },
       {
         id: "03",
+        code: "M03",
         group: "morning",
+        roleTags: ["early", "primary", "secondary"],
         icon: "🪜",
-        title: "เด็กหลังห้องหลับ เด็กหน้าห้องเสร็จแล้ว",
-        desc: "นักเรียน ป.4 ความต่างระหว่างบุคคลสูงมาก เด็กเก่งเสร็จใน 5 นาที เด็กอ่อนยังไม่เริ่มเขียน ครูคุมไม่ทัน",
-        task: "สร้างชุดใบงานบันได 3 ขั้น (Differentiated Task) ง่าย-ปานกลาง-ท้าทาย พร้อมเฉลย",
-        badge: "ความต่างรายบุคคล",
+        title: "สอนคละชั้น เด็กเก่งเสร็จไว-เด็กอ่อนตามไม่ทัน",
+        desc: "อิง e-SAR: รร.ขนาดเล็กต้องสอนคละ >2 ชั้น (โนนเต็ง Input=1) หรือความต่างรายบุคคลสูง (คลองแค ป.4 เกรดเฉลี่ยต่ำสุด 65.08%)",
+        task: "สร้างชุดใบงานบันได 3 ขั้น (Differentiated Task) ง่าย-กลาง-ท้าทาย ในชีตเดียว + Micro-Lesson ซ่อมเสริม 10 นาที",
+        badge: "คละชั้น & ต่างระดับ",
         bcolor: "bg-emerald-100 text-emerald-800 border-emerald-300",
         cardBg: "hover:border-emerald-400",
         quizOptions: [
@@ -1504,43 +1533,133 @@
       },
       {
         id: "04",
+        code: "M04",
         group: "morning",
+        roleTags: ["early", "primary", "secondary"],
         icon: "🗣️",
-        title: "ฝรั่งมาเยือน เด็กเบือนหน้าหนี",
-        desc: "(กรณีศึกษาต้นแบบ) เด็กประถมขนาดห้องเรียนเล็ก กลัวการพูดภาษาอังกฤษ ขาดความมั่นใจในการออกเสียงและการสนทนาโต้ตอบพื้นฐาน",
-        task: "สร้างกิจกรรม Active Learning ผ่านเกมหรือ Role-play ให้เด็กทุกคนได้ฝึกพูด 100%",
+        title: "ปลดล็อกอังกฤษสื่อสาร กู้วิกฤต O-NET 15–28%",
+        desc: "อิง e-SAR: เด็กขี้อายไม่กล้าพูด อังกฤษ O-NET ดิ่งหนัก (โนนเต็ง ม.3=15.63, ป.6=22.92, เกรด 3+ ม.3=0% / คลองแค ป.6=28.91)",
+        task: "สร้างกิจกรรม Role-Play ให้เด็กทุกคนฝึกพูด 100% + ชุดบัตรคำศัพท์ (Flash Cards) และแบบฝึกต่อยอดทีละขั้น",
         badge: "ภาษาอังกฤษสื่อสาร",
         bcolor: "bg-cyan-100 text-cyan-800 border-cyan-300",
         cardBg: "hover:border-cyan-400",
         quizOptions: [
-          { text: "ให้เด็ก 6 คนคัดคำศัพท์ภาษาอังกฤษคำละ 20 จบส่งท้ายคาบ", correct: false },
-          { text: "สร้างบทบาทสมมติ (Role-play) ตลาดนัดชุมชนขนาดเล็กสำหรับเด็ก 6 คน พร้อมประโยคสั้นๆ จำง่าย", correct: true }
+          { text: "ให้เด็กคัดคำศัพท์ภาษาอังกฤษคำละ 20 จบส่งท้ายคาบทุกวัน", correct: false },
+          { text: "สร้างบทบาทสมมติ (Role-Play) สถานการณ์ตลาดนัด/ชีวิตจริง พร้อมบัตรคำและประโยคสั้นให้ทุกคนได้พูด 100%", correct: true }
         ]
       },
       {
         id: "05",
+        code: "M05",
         group: "morning",
+        roleTags: ["early"],
         icon: "⏰",
-        title: "ระเบิดเวลา NT ป.3 อีก 2 สัปดาห์สอบ!",
-        desc: "(กรณีศึกษาต้นแบบ) คะแนน NT คณิตศาสตร์ สาระเรขาคณิตและเวลา ต่ำกว่าเกณฑ์ (สามารถปรับเป็นวิชา/ระดับชั้นที่เตรียมสอบของโรงเรียนท่านได้)",
-        task: "สร้างข้อสอบคู่ขนาน NT 5 ข้อ พร้อมแนวทางเฉลยอธิบายทีละขั้นตอนอย่างละเอียด",
-        badge: "ซ่อมเสริมสอบ NT",
+        title: "ระเบิดเวลา NT ป.3 & หลักสูตร ป.1–3 ใหม่ 8 ด้าน",
+        desc: "อิง e-SAR: NT คณิต ป.3 ตกเกณฑ์ (คลองแค 32.16% / โนนเต็งลด -6.95) พร้อมรับมือหลักสูตร ป.1–3 ฐานความสามารถ 8 ข้อ",
+        task: "สร้างข้อสอบคู่ขนาน NT พร้อมแนวทางเฉลยทีละขั้น วิเคราะห์จุดอ่อนรายตัวชี้วัด และทำแผนซ่อมเสริมตรงจุด",
+        badge: "NT ป.3 & ป.1–3 ใหม่",
         bcolor: "bg-rose-100 text-rose-800 border-rose-300",
         cardBg: "hover:border-rose-400",
         quizOptions: [
-          { text: "สร้างข้อสอบคู่ขนานแนว NT เรื่องเวลาและเรขาคณิต 5 ข้อ พร้อมวิธีคิดทีละขั้นแบบเข้าใจง่าย", correct: true },
+          { text: "สร้างข้อสอบคู่ขนานแนว NT พร้อมวิเคราะห์จุดอ่อนรายตัวชี้วัดและวิธีคิดทีละขั้นแบบเข้าใจง่าย", correct: true },
           { text: "นำข้อสอบระดับมัธยมศึกษามาให้เด็ก ป.3 ลองทำเพื่อความท้าทาย", correct: false }
         ]
       },
-      
-      // Shared (06)
+      {
+        id: "11",
+        code: "M06",
+        group: "morning",
+        roleTags: ["early"],
+        icon: "🧸",
+        title: "ฐานเล่นเชิงรุกปฐมวัย & บ้านนักวิทยาศาสตร์น้อย",
+        desc: "อิง e-SAR: ออกแบบประสบการณ์อนุบาล 2–3 ครบ 4 ด้าน (คลองแค 16 คน/2 ครู, โนนเต็ง 9 คน/1 ครู) เชื่อมโครงการบ้านวิทย์น้อย",
+        task: "ออกแบบฐานการเรียนรู้เชิงเล่น (Learning Stations) ใช้วัสดุใกล้ตัว พร้อมแบบสังเกตพัฒนาการรายบุคคลสำหรับ SAR ปฐมวัย",
+        badge: "ปฐมวัย & บ้านวิทย์น้อย",
+        bcolor: "bg-yellow-100 text-yellow-800 border-yellow-300",
+        cardBg: "hover:border-yellow-400",
+        quizOptions: [
+          { text: "ให้เด็กอนุบาลนั่งคัด ก-ฮ เต็มหน้ากระดาษเงียบๆ ทั้งชั่วโมงโดยไม่ให้ลุกเดิน", correct: false },
+          { text: "จัดฐานการเรียนรู้เชิงเล่น (Learning Stations) ครบพัฒนาการ 4 ด้าน + แบบสังเกตพฤติกรรมที่ใช้เก็บใน SAR ได้ทันที", correct: true }
+        ]
+      },
+      {
+        id: "12",
+        code: "M07",
+        group: "morning",
+        roleTags: ["primary", "secondary", "stem"],
+        icon: "🔬",
+        title: "ห้องแล็บไม่พร้อม แต่ต้องติววิทย์ & ทดลองจริง",
+        desc: "อิง e-SAR: ห้องปฏิบัติการไม่เพียงพอ/ไม่พร้อมใช้ (โนนเต็ง Input=1, O-NET วิทย์ ม.3=27.25) ต้องสอนสืบเสาะด้วยวัสดุใกล้ตัว",
+        task: "สร้างแผนสืบเสาะ 5E + ใบงานทดลองและสังเกตด้วยวัสดุท้องถิ่น พร้อมแผนสำรองกรณีอุปกรณ์/อินเทอร์เน็ตไม่พร้อม",
+        badge: "วิทย์ทดลองไร้แล็บ",
+        bcolor: "bg-teal-100 text-teal-800 border-teal-300",
+        cardBg: "hover:border-teal-400",
+        quizOptions: [
+          { text: "งดการทดลองวิทยาศาสตร์ทั้งหมดแล้วเปิดสไลด์ให้เด็กจดตามกระดานอย่างเดียว", correct: false },
+          { text: "ออกแบบแผนสืบเสาะ 5E + ใบงานทดลองจากวัสดุครัวเรือน/ชุมชน พร้อมแผนสำรองแบบไม่ต้องพึ่งห้องแล็บ", correct: true }
+        ]
+      },
+      {
+        id: "13",
+        code: "M08",
+        group: "morning",
+        roleTags: ["secondary"],
+        icon: "🎓",
+        title: "คลินิกวิชาการ ม.ต้น กู้เกรด 43–48% & คู่หูเรียนดี",
+        desc: "อิง e-SAR รร.ขยายโอกาส: ม.1–ม.2 เกรด 3+ เหลือ 43.06%–48.89% (สังคม/อังกฤษ 20–25%) ต้องการคลินิกวิชาการและเพื่อนช่วยเพื่อน",
+        task: "วินิจฉัยจุดอ่อนรายบุคคล ออกแบบโปรแกรมคู่หูเพื่อนช่วยเพื่อน (Peer Tutoring) และแผนช่วยเหลือ IIP รายบุคคล",
+        badge: "คลินิกวิชาการ ม.ต้น",
+        bcolor: "bg-indigo-100 text-indigo-800 border-indigo-300",
+        cardBg: "hover:border-indigo-400",
+        quizOptions: [
+          { text: "วิเคราะห์จุดอ่อนรายบุคคล จัดระบบคู่หูเพื่อนช่วยเพื่อน (Peer Tutoring) และวางแผนช่วยเหลือ IIP พร้อมติดตามผล", correct: true },
+          { text: "สั่งงานคัดลอกหนังสือเรียนเพิ่มเป็น 2 เท่าให้เด็กที่สอบตกทำเป็นการบ้าน", correct: false }
+        ]
+      },
+      {
+        id: "14",
+        code: "M09",
+        group: "morning",
+        roleTags: ["primary", "secondary", "stem"],
+        icon: "🌱",
+        title: "โครงงาน Design Thinking อาชีพ & เศรษฐกิจพอเพียง",
+        desc: "อิง e-SAR: ต่อยอดจุดเด่นตลาดนัดเศรษฐกิจพอเพียง-ปลูกข้าวโพด-Eco School สู่โครงงานนวัตกรรม Design Thinking บูรณาการข้ามวิชา",
+        task: "ออกแบบโครงงาน Design Thinking 5 ขั้น บูรณาการข้ามกลุ่มสาระ (สังคม/การงาน/คณิต/คหกรรม) พร้อม PBL Rubric ประเมินตามสภาพจริง",
+        badge: "โครงงาน & Design Thinking",
+        bcolor: "bg-lime-100 text-lime-800 border-lime-300",
+        cardBg: "hover:border-lime-400",
+        quizOptions: [
+          { text: "ใช้ Design Thinking 5 ขั้นบูรณาการอาชีพ/เศรษฐกิจพอเพียงในชุมชน พร้อมเกณฑ์ประเมินตามสภาพจริง (PBL Rubric)", correct: true },
+          { text: "ให้เด็กซื้อโครงงานสำเร็จรูปมาส่งโดยไม่ต้องสำรวจปัญหาในชุมชน", correct: false }
+        ]
+      },
+      {
+        id: "15",
+        code: "M10",
+        group: "morning",
+        roleTags: ["primary", "secondary", "stem"],
+        icon: "💻",
+        title: "พลิกห้องเรียนด้วยเกมควิซ ฐาน QR & พลเมืองดิจิทัล",
+        desc: "อิง e-SAR: ยกระดับสื่อดิจิทัล/มัลติมีเดีย (คลองแค) และลดภาระครูไอทีที่สอน 29 ชม./สัปดาห์ (โนนเต็ง) ด้วยกิจกรรมเชิงโต้ตอบ",
+        task: "ออกแบบฐานสำรวจ QR Code Hunt รอบโรงเรียน + ชุดคำถามเกมควิซ Kahoot/Quizizz และบทเรียนพลเมืองดิจิทัล/AI Ethics",
+        badge: "สื่อดิจิทัล & เกมห้องเรียน",
+        bcolor: "bg-violet-100 text-violet-800 border-violet-300",
+        cardBg: "hover:border-violet-400",
+        quizOptions: [
+          { text: "ปล่อยให้นักเรียนเล่นมือถืออิสระโดยไม่มีกติกาและไม่มีจุดประสงค์การเรียนรู้", correct: false },
+          { text: "ออกแบบฐาน QR Code Hunt + เกมควิซทบทวนเนื้อหา พร้อมสอดแทรกทักษะพลเมืองดิจิทัลและการใช้ AI อย่างรู้เท่าทัน", correct: true }
+        ]
+      },
+
+      // ═══ Shared Late Morning (S01 / #06): ทุกคนปลดล็อกร่วมกัน ═══
       {
         id: "06",
+        code: "S01",
         group: "shared",
         icon: "🎨",
-        title: "ใบงานเดิมเริ่มจืด อยากยืดสมองเด็ก",
+        title: "ใบงานเดิมเริ่มจืด อยากยืดสมองเด็กด้วย Canva",
         desc: "ใบงานขาวดำตัวหนังสือล้วน เด็กเบื่อหน่าย ไม่กระตุ้นการคิดสร้างสรรค์ตามจุดเน้นนวัตกรรมโรงเรียน",
-        task: "นำข้อความจากการ์ดช่วงเช้า มาสร้าง Prompt ออกแบบภาพ/ใบงานกราฟิก เพื่อทำต่อใน Canva",
+        task: "นำเนื้อหาจากการ์ดช่วงเช้า มาสร้างสคริปต์ Infographic & Design Brief เพื่อทำใบงานภาพสีสันสดใสต่อใน Canva",
         badge: "สื่อสร้างสรรค์ (ทุกคน)",
         bcolor: "bg-pink-100 text-pink-800 border-pink-300",
         cardBg: "hover:border-pink-400",
@@ -1550,14 +1669,15 @@
         ]
       },
 
-      // Afternoon (07-10)
+      // ═══ Afternoon Scenarios (A01 - A05): ครูเลือกอย่างน้อย 1 ภารกิจ ═══
       {
         id: "07",
+        code: "A01",
         group: "afternoon",
         icon: "⚡",
-        title: "สายฟ้าฟาด! ผอ. ขอโครงการ 4 ฝ่ายด่วน",
-        desc: "ครู 1 คนดูแลหลายโครงการ ต้องเขียนรายงานสรุปโครงการส่งเขต แต่ไม่มีเวลาพิมพ์เอกสารราชการ",
-        task: "แปลงกิจกรรมและภาพถ่าย ให้ AI สรุปเป็น 'รายงานผลโครงการ 1 หน้า' สอดรับงบประมาณ",
+        title: "สายฟ้าฟาด! ผอ. ขอรายงานโครงการ 4 ฝ่ายด่วน",
+        desc: "อิง e-SAR: รร.ขนาดเล็กไม่มีธุรการ ครู 1 คนดูแล 10+ โครงการ ต้องเขียนรายงานสรุปโครงการส่งเขตแต่ไม่มีเวลาพิมพ์รูปเล่มยาว",
+        task: "แปลงบันทึกกิจกรรม ตัวเลข และงบประมาณ ให้ AI สรุปเป็น 'รายงานผลโครงการ 1 หน้า' พร้อมบันทึกข้อความนำส่ง",
         badge: "งานบริหาร 4 ฝ่าย",
         bcolor: "bg-orange-100 text-orange-800 border-orange-300",
         cardBg: "hover:border-orange-400",
@@ -1568,11 +1688,12 @@
       },
       {
         id: "08",
+        code: "A02",
         group: "afternoon",
         icon: "🔍",
         title: "สมศ. เยือนเรือน ถามหาร่องรอย มฐ.3",
-        desc: "สมศ. ทักเรื่องการบันทึกหลังแผนที่ไม่สัมพันธ์กับตัวชี้วัดและขาดการประเมินผลสัมฤทธิ์รายบุคคล",
-        task: "สร้างแบบฟอร์มบันทึกหลังแผน Active Learning ที่มีช่องวัดผลรายบุคคลตามเกณฑ์ สมศ.",
+        desc: "อิง e-SAR: สมศ. ทักเรื่องการบันทึกหลังแผนที่ไม่สัมพันธ์กับผลสัมฤทธิ์ทางการเรียนและขาดการประเมินรายบุคคล",
+        task: "แปลงแผนการสอนช่วงเช้าเป็นบันทึกหลังสอนเชื่อม มฐ.3 + ระบบ Feedback และ One-Page QA-to-PA Canvas",
         badge: "ประกันคุณภาพ SAR",
         bcolor: "bg-purple-100 text-purple-800 border-purple-300",
         cardBg: "hover:border-purple-400",
@@ -1583,11 +1704,12 @@
       },
       {
         id: "09",
+        code: "A03",
         group: "afternoon",
         icon: "🤝",
         title: "เย็นวันศุกร์ รวมพลถอดบทเรียน PLC",
-        desc: "มีนโยบายให้ทำ PLC แลกเปลี่ยนเรียนรู้ แต่ครูเหนื่อยล้า ไม่อยากนั่งพิมพ์บันทึกการประชุมยาวเหยียด",
-        task: "โพสต์งานลง Padlet อ่านงานเพื่อน 2 คน แล้วให้ AI ช่วยสรุปเป็นแบบบันทึก PLC 1 วงรอบ",
+        desc: "อิง e-SAR: ต้องทำวงรอบ PLC 25–50 ชม./ปี แต่ครูสอนหนัก 28–30 ชม./สัปดาห์ ไม่อยากนั่งพิมพ์บันทึกการประชุมยาวเหยียด",
+        task: "นำข้อคิดเห็นแลกเปลี่ยนจาก Padlet/วงสนทนา ให้ AI สังเคราะห์เป็นแบบบันทึก PLC 1 วงรอบ + Lesson Learned",
         badge: "PLC ชุมชนแห่งการเรียนรู้",
         bcolor: "bg-teal-100 text-teal-800 border-teal-300",
         cardBg: "hover:border-teal-400",
@@ -1598,17 +1720,68 @@
       },
       {
         id: "10",
+        code: "A04",
         group: "afternoon",
         icon: "🏆",
-        title: "เส้นทาง คศ.2/คศ.3 ประเด็นท้าทายไม่ชัด",
-        desc: "ถึงรอบทำข้อตกลง ว.PA แต่ยังคิดประเด็นท้าทาย (Challenge Issue) ที่สอดรับกับวิทยฐานะไม่ออก",
-        task: "นำผลสำเร็จจากแผนการสอนช่วงเช้า มาร่างเป็นข้อความประเด็นท้าทาย ว.PA ฉบับทางการ",
+        title: "เส้นทาง คศ.2/คศ.3 ประเด็นท้าทาย ว.PA",
+        desc: "ถึงรอบทำข้อตกลง ว.PA แต่ยังเชื่อมโยงงานสอนในห้องเรียนเข้ากับประเด็นท้าทาย (Challenge Issue) และตัวชี้วัดไม่ชัด",
+        task: "นำผลสำเร็จจากแผนการสอนช่วงเช้า มาร่างเป็นเป้าหมาย ตัวชี้วัด และแบบข้อตกลง PA 1/ส ฉบับทางการ",
         badge: "วิทยฐานะ ว.PA",
         bcolor: "bg-indigo-100 text-indigo-800 border-indigo-300",
         cardBg: "hover:border-indigo-400",
         quizOptions: [
           { text: "ต่อยอดปัญหาและแผนการสอนจากภารกิจช่วงเช้า มาเขียนเป็นประเด็นท้าทาย ว.PA ครบ 3 ส่วน (สภาพปัญหา-วิธีการ-ผลลัพธ์เชิงปริมาณ/คุณภาพ)", correct: true },
           { text: "คัดลอกประเด็นท้าทายของโรงเรียนอื่นที่ไม่ตรงกับวิชาและระดับชั้นที่ตนเองสอน", correct: false }
+        ]
+      },
+      {
+        id: "16",
+        code: "A05",
+        group: "afternoon",
+        icon: "🧬",
+        title: "ปั้นวิจัยในชั้นเรียน (CAR) & Best Practice ปิดช่องว่าง SAR",
+        desc: "อิง e-SAR: สมศ. ทักเรื่องขาด Best Practice/Innovation รายมาตรฐาน (ใน SAR บางประเด็นยังใส่ขีด '–' ว่างอยู่)",
+        task: "ต่อยอดแผนสอนช่วงเช้าเป็นโครงร่างวิจัยในชั้นเรียน (CAR) + เครื่องมือเก็บข้อมูล และสกัดเป็นเอกสาร Best Practice สำหรับ SAR",
+        badge: "วิจัย CAR & Best Practice",
+        bcolor: "bg-emerald-100 text-emerald-800 border-emerald-300",
+        cardBg: "hover:border-emerald-400",
+        quizOptions: [
+          { text: "ปล่อยช่อง Best Practice ใน SAR ว่างไว้เหมือนเดิมเพราะคิดว่างานสอนประจำยังไม่ใช่นวัตกรรม", correct: false },
+          { text: "ถอดบทเรียนจากการแก้ปัญหาผู้เรียนจริงเป็นโครงร่างวิจัย CAR และสรุปเป็น Best Practice 1–2 หน้าแนบ SAR รับ สมศ.", correct: true }
+        ]
+      },
+
+      // ═══ Executive Track (E01 - E02): สายงานผู้บริหารสถานศึกษา (ผอ.คมศร & ผอ.ชาญชัย) ═══
+      {
+        id: "E1",
+        code: "E01",
+        group: "executive",
+        icon: "🧭",
+        title: "[ผอ.ภาคเช้า] ผ่า Data Paradox จาก SAR สู่แผนนิเทศ 90 วัน & PLC ข้ามโรงเรียน",
+        desc: "ชี้ปัญหาจริง: SAR ตนเอง 'ยอดเยี่ยม' (90.6–96.9%) แต่ผล O-NET/NT/เกรด ป.4 & ม.1–2 ยังตกเกณฑ์ และ สมศ. ได้ระดับ 'ดี' — แต่ทั้ง 2 รร. ต.โนนเมืองพัฒนาเก่งสลับวิชากัน!",
+        task: "ป้อนตัวเลข SAR ทำ Root-Cause Gap Analysis → วางแผนนิเทศ 90 วันเชื่อม BKS Plus / NONTENG+4P Model → สร้างพิมพ์เขียว PLC ข้ามโรงเรียน 2 แห่ง",
+        badge: "ผอ. • นิเทศ & Data Paradox",
+        bcolor: "bg-amber-100 text-amber-900 border-amber-400",
+        cardBg: "hover:border-amber-500",
+        quizOptions: [
+          { text: "สั่งเพิ่มคาบติวข้อสอบเก่าทุกเย็นโดยไม่วิเคราะห์สาเหตุรายชั้นและไม่ลดภาระงานเอกสารครู", correct: false },
+          { text: "ใช้ AI ผ่า Gap Analysis รายชั้น เชื่อมเข้าโมเดลบริหารโรงเรียน และจับคู่ PLC ข้ามโรงเรียนให้ครูเก่งคณิตฯ โนนเต็ง แลกเปลี่ยนกับครูเก่งไทย/วิทย์ คลองแค", correct: true }
+        ]
+      },
+      {
+        id: "E2",
+        code: "E02",
+        group: "executive",
+        icon: "🏛️",
+        title: "[ผอ.ภาคบ่าย] ควบรวมโครงการ 4 ฝ่ายลดภาระครู ปั้น Best Practice & สื่อสารชุมชน",
+        desc: "ชี้ปัญหาจริง: คลองแคไม่มีธุรการ (ครู 1 คนถือ 10+ โครงการ) / โนนเต็ง Input='N' (คละชั้น+ครูสอน 28–29 ชม.) + สมศ. ทักเรื่อง Best Practice และสื่อประชาสัมพันธ์ออนไลน์",
+        task: "ใช้ AI วิเคราะห์ควบรวมโครงการ 4 ฝ่ายให้ 1 กิจกรรมตอบทั้ง SAR+PA+สมศ. → ร่าง Executive Best Practice → สร้างโพสต์ Facebook & LINE สื่อสารผู้ปกครอง",
+        badge: "ผอ. • ลดภาระครู & สมศ.",
+        bcolor: "bg-purple-100 text-purple-900 border-purple-400",
+        cardBg: "hover:border-purple-500",
+        quizOptions: [
+          { text: "ควบรวมโครงการซ้ำซ้อนให้เหลือ Flagship Projects ที่ลดงานกระดาษครู พร้อมสรุป Best Practice และสื่อสารความสำเร็จผ่าน Facebook/LINE ผู้ปกครอง", correct: true },
+          { text: "เพิ่มจำนวนโครงการย่อยและสั่งให้ครูทำรูปเล่มสรุปโครงการฉบับเต็ม 50 หน้าทุกกิจกรรม", correct: false }
         ]
       }
     ];
@@ -1750,18 +1923,18 @@
       }
     }
 
-    // Default Seed Sessions (Initial Klongkae Workshop)
+    // Default Seed Sessions (Dual-School Cluster: บ้านคลองแค & บ้านโนนเต็ง ต.โนนเมืองพัฒนา)
     const defaultWorkshopSessions = [
       {
         id: "KK-2569",
         title: "การเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้ ด้วย AI-Prompt ครูไทย และการนิเทศเพื่อการพัฒนา",
-        venue: "โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย)",
-        date: "2026-10-30",
+        venue: "ศูนย์เครือข่าย ต.โนนเมืองพัฒนา (รร.บ้านคลองแค & รร.บ้านโนนเต็ง)",
+        date: "2026-12-20",
         yearBE: 2569,
-        schools: ["โรงเรียนบ้านคลองแค", "โรงเรียนบ้านหนองบัว", "โรงเรียนบ้านท่าลาด"],
+        schools: ["โรงเรียนบ้านคลองแค", "โรงเรียนบ้านโนนเต็ง"],
         coAdmins: ["shiraneekorat@gmail.com", "ksiranee9@gmail.com"],
         isActive: true,
-        createdAt: "2026-10-30"
+        createdAt: "2026-12-18"
       }
     ];
 
@@ -1854,6 +2027,7 @@
       arcadeMaxLevel: "ง่าย",
       arcadePlays: 0,
       filter: "all",
+      morningRoleFilter: "all", // "all" | "early" | "primary" | "secondary" | "stem"
       currentModalId: null,
       soundEnabled: true,
       reportMode: "individual", // "individual" | "school"
@@ -2765,7 +2939,7 @@
               ${statusBadge}
             </td>
             <td class="py-3 px-3 text-center text-xs">
-              <span class="font-bold text-slate-700">${missionsDone}/10</span>
+              <span class="font-bold text-slate-700">${missionsDone} ภารกิจ</span>
               <span class="text-[10px] text-slate-400 block mt-0.5">ควิซ: ${quizDone} | เกม: ${t.arcadeHighScore || 0} แต้ม</span>
             </td>
             <td class="py-3 px-3 text-right font-extrabold text-teal-700">
@@ -3331,29 +3505,54 @@
       }
     }
 
-    // Calculate XP & Update HUD
+    // Filter Morning 10 Scenarios by Teacher Role/Group
+    window.setMorningRoleFilter = function (roleKey) {
+      state.morningRoleFilter = roleKey || "all";
+      document.querySelectorAll(".role-filter-btn").forEach(btn => {
+        const isActive = btn.dataset.roleFilter === state.morningRoleFilter;
+        btn.className = isActive
+          ? "role-filter-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white shadow-2xs transition"
+          : "role-filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white hover:bg-amber-50 text-slate-700 border border-amber-200 transition";
+      });
+      renderCards();
+      playTone("click");
+    };
+
+    // Calculate XP & Update Goal-Based HUD (3 Core Stages: Morning >=1 + Shared 1 + Afternoon >=1, or Executive 2/2)
     function calculateStats() {
       const completedIds = Object.keys(state.completed).filter(k => state.completed[k]);
       const quizIds = Object.keys(state.quizSolved).filter(k => state.quizSolved[k]);
       const xp = completedIds.length * 100 + quizIds.length * 50 + state.arcadeBonusXp;
       const count = completedIds.length;
 
+      const morningDone = cards.filter(c => c.group === "morning" && state.completed[c.id]).length;
+      const sharedDone = cards.filter(c => c.group === "shared" && state.completed[c.id]).length;
+      const afternoonDone = cards.filter(c => c.group === "afternoon" && state.completed[c.id]).length;
+      const execDone = cards.filter(c => c.group === "executive" && state.completed[c.id]).length;
+
+      // Workshop Goal-Based Completion (0..3 stages for Teachers, or 0..2 for Principals if only doing Executive track)
+      const teacherStages = (morningDone >= 1 ? 1 : 0) + (sharedDone >= 1 ? 1 : 0) + (afternoonDone >= 1 ? 1 : 0);
+      const isExecOnly = teacherStages === 0 && execDone > 0;
+      const progressPct = isExecOnly ? Math.min(100, (execDone / 2) * 100) : Math.min(100, (teacherStages / 3) * 100);
+
       document.getElementById("xp-count").innerText = xp;
-      document.getElementById("completed-count").innerText = `${count}/10`;
-      document.getElementById("progress-bar").style.width = `${(count / 10) * 100}%`;
+      document.getElementById("completed-count").innerText = isExecOnly
+        ? `สายผู้บริหาร ${execDone}/2 ภารกิจ`
+        : `${teacherStages}/3 ช่วงหลัก (${count} ใบ)`;
+      document.getElementById("progress-bar").style.width = `${progressPct}%`;
 
       let level = "Lv.1";
       let title = "ครูผู้กล้าหน้าใหม่";
       let avatar = "🌱";
-      if (count >= 10) {
+      if (teacherStages >= 3 && count >= 5) {
         level = "Lv.MAX";
         title = "ตำนานกู้ชีพครูไทย ยุค AI";
         avatar = "👑";
-      } else if (count >= 7) {
+      } else if (teacherStages >= 3 || execDone >= 2) {
         level = "Lv.4";
-        title = "จอมเวท AI วิทยฐานะ";
+        title = execDone >= 2 && teacherStages === 0 ? "ผู้นำวิชาการยุค AI" : "จอมเวท AI ครบ 3 ช่วง";
         avatar = "🌟";
-      } else if (count >= 4) {
+      } else if (teacherStages >= 2) {
         level = "Lv.3";
         title = "นักสร้างสรรค์ห้องเรียนเชิงรุก";
         avatar = "🚀";
@@ -3367,14 +3566,54 @@
       document.getElementById("player-title").innerText = title;
       document.getElementById("avatar-badge").innerText = avatar;
 
-      // Update section counters
-      const morningDone = cards.filter(c => c.group === "morning" && state.completed[c.id]).length;
-      const sharedDone = cards.filter(c => c.group === "shared" && state.completed[c.id]).length;
-      const afternoonDone = cards.filter(c => c.group === "afternoon" && state.completed[c.id]).length;
+      // Goal-Based Section Badges (Matches "เลือกคนละ 1 ภารกิจ")
+      const morningBadge = document.getElementById("status-morning");
+      if (morningBadge) {
+        if (morningDone >= 1) {
+          morningBadge.className = "text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-300";
+          morningBadge.innerText = morningDone === 1
+            ? "✅ ผ่านเกณฑ์ช่วงเช้าแล้ว (1/1)"
+            : `✅ ผ่านเกณฑ์ช่วงเช้าแล้ว (1/1 • โบนัส +${morningDone - 1})`;
+        } else {
+          morningBadge.className = "text-xs font-semibold text-amber-800 bg-amber-50 px-3 py-1 rounded-lg border border-amber-200";
+          morningBadge.innerText = "🎯 เป้าหมาย: เลือก 1 ภารกิจ (0/1)";
+        }
+      }
 
-      document.getElementById("status-morning").innerText = `พิชิตแล้ว ${morningDone}/5`;
-      document.getElementById("status-shared").innerText = `พิชิตแล้ว ${sharedDone}/1`;
-      document.getElementById("status-afternoon").innerText = `พิชิตแล้ว ${afternoonDone}/4`;
+      const sharedBadge = document.getElementById("status-shared");
+      if (sharedBadge) {
+        if (sharedDone >= 1) {
+          sharedBadge.className = "text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-300";
+          sharedBadge.innerText = "✅ พิชิตภารกิจสื่อ Canva แล้ว (1/1)";
+        } else {
+          sharedBadge.className = "text-xs font-semibold text-pink-800 bg-pink-50 px-3 py-1 rounded-lg border border-pink-200";
+          sharedBadge.innerText = "🎯 เป้าหมาย: ทุกคน 1 ภารกิจ (0/1)";
+        }
+      }
+
+      const afternoonBadge = document.getElementById("status-afternoon");
+      if (afternoonBadge) {
+        if (afternoonDone >= 1) {
+          afternoonBadge.className = "text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-300";
+          afternoonBadge.innerText = afternoonDone === 1
+            ? "✅ ผ่านเกณฑ์ช่วงบ่ายแล้ว (1/1)"
+            : `✅ ผ่านเกณฑ์ช่วงบ่ายแล้ว (1/1 • โบนัส +${afternoonDone - 1})`;
+        } else {
+          afternoonBadge.className = "text-xs font-semibold text-sky-800 bg-sky-50 px-3 py-1 rounded-lg border border-sky-200";
+          afternoonBadge.innerText = "🎯 เป้าหมาย: เลือก 1 ภารกิจ (0/1)";
+        }
+      }
+
+      const execBadge = document.getElementById("status-executive");
+      if (execBadge) {
+        if (execDone >= 2) {
+          execBadge.className = "text-xs font-bold text-emerald-800 bg-emerald-100 px-3 py-1 rounded-lg border border-emerald-300";
+          execBadge.innerText = "✅ สายผู้บริหารครบสมบูรณ์ (2/2)";
+        } else {
+          execBadge.className = "text-xs font-semibold text-purple-900 bg-purple-50 px-3 py-1 rounded-lg border border-purple-200";
+          execBadge.innerText = `🏛️ ภารกิจผู้บริหาร: ${execDone}/2`;
+        }
+      }
     }
 
     // Render Mission Cards
@@ -3382,10 +3621,12 @@
       const morningEl = document.getElementById("grid-morning");
       const sharedEl = document.getElementById("grid-shared");
       const afternoonEl = document.getElementById("grid-afternoon");
+      const execEl = document.getElementById("grid-executive");
 
       morningEl.innerHTML = "";
       sharedEl.innerHTML = "";
       afternoonEl.innerHTML = "";
+      if (execEl) execEl.innerHTML = "";
 
       cards.forEach(c => {
         const isDone = !!state.completed[c.id];
@@ -3394,6 +3635,13 @@
         if (state.filter === "todo" && isDone) return;
         if (state.filter === "done" && !isDone) return;
 
+        // Apply Morning Quick Role Filter
+        if (c.group === "morning" && state.morningRoleFilter && state.morningRoleFilter !== "all") {
+          const tags = Array.isArray(c.roleTags) ? c.roleTags : [];
+          if (!tags.includes(state.morningRoleFilter)) return;
+        }
+
+        const displayCode = c.code || c.id;
         const cardEl = document.createElement("div");
         cardEl.className = `card-lift bg-white border-2 ${isDone ? "border-emerald-400 bg-emerald-50/30" : "border-slate-200/90"} ${c.cardBg} rounded-2xl p-4 cursor-pointer shadow-sm flex flex-col justify-between relative overflow-hidden`;
         cardEl.addEventListener("click", () => openModal(c.id));
@@ -3402,7 +3650,7 @@
           <div>
             <div class="flex justify-between items-center gap-1 mb-2.5">
               <span class="${c.bcolor} border text-[11px] px-2.5 py-0.5 rounded-full font-bold truncate">${c.badge}</span>
-              <span class="text-xs text-slate-400 font-mono font-bold shrink-0">#${c.id}</span>
+              <span class="text-xs text-slate-400 font-mono font-bold shrink-0">#${displayCode}</span>
             </div>
             <div class="flex items-start gap-2 mb-2">
               <span class="text-2xl shrink-0">${c.icon}</span>
@@ -3425,14 +3673,17 @@
         if (c.group === "morning") morningEl.appendChild(cardEl);
         else if (c.group === "shared") sharedEl.appendChild(cardEl);
         else if (c.group === "afternoon") afternoonEl.appendChild(cardEl);
+        else if (c.group === "executive" && execEl) execEl.appendChild(cardEl);
       });
 
       // Empty state message if filtered out
-      [
+      const groups = [
         { el: morningEl, label: "ช่วงเช้า" },
         { el: sharedEl, label: "ช่วงสาย" },
         { el: afternoonEl, label: "ช่วงบ่าย" }
-      ].forEach(groupObj => {
+      ];
+      if (execEl) groups.push({ el: execEl, label: "สายงานผู้บริหาร" });
+      groups.forEach(groupObj => {
         if (groupObj.el.children.length === 0) {
           groupObj.el.innerHTML = `
             <div class="col-span-full text-center py-6 text-xs text-slate-400 bg-white/60 rounded-2xl border border-dashed border-slate-300">
@@ -3457,15 +3708,24 @@
 
       const isDone = !!state.completed[id];
       const isQuizDone = !!state.quizSolved[id];
+      const displayCode = c.code || c.id;
 
       document.getElementById("m-icon").innerText = c.icon;
-      document.getElementById("m-id").innerText = `MISSION CARD #${c.id}`;
+      document.getElementById("m-id").innerText = `MISSION CARD #${displayCode}`;
       document.getElementById("m-badge").innerText = c.badge;
       document.getElementById("m-badge").className = `text-xs px-3 py-0.5 rounded-full font-bold border ${c.bcolor}`;
       document.getElementById("m-title").innerText = c.title;
       document.getElementById("m-desc").innerText = c.desc;
       document.getElementById("m-task").innerText = c.task;
-      document.getElementById("m-link").href = `https://saenyakornsa-blip.github.io/ai-prompt-kruthai/?mission=${c.id}`;
+
+      // Smart Context Handoff URL to ai-prompt-kruthai (?mission=...&school=...&grade=...)
+      const handoffParams = new URLSearchParams();
+      handoffParams.set("mission", displayCode);
+      if (state.user && state.user.school) handoffParams.set("school", state.user.school);
+      if (state.user && Array.isArray(state.user.grades) && state.user.grades.length > 0) {
+        handoffParams.set("grade", state.user.grades.join(", "));
+      }
+      document.getElementById("m-link").href = `https://saenyakornsa-blip.github.io/ai-prompt-kruthai/?${handoffParams.toString()}`;
       document.getElementById("m-note-input").value = state.notes[id] || "";
 
       const donePill = document.getElementById("m-done-pill");
@@ -3578,6 +3838,7 @@
       let morningTotal = 0;
       let sharedTotal = 0;
       let afternoonTotal = 0;
+      let execTotal = 0;
 
       const enrichedTeachers = teachers.map(t => {
         const comp = t.completed || {};
@@ -3585,7 +3846,9 @@
         const mDone = cards.filter(c => c.group === "morning" && comp[c.id]).length;
         const sDone = cards.filter(c => c.group === "shared" && comp[c.id]).length;
         const aDone = cards.filter(c => c.group === "afternoon" && comp[c.id]).length;
-        const totalDone = mDone + sDone + aDone;
+        const eDone = cards.filter(c => c.group === "executive" && comp[c.id]).length;
+        const totalDone = mDone + sDone + aDone + eDone;
+        const stagesPassed = (mDone >= 1 ? 1 : 0) + (sDone >= 1 ? 1 : 0) + (aDone >= 1 ? 1 : 0);
         const qCount = Object.keys(qz).filter(k => qz[k]).length;
         const xp = totalDone * 100 + qCount * 50 + (t.arcadeBonusXp || 0);
 
@@ -3595,6 +3858,7 @@
         morningTotal += mDone;
         sharedTotal += sDone;
         afternoonTotal += aDone;
+        execTotal += eDone;
 
         cards.forEach(c => {
           if (comp[c.id]) missionCounts[c.id] += 1;
@@ -3605,6 +3869,8 @@
           mDone,
           sDone,
           aDone,
+          eDone,
+          stagesPassed,
           totalDone,
           xp,
           arcadeHighScore: t.arcadeHighScore || 0,
@@ -3730,11 +3996,14 @@
                   ${t.school ? `<span class="text-[10px] text-slate-400 truncate max-w-[170px]">${t.school}</span>` : ""}
                 </div>
               </td>
-              <td class="py-3 px-3 text-center font-semibold text-amber-800">${t.mDone}/5</td>
-              <td class="py-3 px-3 text-center font-semibold text-pink-800">${t.sDone}/1</td>
-              <td class="py-3 px-3 text-center font-semibold text-sky-800">${t.aDone}/4</td>
+              <td class="py-3 px-3 text-center font-semibold ${t.mDone >= 1 ? 'text-emerald-700' : 'text-amber-800'}">${t.mDone >= 1 ? `✅ ${t.mDone}` : '0'}</td>
+              <td class="py-3 px-3 text-center font-semibold ${t.sDone >= 1 ? 'text-emerald-700' : 'text-pink-800'}">${t.sDone >= 1 ? '✅ 1/1' : '0/1'}</td>
+              <td class="py-3 px-3 text-center font-semibold ${t.aDone >= 1 ? 'text-emerald-700' : 'text-sky-800'}">${t.aDone >= 1 ? `✅ ${t.aDone}` : '0'}</td>
               <td class="py-3 px-3 text-center">
-                <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full">${t.totalDone}/10</span>
+                ${t.eDone > 0 && t.stagesPassed === 0
+                  ? `<span class="bg-purple-100 text-purple-800 border border-purple-300 text-xs font-bold px-2.5 py-0.5 rounded-full">🏛️ ผอ. ${t.eDone}/2</span>`
+                  : `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full">${t.stagesPassed}/3 ช่วง (${t.totalDone} ใบ)</span>`
+                }
               </td>
               <td class="py-3 px-3 text-right font-extrabold text-teal-700">${t.xp.toLocaleString()} XP</td>
               ${adminButtons}
@@ -3748,7 +4017,7 @@
         const barCanvas = document.getElementById("chart-missions-bar");
         const doughnutCanvas = document.getElementById("chart-sessions-doughnut");
         if (barCanvas && doughnutCanvas) {
-          const labels = cards.map(c => `#${c.id} ${c.badge}`);
+          const labels = cards.map(c => `#${c.code || c.id} ${c.badge}`);
           const dataVals = cards.map(c => missionCounts[c.id]);
 
           if (barChartInstance) barChartInstance.destroy();
@@ -3757,12 +4026,14 @@
             data: {
               labels: labels,
               datasets: [{
-                label: "จำนวนครูที่พิชิต (คน)",
+                label: "จำนวนผู้พิชิต (คน)",
                 data: dataVals,
                 backgroundColor: [
                   "#fcd34d", "#7dd3fc", "#6ee7b7", "#67e8f9", "#fda4af",
+                  "#fde047", "#5eead4", "#a5b4fc", "#bef264", "#c4b5fd",
                   "#f472b6",
-                  "#fdba74", "#d8b4fe", "#5eead4", "#a5b4fc"
+                  "#fdba74", "#d8b4fe", "#2dd4bf", "#818cf8", "#34d399",
+                  "#f59e0b", "#a855f7"
                 ],
                 borderRadius: 8
               }]
@@ -3786,10 +4057,10 @@
           doughnutChartInstance = new Chart(doughnutCanvas.getContext("2d"), {
             type: "doughnut",
             data: {
-              labels: ["ช่วงเช้า (ห้องเรียนเชิงรุก)", "ช่วงสาย (สื่อสร้างสรรค์)", "ช่วงบ่าย (คุณภาพ & ว.PA)"],
+              labels: ["ช่วงเช้า (ห้องเรียนเชิงรุก)", "ช่วงสาย (สื่อ Canva)", "ช่วงบ่าย (คุณภาพ & ว.PA)", "สายผู้บริหาร (ผอ.)"],
               datasets: [{
-                data: [morningTotal, sharedTotal, afternoonTotal],
-                backgroundColor: ["#fbbf24", "#f472b6", "#38bdf8"],
+                data: [morningTotal, sharedTotal, afternoonTotal, execTotal],
+                backgroundColor: ["#fbbf24", "#f472b6", "#38bdf8", "#a855f7"],
                 borderWidth: 2,
                 borderColor: "#ffffff"
               }]
@@ -3864,39 +4135,53 @@
       const morningDone = cards.filter(c => c.group === "morning" && state.completed[c.id]).length;
       const sharedDone = cards.filter(c => c.group === "shared" && state.completed[c.id]).length;
       const afternoonDone = cards.filter(c => c.group === "afternoon" && state.completed[c.id]).length;
-      const totalDone = morningDone + sharedDone + afternoonDone;
+      const execDone = cards.filter(c => c.group === "executive" && state.completed[c.id]).length;
+      const totalDone = morningDone + sharedDone + afternoonDone + execDone;
+      const stagesPassed = (morningDone >= 1 ? 1 : 0) + (sharedDone >= 1 ? 1 : 0) + (afternoonDone >= 1 ? 1 : 0);
 
       if (!isSchoolMode) {
-        document.getElementById("rep-metric-percent").innerText = `${totalDone * 10}% (${totalDone}/10)`;
-        document.getElementById("rep-metric-morning").innerText = `${morningDone}/5 ภารกิจ`;
-        document.getElementById("rep-metric-shared").innerText = `${sharedDone}/1 ภารกิจ`;
-        document.getElementById("rep-metric-afternoon").innerText = `${afternoonDone}/4 ภารกิจ`;
+        const isExecOnly = stagesPassed === 0 && execDone > 0;
+        const pct = isExecOnly ? Math.round((execDone / 2) * 100) : Math.round((stagesPassed / 3) * 100);
+        document.getElementById("rep-metric-percent").innerText = isExecOnly
+          ? `${pct}% (ผอ. ${execDone}/2)`
+          : `${pct}% (${stagesPassed}/3 ช่วง • ${totalDone} ใบ)`;
+        document.getElementById("rep-metric-morning").innerText = morningDone >= 1 ? `✅ ผ่าน (${morningDone} ใบ)` : "0/1 ภารกิจ";
+        document.getElementById("rep-metric-shared").innerText = sharedDone >= 1 ? "✅ ผ่าน (1/1)" : "0/1 ภารกิจ";
+        document.getElementById("rep-metric-afternoon").innerText = afternoonDone >= 1 ? `✅ ผ่าน (${afternoonDone} ใบ)` : (execDone > 0 ? `🏛️ ผอ. ${execDone}/2` : "0/1 ภารกิจ");
       } else {
         const tCount = Math.max(1, participantTeachers.length);
-        let mSum = 0, sSum = 0, aSum = 0;
+        let mSum = 0, sSum = 0, aSum = 0, eSum = 0, passedStagesSum = 0;
         participantTeachers.forEach(t => {
           const comp = t.completed || {};
-          mSum += cards.filter(c => c.group === "morning" && comp[c.id]).length;
-          sSum += cards.filter(c => c.group === "shared" && comp[c.id]).length;
-          aSum += cards.filter(c => c.group === "afternoon" && comp[c.id]).length;
+          const m = cards.filter(c => c.group === "morning" && comp[c.id]).length;
+          const s = cards.filter(c => c.group === "shared" && comp[c.id]).length;
+          const a = cards.filter(c => c.group === "afternoon" && comp[c.id]).length;
+          const e = cards.filter(c => c.group === "executive" && comp[c.id]).length;
+          mSum += m; sSum += s; aSum += a; eSum += e;
+          passedStagesSum += (m >= 1 ? 1 : 0) + (s >= 1 ? 1 : 0) + (a >= 1 ? 1 : 0);
         });
-        const allSum = mSum + sSum + aSum;
-        const pct = participantTeachers.length === 0 ? 0 : Math.round((allSum / (tCount * 10)) * 100);
-        document.getElementById("rep-metric-percent").innerText = `เฉลี่ย ${pct}% (${allSum} งาน)`;
+        const allSum = mSum + sSum + aSum + eSum;
+        const pct = participantTeachers.length === 0 ? 0 : Math.round((passedStagesSum / (tCount * 3)) * 100);
+        document.getElementById("rep-metric-percent").innerText = `ผ่านเกณฑ์เฉลี่ย ${pct}% (${allSum} งาน)`;
         document.getElementById("rep-metric-morning").innerText = `รวม ${mSum} ชิ้นงาน`;
         document.getElementById("rep-metric-shared").innerText = `รวม ${sSum} ชิ้นงาน`;
-        document.getElementById("rep-metric-afternoon").innerText = `รวม ${aSum} ชิ้นงาน`;
+        document.getElementById("rep-metric-afternoon").innerText = `รวม ${aSum + eSum} ชิ้นงาน`;
       }
 
-      // Populate Mission Table in Report
+      // Populate Mission Table in Report (Individual mode shows completed cards cleanly so One-Page A4 Report stays 1 page!)
       const tbody = document.getElementById("report-missions-tbody");
-      tbody.innerHTML = cards.map(c => {
+      const cardsForReport = !isSchoolMode
+        ? (totalDone > 0 ? cards.filter(c => state.completed[c.id] || state.notes[c.id]) : cards.slice(0, 4))
+        : cards;
+
+      tbody.innerHTML = cardsForReport.map(c => {
+        const displayCode = c.code || c.id;
         if (!isSchoolMode) {
           const done = !!state.completed[c.id];
           const note = state.notes[c.id] || (done ? "ดำเนินการสร้างสื่อ/แผนด้วย AI-Prompt เรียบร้อยแล้ว" : "-");
           return `
             <tr class="${done ? "bg-emerald-50/40" : ""}">
-              <td class="py-2.5 px-3 font-mono font-bold text-slate-700">#${c.id}</td>
+              <td class="py-2.5 px-3 font-mono font-bold text-slate-700">#${displayCode}</td>
               <td class="py-2.5 px-3">
                 <p class="font-bold text-slate-800">${c.badge}: ${c.title}</p>
                 <p class="text-xs text-slate-500">${c.desc}</p>
@@ -4015,36 +4300,37 @@
       const morningDone = cards.filter(c => c.group === "morning" && state.completed[c.id]).length;
       const sharedDone = cards.filter(c => c.group === "shared" && state.completed[c.id]).length;
       const afternoonDone = cards.filter(c => c.group === "afternoon" && state.completed[c.id]).length;
-      const totalDone = Object.keys(state.completed).filter(k => state.completed[k]).length;
+      const execDone = cards.filter(c => c.group === "executive" && state.completed[c.id]).length;
+      const stagesPassed = (morningDone >= 1 ? 1 : 0) + (sharedDone >= 1 ? 1 : 0) + (afternoonDone >= 1 ? 1 : 0);
 
       const badges = [
         {
           icon: "☀️",
           title: "ผู้พิชิตห้องเรียนเชิงรุก",
-          desc: "พิชิตภารกิจช่วงเช้าอย่างน้อย 1 ภารกิจ",
+          desc: "เลือกพิชิตภารกิจช่วงเช้าอย่างน้อย 1 สถานการณ์ (M01–M10)",
           unlocked: morningDone >= 1,
-          progress: `${morningDone}/5 ภารกิจ`
+          progress: morningDone >= 1 ? `ผ่านเกณฑ์แล้ว (${morningDone} ใบ)` : `0/1 ภารกิจ`
         },
         {
           icon: "🎨",
           title: "นักออกแบบสื่อสร้างสรรค์",
-          desc: "ปลดล็อกภารกิจรวมช่วงสาย (#06)",
+          desc: "ปลดล็อกภารกิจรวมช่วงสายสื่อ Canva (#S01)",
           unlocked: sharedDone >= 1,
           progress: `${sharedDone}/1 ภารกิจ`
         },
         {
           icon: "🌤️",
           title: "ขวัญใจ ศน.ศิราณี",
-          desc: "พิชิตภารกิจคุณภาพ & วิทยฐานะช่วงบ่ายอย่างน้อย 1 ข้อ",
+          desc: "พิชิตภารกิจคุณภาพ ประกันฯ วิจัย & ว.PA ช่วงบ่ายอย่างน้อย 1 ข้อ",
           unlocked: afternoonDone >= 1,
-          progress: `${afternoonDone}/4 ภารกิจ`
+          progress: afternoonDone >= 1 ? `ผ่านเกณฑ์แล้ว (${afternoonDone} ใบ)` : `0/1 ภารกิจ`
         },
         {
           icon: "👑",
-          title: "ตำนานครูไทยยุค AI",
-          desc: "พิชิตครบทั้ง 10 ภารกิจกู้ชีพครูไทย!",
-          unlocked: totalDone >= 10,
-          progress: `${totalDone}/10 ภารกิจ`
+          title: "ตำนานครู & ผู้นำวิชาการยุค AI",
+          desc: "พิชิตครบทั้ง 3 ช่วงหลัก (หรือครบ 2 ภารกิจสายผู้บริหาร E01–E02)",
+          unlocked: stagesPassed >= 3 || execDone >= 2,
+          progress: execDone >= 2 && stagesPassed === 0 ? `สายผู้บริหาร ${execDone}/2` : `${stagesPassed}/3 ช่วงหลัก`
         }
       ];
 
@@ -5809,12 +6095,16 @@
       document.getElementById("btn-copy-official-report").addEventListener("click", () => {
         const doneCards = cards.filter(c => state.completed[c.id]);
         const userLabel = state.user ? `${state.user.name} (${state.user.email})` : "ครูผู้เข้าร่วมอบรม";
+        const mCnt = cards.filter(c => c.group === "morning" && state.completed[c.id]).length;
+        const sCnt = cards.filter(c => c.group === "shared" && state.completed[c.id]).length;
+        const aCnt = cards.filter(c => c.group === "afternoon" && state.completed[c.id]).length;
+        const stagesCnt = (mCnt >= 1 ? 1 : 0) + (sCnt >= 1 ? 1 : 0) + (aCnt >= 1 ? 1 : 0);
         const reportStr = [
           "📑 รายงานผลการเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้ ด้วย AI-Prompt ครูไทย และการนิเทศเพื่อการพัฒนา",
           `ผู้รายงาน: ${userLabel}`,
-          `ผลสัมฤทธิ์: พิชิตแล้ว ${doneCards.length}/10 ภารกิจ (${doneCards.length * 10}%)`,
+          `ผลสัมฤทธิ์: ผ่านเกณฑ์ ${stagesCnt}/3 ช่วงหลัก (พิชิตรวม ${doneCards.length} ภารกิจ)`,
           "รายละเอียดภารกิจที่พิชิต:",
-          ...doneCards.map(c => `✅ [#${c.id}] ${c.badge}: ${c.title} ${state.notes[c.id] ? `(บันทึก: ${state.notes[c.id]})` : ""}`)
+          ...doneCards.map(c => `✅ [#${c.code || c.id}] ${c.badge}: ${c.title} ${state.notes[c.id] ? `(บันทึก: ${state.notes[c.id]})` : ""}`)
         ].join("\n");
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -5875,8 +6165,8 @@
       // Copy Summary & Reset Progress
       document.getElementById("btn-copy-summary").addEventListener("click", () => {
         const doneCards = cards.filter(c => state.completed[c.id]);
-        const text = `สรุปผลการเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้ ด้วย AI-Prompt ครูไทย: พิชิตแล้ว ${doneCards.length}/10 ภารกิจ\n` +
-          doneCards.map(c => `- [#${c.id}] ${c.badge}: ${c.title}`).join("\n");
+        const text = `สรุปผลการเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้ ด้วย AI-Prompt ครูไทย: พิชิตแล้ว ${doneCards.length} ภารกิจ\n` +
+          doneCards.map(c => `- [#${c.code || c.id}] ${c.badge}: ${c.title}`).join("\n");
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text);
@@ -5891,7 +6181,7 @@
           playTone("success");
           showToast("📋", "คัดลอกสรุปผลสำเร็จ!", "สามารถนำไปวางในกลุ่มไลน์หรือ Padlet ได้เลย");
         } catch (err) {
-          showToast("ℹ️", "สรุปผลพร้อมแล้ว", `พิชิตแล้ว ${doneCards.length}/10 ภารกิจ`);
+          showToast("ℹ️", "สรุปผลพร้อมแล้ว", `พิชิตแล้ว ${doneCards.length} ภารกิจ`);
         }
       });
 
