@@ -227,7 +227,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <button id="tab-board" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-sky-600 text-white shadow-sm">
             <span>🗺️</span>
-            <span>กระดาน 10 ภารกิจ</span>
+            <span>กระดาน 18 ภารกิจ</span>
           </button>
           <button id="tab-stats" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-300">
             <span>📊</span>
@@ -342,7 +342,7 @@
           <span class="bg-sky-100 text-sky-800 border border-sky-300 text-xs px-3 py-1 rounded-full font-bold">
             📊 ระบบที่ 1: เก็บสถิติแบบเรียลไทม์ (Firebase & Cloud Sync)
           </span>
-          <h2 class="text-xl font-bold text-slate-800 mt-1">แดชบอร์ดสถิติการพิชิตภารกิจ การจัดการเรียนรู้เชิงรุก (10 Missions)</h2>
+          <h2 class="text-xl font-bold text-slate-800 mt-1">แดชบอร์ดสถิติการพิชิตภารกิจ การจัดการเรียนรู้เชิงรุก (18 Missions)</h2>
           <p class="text-xs sm:text-sm text-slate-600">
             ประมวลผลข้อมูลจากบัญชี Gmail ของครูที่เข้าร่วมอบรม แยกตามรายภารกิจและช่วงเวลา
           </p>
@@ -4220,7 +4220,12 @@
 
       const synthEl = document.getElementById("report-synthesis-text");
       if (!isSchoolMode) {
-        const schLabel = (state.user && state.user.school) ? state.user.school : "สถานศึกษา/หน่วยงาน"; synthEl.innerText = `ผู้รายงานได้ประยุกต์ใช้ AI-Prompt ครูไทย ในการแก้ปัญหาหน้างานจริงตามบริบทของ ${schLabel} พิชิตภารกิจแล้วจำนวน ${totalDone} จาก 10 ภารกิจ (ช่วงเช้า ${morningDone} ข้อ, ช่วงสาย ${sharedDone} ข้อ, ช่วงบ่าย ${afternoonDone} ข้อ) สามารถนำชิ้นงานไปใช้ประกอบการนิเทศภายใน การประกันคุณภาพการศึกษา และจัดทำข้อตกลงในการพัฒนางาน (ว.PA) ได้อย่างเป็นรูปธรรม`;
+        const schLabel = (state.user && state.user.school) ? state.user.school : "สถานศึกษา/หน่วยงาน";
+        const isExecOnly = stagesPassed === 0 && execDone > 0;
+        const progressSummary = isExecOnly
+          ? `พิชิตภารกิจสายงานผู้บริหารสถานศึกษาแล้วจำนวน ${execDone} จาก 2 ภารกิจ (จากระบบ 18 ภารกิจ)`
+          : `ผ่านเกณฑ์ ${stagesPassed}/3 ช่วงหลัก รวมพิชิต ${totalDone} จาก 18 ภารกิจ (ช่วงเช้า ${morningDone} ข้อ, ช่วงสาย ${sharedDone} ข้อ, ช่วงบ่าย ${afternoonDone} ข้อ${execDone > 0 ? `, สายผู้บริหาร ${execDone} ข้อ` : ""})`;
+        synthEl.innerText = `ผู้รายงานได้ประยุกต์ใช้ AI-Prompt ครูไทย ในการแก้ปัญหาหน้างานจริงตามบริบทของ ${schLabel} ${progressSummary} สามารถนำชิ้นงานไปใช้ประกอบการนิเทศภายใน การประกันคุณภาพการศึกษา และจัดทำข้อตกลงในการพัฒนางาน (ว.PA) ได้อย่างเป็นรูปธรรม`;
       } else {
         const schGroupLabel = (state.user && state.user.school) ? state.user.school : "สถานศึกษา/หน่วยงาน"; synthEl.innerText = `คณะครูและบุคลากรทางการศึกษา (${schGroupLabel}) จำนวน ${participantTeachers.length} ท่าน ได้ร่วมกันขับเคลื่อนชุมชนแห่งการเรียนรู้ทางวิชาชีพ (PLC) โดยใช้เทคโนโลยี AI สร้างแผนการจัดการเรียนรู้เชิงรุก (Active Learning) สื่อสร้างสรรค์ใน Canva และระบบรายงานผลราชการครบทั้ง 3 ช่วงเวลา สอดคล้องกับมาตรฐานการประกันคุณภาพ และเกณฑ์ ว.PA`;
       }
@@ -4230,7 +4235,7 @@
     function exportReportCsv() {
       syncCurrentUserIntoTeachersList();
       const rows = [
-        ["รหัสผู้ใช้งาน", "ชื่อ-นามสกุล", "บัญชี Gmail", "ระดับชั้นที่สอน", "กลุ่มสาระ/ตำแหน่ง", "โรงเรียน/หน่วยงาน", "ช่วงเช้า (5 ข้อ)", "ช่วงสาย (1 ข้อ)", "ช่วงบ่าย (4 ข้อ)", "รวมภารกิจที่พิชิต", "คะแนน XP", "เวลาอัปเดตล่าสุด"]
+        ["รหัสผู้ใช้งาน", "ชื่อ-นามสกุล", "บัญชี Gmail", "ระดับชั้นที่สอน", "กลุ่มสาระ/ตำแหน่ง", "โรงเรียน/หน่วยงาน", "ช่วงเช้า (10 ข้อ)", "ช่วงสาย (1 ข้อ)", "ช่วงบ่าย (5 ข้อ)", "สายผู้บริหาร (2 ข้อ)", "รวมภารกิจที่พิชิต", "คะแนน XP", "เวลาอัปเดตล่าสุด"]
       ];
       const exportTeachers = getParticipantTeachers();
       exportTeachers.forEach(t => {
@@ -4239,7 +4244,8 @@
         const mDone = cards.filter(c => c.group === "morning" && comp[c.id]).length;
         const sDone = cards.filter(c => c.group === "shared" && comp[c.id]).length;
         const aDone = cards.filter(c => c.group === "afternoon" && comp[c.id]).length;
-        const total = mDone + sDone + aDone;
+        const eDone = cards.filter(c => c.group === "executive" && comp[c.id]).length;
+        const total = mDone + sDone + aDone + eDone;
         const qCount = Object.keys(qz).filter(k => qz[k]).length;
         const xp = total * 100 + qCount * 50 + (t.arcadeBonusXp || 0);
         const gStr = Array.isArray(t.grades) ? t.grades.join(", ") : "";
@@ -4253,6 +4259,7 @@
           mDone,
           sDone,
           aDone,
+          eDone,
           total,
           xp,
           t.updatedAt || "-"
