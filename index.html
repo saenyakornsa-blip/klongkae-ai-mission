@@ -785,69 +785,76 @@
   </section>
 
   <!-- Modal Pop-up for Card Details & Interactive Tactical Choice -->
-  <div id="card-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
-    <div class="bg-white border-2 border-sky-300 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl relative my-8">
-      <button id="btn-close-modal-x" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-xl font-bold flex items-center justify-center transition">&times;</button>
-      
-      <!-- Modal Header -->
-      <div class="flex items-center gap-2 mb-2 pr-8">
-        <span id="m-icon" class="text-2xl"></span>
-        <span id="m-badge" class="text-xs px-3 py-0.5 rounded-full font-bold"></span>
-        <span id="m-id" class="text-xs text-slate-500 font-mono font-semibold"></span>
-        <span id="m-done-pill" class="hidden text-xs bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full font-bold">✅ พิชิตแล้ว</span>
-      </div>
-      <h3 id="m-title" class="text-lg sm:text-xl font-extrabold text-slate-800 mb-4"></h3>
-
-      <!-- SAR Context -->
-      <div class="bg-rose-50/90 p-3.5 sm:p-4 rounded-2xl border border-rose-200 mb-3.5">
-        <p class="text-xs text-rose-700 font-bold mb-1 flex items-center gap-1.5">
-          <span>🚨</span> ปัญหาหน้างานจริง (SAR Context):
-        </p>
-        <p id="m-desc" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+  <div id="card-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2.5 sm:p-4 no-print">
+    <div class="bg-white border-2 border-sky-300 rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl relative overflow-hidden">
+      <!-- Sticky Modal Header -->
+      <div class="px-5 sm:px-6 pt-4 pb-3 border-b border-slate-100 bg-white shrink-0 relative">
+        <button id="btn-close-modal-x" type="button" class="absolute top-3.5 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-lg font-bold flex items-center justify-center transition">&times;</button>
+        <div class="flex items-center gap-2 mb-1.5 pr-9 flex-wrap">
+          <span id="m-icon" class="text-xl leading-none"></span>
+          <span id="m-badge" class="text-[11px] px-2.5 py-0.5 rounded-full font-bold"></span>
+          <span id="m-id" class="text-[11px] text-slate-500 font-mono font-semibold"></span>
+          <span id="m-done-pill" class="hidden text-[11px] bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full font-bold">✅ พิชิตแล้ว</span>
+        </div>
+        <h3 id="m-title" class="text-base sm:text-lg font-extrabold text-slate-800 leading-snug pr-8"></h3>
       </div>
 
-      <!-- Deliverable -->
-      <div class="bg-emerald-50/90 p-3.5 sm:p-4 rounded-2xl border border-emerald-200 mb-3.5">
-        <p class="text-xs text-emerald-800 font-bold mb-1 flex items-center gap-1.5">
-          <span>🎯</span> สิ่งที่ครูต้องทำ (Deliverable):
-        </p>
-        <p id="m-task" class="text-xs sm:text-sm text-emerald-950 leading-relaxed font-medium"></p>
+      <!-- Scrollable Modal Body -->
+      <div class="flex-1 overflow-y-auto px-5 sm:px-6 py-3.5 space-y-2.5">
+        <!-- SAR Context -->
+        <div class="bg-rose-50/90 p-3 rounded-2xl border border-rose-200">
+          <p class="text-[11px] text-rose-700 font-bold mb-0.5 flex items-center gap-1.5">
+            <span>🚨</span> ปัญหาหน้างานจริง (SAR Context):
+          </p>
+          <p id="m-desc" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Deliverable -->
+        <div class="bg-emerald-50/90 p-3 rounded-2xl border border-emerald-200">
+          <p class="text-[11px] text-emerald-800 font-bold mb-0.5 flex items-center gap-1.5">
+            <span>🎯</span> สิ่งที่ครูต้องทำ (Deliverable):
+          </p>
+          <p id="m-task" class="text-xs sm:text-sm text-emerald-950 leading-relaxed font-medium"></p>
+        </div>
+
+        <!-- Mini Tactical Quiz Inside Modal -->
+        <div class="bg-amber-50/90 p-3 rounded-2xl border border-amber-200">
+          <p class="text-[11px] text-amber-900 font-bold mb-2 flex items-center justify-between gap-2 flex-wrap">
+            <span>💡 มินิเกมวางแผน: เลือกคีย์เวิร์ด AI-Prompt ที่ทรงพลังที่สุด</span>
+            <span class="text-[10px] bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-md shrink-0">+โบนัส 50 XP</span>
+          </p>
+          <div id="m-quiz-options" class="space-y-1.5"></div>
+          <p id="m-quiz-feedback" class="text-xs font-semibold mt-1.5 hidden"></p>
+        </div>
+
+        <!-- Evidence / Reflection Input for Reporting System -->
+        <div class="bg-sky-50/90 p-3 rounded-2xl border border-sky-200">
+          <label for="m-note-input" class="block text-[11px] text-sky-900 font-bold mb-1">
+            📝 บันทึกผลสำเร็จ / ลิงก์ชิ้นงาน (แสดงในใบรายงานผล):
+          </label>
+          <input id="m-note-input" type="text" placeholder="เช่น สร้างใบงาน Canva เรียบร้อยแล้ว หรือวางลิงก์ชิ้นงาน..." class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-sky-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">
+        </div>
       </div>
 
-      <!-- Mini Tactical Quiz Inside Modal -->
-      <div class="bg-amber-50/90 p-3.5 sm:p-4 rounded-2xl border border-amber-200 mb-3.5">
-        <p class="text-xs text-amber-900 font-bold mb-2 flex items-center justify-between">
-          <span>💡 มินิเกมวางแผน: เลือกคีย์เวิร์ด AI-Prompt ที่ทรงพลังที่สุดสำหรับข้อนี้</span>
-          <span class="text-[11px] bg-amber-200/80 text-amber-900 px-2 py-0.5 rounded-md">+โบนัส 50 XP</span>
-        </p>
-        <div id="m-quiz-options" class="space-y-2"></div>
-        <p id="m-quiz-feedback" class="text-xs font-semibold mt-2 hidden"></p>
-      </div>
-
-      <!-- Evidence / Reflection Input for Reporting System -->
-      <div class="bg-sky-50/90 p-3.5 sm:p-4 rounded-2xl border border-sky-200 mb-5">
-        <label for="m-note-input" class="block text-xs text-sky-900 font-bold mb-1.5">
-          📝 บันทึกผลสำเร็จ / ลิงก์ชิ้นงาน (Canva, Padlet, Google Drive) เพื่อแสดงในใบรายงานผล:
-        </label>
-        <input id="m-note-input" type="text" placeholder="เช่น สร้างใบงาน Canva เรียบร้อยแล้ว หรือวางลิงก์ชิ้นงาน..." class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-sky-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-400">
-      </div>
-
-      <!-- Action Buttons -->
-      <div class="flex flex-col sm:flex-row gap-2.5">
-        <a id="m-link" href="./studio.html" class="flex-1 bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white font-bold py-3 px-4 rounded-xl text-center text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2">
-          <span>🚀</span> เปิด AI-Prompt Studio เพื่อพิชิตข้อนี้
+      <!-- Sticky Action Footer (Balanced 2-Row Layout) -->
+      <div class="px-5 sm:px-6 py-3 border-t border-slate-100 bg-slate-50/90 shrink-0 space-y-2">
+        <a id="m-link" href="./studio.html" class="w-full bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white font-bold py-2.5 px-4 rounded-xl text-center text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2 whitespace-nowrap">
+          <span>🚀</span>
+          <span>เปิด AI-Prompt Studio เพื่อพิชิตข้อนี้</span>
         </a>
-        <button id="btn-complete-mission" type="button" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-bold py-3 px-4 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
-          <span>✅</span>
-          <span id="btn-complete-text">บันทึกพิชิตภารกิจ (+100 XP)</span>
-        </button>
-        <button id="btn-reset-mission" type="button" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-3 px-3.5 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1" title="ยกเลิกสถานะพิชิตภารกิจนี้">
-          <span>↩️</span>
-          <span>ยกเลิกสถานะ</span>
-        </button>
-        <button id="btn-close-modal" type="button" class="bg-slate-100 hover:bg-slate-200 text-slate-700 py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold transition">
-          ปิดหน้าต่าง
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-complete-mission" type="button" class="flex-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-bold py-2 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+            <span>✅</span>
+            <span id="btn-complete-text">บันทึกพิชิต (+100 XP)</span>
+          </button>
+          <button id="btn-reset-mission" type="button" class="hidden shrink-0 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold py-2 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1 whitespace-nowrap" title="ยกเลิกสถานะพิชิตภารกิจนี้">
+            <span>↩️</span>
+            <span>ยกเลิก</span>
+          </button>
+          <button id="btn-close-modal" type="button" class="shrink-0 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 py-2 px-4 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap">
+            ปิด
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -3861,11 +3868,11 @@
       const resetMissionBtn = document.getElementById("btn-reset-mission");
       if (isDone) {
         donePill.classList.remove("hidden");
-        completeBtnText.innerText = "💾 อัปเดตบันทึกผลสำเร็จ";
+        completeBtnText.innerText = "อัปเดตบันทึกผลสำเร็จ";
         if (resetMissionBtn) resetMissionBtn.classList.remove("hidden");
       } else {
         donePill.classList.add("hidden");
-        completeBtnText.innerText = "บันทึกพิชิตภารกิจ (+100 XP)";
+        completeBtnText.innerText = "บันทึกพิชิต (+100 XP)";
         if (resetMissionBtn) resetMissionBtn.classList.add("hidden");
       }
 
