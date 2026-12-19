@@ -171,9 +171,9 @@
               <span>📺</span><span>ฉายจอ QR</span>
             </button>
           </div>
-          <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 leading-snug">
-            การเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้
-            <span class="block text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-teal-600 to-amber-600 text-lg sm:text-xl lg:text-2xl font-extrabold mt-0.5">
+          <h1 class="text-xl sm:text-2xl lg:text-[26px] font-extrabold tracking-tight text-slate-900 leading-snug">
+            การเสริมพลังการจัดการเรียนรู้เชิงรุก<span class="whitespace-nowrap">และคุณภาพการเรียนรู้</span>
+            <span class="block text-transparent bg-clip-text bg-gradient-to-r from-sky-600 via-teal-600 to-amber-600 text-base sm:text-lg lg:text-[21px] font-extrabold mt-0.5">
               ด้วย AI-Prompt ครูไทย และการนิเทศเพื่อการพัฒนา
             </span>
           </h1>
@@ -513,47 +513,50 @@
   </section>
 
   <!-- VIEW 3: Automated Reporting System (ระบบที่ 2: รายงานผล) -->
-  <section id="view-report" class="max-w-6xl mx-auto hidden space-y-6">
+  <section id="view-report" class="max-w-6xl mx-auto hidden space-y-5">
     <!-- Action Toolbar (Hidden when printing) -->
-    <div class="glass-panel border border-emerald-200 rounded-3xl p-4 sm:p-6 shadow-sm no-print">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="glass-panel border border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm no-print space-y-3.5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs px-3 py-1 rounded-full font-bold">
-            📑 ระบบที่ 2: รายงานผลอัตโนมัติ (One-Page Official Report)
+          <span class="inline-flex items-center gap-1.5 bg-gradient-to-r from-emerald-100 to-teal-100 text-emerald-800 border border-emerald-300 text-xs px-3 py-1 rounded-full font-bold whitespace-nowrap">
+            <span>📑</span><span>ระบบที่ 2: รายงานผลอัตโนมัติ (One-Page Official Report)</span>
           </span>
-          <h2 class="text-xl font-bold text-slate-800 mt-1">ระบบออกรายงานผลโครงการ & ร่องรอย SAR / PLC / ว.PA</h2>
-          <p class="text-xs sm:text-sm text-slate-600">
-            เลือกดูรายงานผลรายบุคคลหรือภาพรวมทั้งโรงเรียน พร้อมส่งออกไฟล์ CSV (เปิดใน Excel), JSON หรือสั่งพิมพ์เป็น PDF
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 mt-1.5">ระบบออกรายงานผลโครงการ &amp; ร่องรอย SAR / PLC / ว.PA</h2>
+          <p class="text-xs text-slate-600 mt-0.5">
+            เลือกดูรายงานผลรายบุคคลหรือภาพรวมศูนย์เครือข่าย พร้อมส่งออก Excel (CSV), JSON หรือสั่งพิมพ์เป็น PDF
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Report Mode Toggle -->
-          <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200">
-            <button id="btn-report-mode-individual" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-sm transition">
-              👤 รายงานรายบุคคล
-            </button>
-            <button id="btn-report-mode-school" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-              🏫 รายงานภาพรวมโรงเรียน
-            </button>
-          </div>
-          <select id="report-school-filter-select" class="hidden text-xs bg-white border border-slate-300 rounded-xl px-2.5 py-2 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
-            <option value="all">รวมทุกโรงเรียนในรอบนี้</option>
-          </select>
+        <!-- Report Mode Toggle -->
+        <div class="bg-slate-100 p-1 rounded-2xl inline-flex items-center border border-slate-200 shrink-0 self-start md:self-center">
+          <button id="btn-report-mode-individual" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-sky-700 shadow-sm transition whitespace-nowrap">
+            👤 รายงานรายบุคคล
+          </button>
+          <button id="btn-report-mode-school" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition whitespace-nowrap">
+            🏫 รายงานภาพรวมโรงเรียน
+          </button>
+        </div>
+      </div>
 
-          <button id="btn-export-csv" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+      <!-- Export Actions Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-emerald-100">
+        <select id="report-school-filter-select" class="hidden text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs max-w-full sm:max-w-sm">
+          <option value="all">รวมทุกโรงเรียนในรอบนี้</option>
+        </select>
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <button id="btn-export-csv" type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 whitespace-nowrap">
             <span>📊</span>
             <span>ดาวน์โหลด Excel (CSV)</span>
           </button>
-          <button id="btn-export-json" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <button id="btn-export-json" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 whitespace-nowrap">
             <span>💾</span>
             <span>ส่งออก JSON</span>
           </button>
-          <button id="btn-print-report" type="button" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <button id="btn-print-report" type="button" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 whitespace-nowrap">
             <span>🖨️</span>
             <span>พิมพ์รายงาน / PDF</span>
           </button>
-          <button id="btn-copy-official-report" type="button" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+          <button id="btn-copy-official-report" type="button" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition flex items-center gap-1.5 whitespace-nowrap">
             <span>📋</span>
             <span>คัดลอกข้อความรายงาน</span>
           </button>
@@ -562,83 +565,116 @@
     </div>
 
     <!-- Printable Official 1-Page Report Document -->
-    <div id="printable-report-sheet" class="bg-white border-2 border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
-      <!-- Report Header -->
-      <div class="border-b-2 border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div id="printable-report-sheet" class="bg-white border-2 border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+      <!-- Bright Top Accent Strip -->
+      <div class="h-2 bg-gradient-to-r from-sky-500 via-teal-400 to-amber-400"></div>
+
+      <div class="p-5 sm:p-7 space-y-5">
+        <!-- Report Header -->
+        <div class="border-b-2 border-slate-100 pb-4 flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div class="min-w-0 flex-1">
+            <span class="inline-flex items-center gap-1.5 bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wide">
+              <span>📄</span><span>Official Workshop &amp; SAR Report</span>
+            </span>
+            <h3 id="report-doc-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-2 leading-snug">
+              รายงานผลการเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้ ด้วย AI-Prompt ครูไทย และการนิเทศเพื่อการพัฒนา
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              หน่วยงาน / สถานศึกษา: <strong id="report-school-name" class="text-slate-800">สถานศึกษา / หน่วยงานที่เข้าร่วมการอบรม</strong>
+            </p>
+          </div>
+          <div class="bg-gradient-to-br from-sky-50 to-teal-50 border border-sky-200 rounded-2xl px-4 py-3 text-xs text-slate-700 shrink-0 space-y-0.5 md:min-w-[260px]">
+            <p><strong>ผู้รายงาน:</strong> <span id="report-user-name">ครูผู้เข้าร่วมอบรม</span></p>
+            <p><strong>บัญชี Gmail:</strong> <span id="report-user-email" class="font-mono text-[11px]">-</span></p>
+            <p><strong>วันที่ออกรายงาน:</strong> <span id="report-date-text">-</span></p>
+          </div>
+        </div>
+
+        <!-- Executive Summary Metrics (Bright 5-Card Grid with Visual Progress Bars) -->
         <div>
-          <p class="text-xs font-bold text-sky-700 uppercase tracking-wider">เอกสารสรุปผลการปฏิบัติงาน (Official Workshop & SAR Report)</p>
-          <h3 id="report-doc-title" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-0.5">
-            รายงานผลการเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้ ด้วย AI-Prompt ครูไทย และการนิเทศเพื่อการพัฒนา
-          </h3>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-            หน่วยงาน / สถานศึกษา: <strong id="report-school-name">สถานศึกษา / หน่วยงานที่เข้าร่วมการอบรม</strong>
-          </p>
+          <h4 class="text-sm font-extrabold text-slate-800 mb-3 flex items-center gap-1.5">
+            <span>📌</span><span>ส่วนที่ 1: สรุปผลสัมฤทธิ์เชิงปริมาณ (Quantitative Achievement • ระบบ 18 ภารกิจ)</span>
+          </h4>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <div class="p-3.5 rounded-2xl bg-gradient-to-br from-sky-50 to-cyan-50 border border-sky-200 text-center flex flex-col justify-between">
+              <p class="text-[11px] text-sky-800 font-bold">อัตราความสำเร็จ</p>
+              <p id="rep-metric-percent" class="text-2xl font-black text-sky-700 mt-1 whitespace-nowrap">0%</p>
+              <p id="rep-metric-percent-sub" class="text-[11px] text-sky-700/80 font-semibold mt-0.5 whitespace-nowrap">0/3 ช่วง • 0 ใบ</p>
+              <div class="w-full h-1.5 bg-sky-200/70 rounded-full overflow-hidden mt-2">
+                <div id="rep-bar-percent" class="h-full bg-gradient-to-r from-sky-500 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200 text-center flex flex-col justify-between">
+              <p class="text-[11px] text-amber-800 font-bold">☀️ ช่วงเช้า (M01–M10)</p>
+              <p id="rep-metric-morning" class="text-lg font-extrabold text-amber-900 mt-1 whitespace-nowrap">0/1 ภารกิจ</p>
+              <p id="rep-metric-morning-sub" class="text-[10px] text-amber-700/80 font-semibold mt-0.5">ห้องเรียนเชิงรุก</p>
+              <div class="w-full h-1.5 bg-amber-200/70 rounded-full overflow-hidden mt-2">
+                <div id="rep-bar-morning" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-gradient-to-br from-pink-50 to-rose-50 border border-pink-200 text-center flex flex-col justify-between">
+              <p class="text-[11px] text-pink-800 font-bold">🎨 ช่วงสาย (S01)</p>
+              <p id="rep-metric-shared" class="text-lg font-extrabold text-pink-900 mt-1 whitespace-nowrap">0/1 ภารกิจ</p>
+              <p id="rep-metric-shared-sub" class="text-[10px] text-pink-700/80 font-semibold mt-0.5">สื่อสร้างสรรค์ Canva</p>
+              <div class="w-full h-1.5 bg-pink-200/70 rounded-full overflow-hidden mt-2">
+                <div id="rep-bar-shared" class="h-full bg-pink-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-200 text-center flex flex-col justify-between">
+              <p class="text-[11px] text-indigo-800 font-bold">🌤️ ช่วงบ่าย (A01–A05)</p>
+              <p id="rep-metric-afternoon" class="text-lg font-extrabold text-indigo-900 mt-1 whitespace-nowrap">0/1 ภารกิจ</p>
+              <p id="rep-metric-afternoon-sub" class="text-[10px] text-indigo-700/80 font-semibold mt-0.5">คุณภาพ วิจัย &amp; ว.PA</p>
+              <div class="w-full h-1.5 bg-indigo-200/70 rounded-full overflow-hidden mt-2">
+                <div id="rep-bar-afternoon" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-gradient-to-br from-purple-50 to-fuchsia-50 border border-purple-200 text-center flex flex-col justify-between">
+              <p class="text-[11px] text-purple-800 font-bold">🏛️ ผู้บริหาร (E01–E02)</p>
+              <p id="rep-metric-exec" class="text-lg font-extrabold text-purple-900 mt-1 whitespace-nowrap">0/2 ภารกิจ</p>
+              <p id="rep-metric-exec-sub" class="text-[10px] text-purple-700/80 font-semibold mt-0.5">สายงานผู้อำนวยการ</p>
+              <div class="w-full h-1.5 bg-purple-200/70 rounded-full overflow-hidden mt-2">
+                <div id="rep-bar-exec" class="h-full bg-purple-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2.5 text-xs text-slate-700 shrink-0">
-          <p><strong>ผู้รายงาน:</strong> <span id="report-user-name">ครูผู้เข้าร่วมอบรม</span></p>
-          <p><strong>บัญชี Gmail:</strong> <span id="report-user-email">-</span></p>
-          <p><strong>วันที่ออกรายงาน:</strong> <span id="report-date-text">-</span></p>
-        </div>
-      </div>
 
-      <!-- Executive Summary Metrics -->
-      <div>
-        <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
-          <span>📌</span> ส่วนที่ 1: สรุปผลสัมฤทธิ์เชิงปริมาณ (Quantitative Achievement)
-        </h4>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-          <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200">
-            <p class="text-xs text-sky-800 font-semibold">อัตราความสำเร็จ</p>
-            <p id="rep-metric-percent" class="text-xl font-extrabold text-sky-900 mt-0.5">0%</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
-            <p class="text-xs text-amber-800 font-semibold">ช่วงเช้า: ห้องเรียนเชิงรุก</p>
-            <p id="rep-metric-morning" class="text-xl font-extrabold text-amber-900 mt-0.5">0/5</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-pink-50 border border-pink-200">
-            <p class="text-xs text-pink-800 font-semibold">ช่วงสาย: สื่อสร้างสรรค์</p>
-            <p id="rep-metric-shared" class="text-xl font-extrabold text-pink-900 mt-0.5">0/1</p>
-          </div>
-          <div class="p-3 rounded-2xl bg-indigo-50 border border-indigo-200">
-            <p class="text-xs text-indigo-800 font-semibold">ช่วงบ่าย: คุณภาพ & ว.PA</p>
-            <p id="rep-metric-afternoon" class="text-xl font-extrabold text-indigo-900 mt-0.5">0/4</p>
+        <!-- Detailed Mission Evidence Table -->
+        <div>
+          <h4 class="text-sm font-extrabold text-slate-800 mb-3 flex items-center gap-1.5">
+            <span>📋</span><span>ส่วนที่ 2: ตารางร่องรอยการปฏิบัติงานและผลลัพธ์รายภารกิจ (SAR &amp; PLC Evidence Log)</span>
+          </h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-gradient-to-r from-sky-50 via-teal-50 to-emerald-50 text-slate-800 border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-bold w-20 whitespace-nowrap">รหัส</th>
+                  <th class="py-2.5 px-3 font-bold min-w-[210px]">ชื่อภารกิจ / ประเด็นปัญหา SAR</th>
+                  <th class="py-2.5 px-3 font-bold min-w-[200px]">ชิ้นงานที่ต้องทำ (Deliverable)</th>
+                  <th class="py-2.5 px-3 font-bold min-w-[180px]">บันทึกผล / ลิงก์ชิ้นงานครู</th>
+                  <th class="py-2.5 px-3 font-bold text-center w-32 whitespace-nowrap">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="report-missions-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
           </div>
         </div>
-      </div>
 
-      <!-- Detailed Mission Evidence Table -->
-      <div>
-        <h4 class="text-sm font-bold text-slate-800 mb-3 flex items-center gap-1.5">
-          <span>📋</span> ส่วนที่ 2: ตารางร่องรอยการปฏิบัติงานและผลลัพธ์รายภารกิจ (SAR & PLC Evidence Log)
-        </h4>
-        <div class="overflow-x-auto border border-slate-200 rounded-2xl">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="bg-slate-100 text-slate-800 border-b border-slate-200">
-                <th class="py-2.5 px-3 font-bold w-16">รหัส</th>
-                <th class="py-2.5 px-3 font-bold">ชื่อภารกิจ / ประเด็นปัญหา SAR</th>
-                <th class="py-2.5 px-3 font-bold">ชิ้นงานที่ต้องทำ (Deliverable)</th>
-                <th class="py-2.5 px-3 font-bold">บันทึกผล / ลิงก์ชิ้นงานครู</th>
-                <th class="py-2.5 px-3 font-bold text-center w-28">สถานะ</th>
-              </tr>
-            </thead>
-            <tbody id="report-missions-tbody" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Synthesis & Supervisor Sign-off -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-        <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4">
-          <h5 class="text-xs font-bold text-emerald-900 mb-1">💡 สรุปผลการนำไปใช้ต่อยอดประเด็นท้าทาย (ว.PA) และประกันคุณภาพ (SAR):</h5>
-          <p id="report-synthesis-text" class="text-xs text-slate-700 leading-relaxed"></p>
-        </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between text-xs text-slate-600">
-          <p class="font-bold text-slate-800">✍️ การรับรองข้อมูลระบบอิเล็กทรอนิกส์:</p>
-          <p class="mt-2">ประมวลผลผ่านระบบ Klongkae AI Mission Cloud Dashboard (ยืนยันตัวตนด้วยบัญชี Gmail)</p>
-          <div class="mt-4 pt-2 border-t border-slate-200 flex justify-between text-[11px] text-slate-500">
-            <span>ผู้รับรองผล: ...........................................</span>
-            <span>(ผู้อำนวยการ / ศึกษานิเทศก์)</span>
+        <!-- Synthesis & Supervisor Sign-off -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4">
+            <h5 class="text-xs font-extrabold text-emerald-900 mb-1.5">💡 สรุปผลการนำไปใช้ต่อยอดประเด็นท้าทาย (ว.PA) และประกันคุณภาพ (SAR):</h5>
+            <p id="report-synthesis-text" class="text-xs text-slate-700 leading-relaxed"></p>
+          </div>
+          <div class="bg-gradient-to-br from-amber-50/70 to-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between text-xs text-slate-600">
+            <div>
+              <p class="font-extrabold text-slate-800">✍️ การรับรองข้อมูลระบบอิเล็กทรอนิกส์:</p>
+              <p class="mt-1.5 leading-relaxed">ประมวลผลผ่านระบบ <strong>AI-Prompt Mission &amp; Online Exhibition Dashboard</strong> (ยืนยันตัวตนด้วยบัญชี Google)</p>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-slate-200 flex flex-wrap justify-between gap-2 text-[11px] text-slate-500">
+              <span>ผู้รับรองผล: ...................................</span>
+              <span>(ผู้อำนวยการ / ศึกษานิเทศก์)</span>
+            </div>
           </div>
         </div>
       </div>
@@ -4387,6 +4423,20 @@
     }
 
     // SYSTEM 2: Render Official Report View
+    function formatReportNoteHtml(rawText) {
+      const txt = String(rawText || "").trim();
+      if (!txt) return `<span class="text-slate-400">-</span>`;
+      const urls = extractUrlsFromText(txt);
+      if (urls.length === 0) return escapeHtml(txt);
+      let body = txt;
+      urls.forEach(u => { body = body.replace(u, "").trim(); });
+      const linksHtml = urls.map(u => {
+        const meta = classifyLinkBadge(u);
+        return `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 border rounded-lg px-2 py-0.5 text-[11px] font-bold transition whitespace-nowrap mt-1 mr-1 ${meta.cls}"><span>${meta.icon}</span><span>${meta.label} ↗</span></a>`;
+      }).join("");
+      return `${body ? `<p class="leading-snug">${escapeHtml(body)}</p>` : ""}<div>${linksHtml}</div>`;
+    }
+
     function renderReportView() {
       syncCurrentUserIntoTeachersList();
       const nowDate = new Date().toLocaleDateString("th-TH", {
@@ -4400,19 +4450,21 @@
       const docTitle = document.getElementById("report-doc-title");
       const repName = document.getElementById("report-user-name");
       const repEmail = document.getElementById("report-user-email");
+      const schRep = document.getElementById("report-school-name");
       const schFilterSelect = document.getElementById("report-school-filter-select");
 
       const sess = state.currentSession || defaultWorkshopSessions[0];
       const targetSchool = state.reportSchoolFilter || "all";
       const participantTeachers = getParticipantTeachers(sess.id, targetSchool);
+      const scopeLabel = targetSchool === "all" ? (sess.venue || "ศูนย์เครือข่าย") : targetSchool;
 
       if (schFilterSelect) {
         if (isSchoolMode) {
           schFilterSelect.classList.remove("hidden");
           const schools = Array.isArray(sess.schools) && sess.schools.length > 0 ? sess.schools : ["โรงเรียนบ้านคลองแค"];
           schFilterSelect.innerHTML = `
-            <option value="all">รวมทุกโรงเรียนในรอบนี้ (${sess.venue || "ศูนย์แม่ข่าย"})</option>
-            ${schools.map(s => `<option value="${s}" ${targetSchool === s ? 'selected' : ''}>เฉพาะ: ${s}</option>`).join("")}
+            <option value="all">รวมทุกโรงเรียนในรอบนี้ (${escapeHtml(sess.venue || "ศูนย์แม่ข่าย")})</option>
+            ${schools.map(s => `<option value="${escapeHtml(s)}" ${targetSchool === s ? 'selected' : ''}>เฉพาะ: ${escapeHtml(s)}</option>`).join("")}
           `;
           schFilterSelect.value = targetSchool;
         } else {
@@ -4424,14 +4476,14 @@
         docTitle.innerText = targetSchool === "all"
           ? `รายงานสรุปผลภาพรวมศูนย์เครือข่าย: ${sess.venue || "ภารกิจกู้ชีพครูไทยด้วย AI"}`
           : `รายงานสรุปผลภาพรวม: ${targetSchool} (ภารกิจกู้ชีพครูไทยด้วย AI)`;
+        if (schRep) schRep.innerText = scopeLabel;
         repName.innerText = targetSchool === "all"
           ? `ภาพรวมศูนย์เครือข่าย (${participantTeachers.length} คน)`
           : `ภาพรวม ${targetSchool} (${participantTeachers.length} คน)`;
-        repEmail.innerText = state.user ? state.user.email : "admin.klongkae@gmail.com";
+        repEmail.innerText = state.user ? state.user.email : "-";
       } else {
         docTitle.innerText = "รายงานผลการปฏิบัติงานรายบุคคล: ภารกิจกู้ชีพครูไทยด้วย AI";
         repName.innerText = state.user ? `${state.user.name} (${formatTeacherRole(state.user)})` : "คุณครูผู้เข้าร่วมอบรม (โหมดผู้เยี่ยมชม)";
-        const schRep = document.getElementById("report-school-name");
         if (schRep) schRep.innerText = (state.user && state.user.school) ? state.user.school : "สถานศึกษา / หน่วยงานที่เข้าร่วมการอบรม";
         repEmail.innerText = state.user ? state.user.email : "ยังไม่ได้ระบุ Gmail (กดปุ่มล็อกอินด้านบน)";
       }
@@ -4443,18 +4495,31 @@
       const totalDone = morningDone + sharedDone + afternoonDone + execDone;
       const stagesPassed = (morningDone >= 1 ? 1 : 0) + (sharedDone >= 1 ? 1 : 0) + (afternoonDone >= 1 ? 1 : 0);
 
+      const setBar = (id, pctVal) => {
+        const el = document.getElementById(id);
+        if (el) el.style.width = `${Math.max(0, Math.min(100, pctVal))}%`;
+      };
+
       if (!isSchoolMode) {
         const isExecOnly = stagesPassed === 0 && execDone > 0;
         const pct = isExecOnly ? Math.round((execDone / 2) * 100) : Math.round((stagesPassed / 3) * 100);
-        document.getElementById("rep-metric-percent").innerText = isExecOnly
-          ? `${pct}% (ผอ. ${execDone}/2)`
-          : `${pct}% (${stagesPassed}/3 ช่วง • ${totalDone} ใบ)`;
-        document.getElementById("rep-metric-morning").innerText = morningDone >= 1 ? `✅ ผ่าน (${morningDone} ใบ)` : "0/1 ภารกิจ";
+        document.getElementById("rep-metric-percent").innerText = `${pct}%`;
+        document.getElementById("rep-metric-percent-sub").innerText = isExecOnly
+          ? `สาย ผอ. ${execDone}/2 ข้อ`
+          : `${stagesPassed}/3 ช่วง • ${totalDone} ชิ้น`;
+        document.getElementById("rep-metric-morning").innerText = morningDone >= 1 ? `✅ ผ่าน (${morningDone})` : "0/1 ภารกิจ";
         document.getElementById("rep-metric-shared").innerText = sharedDone >= 1 ? "✅ ผ่าน (1/1)" : "0/1 ภารกิจ";
-        document.getElementById("rep-metric-afternoon").innerText = afternoonDone >= 1 ? `✅ ผ่าน (${afternoonDone} ใบ)` : (execDone > 0 ? `🏛️ ผอ. ${execDone}/2` : "0/1 ภารกิจ");
+        document.getElementById("rep-metric-afternoon").innerText = afternoonDone >= 1 ? `✅ ผ่าน (${afternoonDone})` : "0/1 ภารกิจ";
+        document.getElementById("rep-metric-exec").innerText = execDone >= 2 ? "✅ ครบ (2/2)" : `${execDone}/2 ภารกิจ`;
+        setBar("rep-bar-percent", pct);
+        setBar("rep-bar-morning", morningDone >= 1 ? 100 : 0);
+        setBar("rep-bar-shared", sharedDone >= 1 ? 100 : 0);
+        setBar("rep-bar-afternoon", afternoonDone >= 1 ? 100 : 0);
+        setBar("rep-bar-exec", (execDone / 2) * 100);
       } else {
         const tCount = Math.max(1, participantTeachers.length);
         let mSum = 0, sSum = 0, aSum = 0, eSum = 0, passedStagesSum = 0;
+        let mPass = 0, sPass = 0, aPass = 0, ePass = 0;
         participantTeachers.forEach(t => {
           const comp = t.completed || {};
           const m = cards.filter(c => c.group === "morning" && comp[c.id]).length;
@@ -4462,17 +4527,28 @@
           const a = cards.filter(c => c.group === "afternoon" && comp[c.id]).length;
           const e = cards.filter(c => c.group === "executive" && comp[c.id]).length;
           mSum += m; sSum += s; aSum += a; eSum += e;
+          if (m >= 1) mPass++;
+          if (s >= 1) sPass++;
+          if (a >= 1) aPass++;
+          if (e >= 1) ePass++;
           passedStagesSum += (m >= 1 ? 1 : 0) + (s >= 1 ? 1 : 0) + (a >= 1 ? 1 : 0);
         });
         const allSum = mSum + sSum + aSum + eSum;
         const pct = participantTeachers.length === 0 ? 0 : Math.round((passedStagesSum / (tCount * 3)) * 100);
-        document.getElementById("rep-metric-percent").innerText = `ผ่านเกณฑ์เฉลี่ย ${pct}% (${allSum} งาน)`;
-        document.getElementById("rep-metric-morning").innerText = `รวม ${mSum} ชิ้นงาน`;
-        document.getElementById("rep-metric-shared").innerText = `รวม ${sSum} ชิ้นงาน`;
-        document.getElementById("rep-metric-afternoon").innerText = `รวม ${aSum + eSum} ชิ้นงาน`;
+        document.getElementById("rep-metric-percent").innerText = `${pct}%`;
+        document.getElementById("rep-metric-percent-sub").innerText = `เฉลี่ยรวม ${allSum} ชิ้นงาน`;
+        document.getElementById("rep-metric-morning").innerText = `${mSum} ชิ้นงาน`;
+        document.getElementById("rep-metric-shared").innerText = `${sSum} ชิ้นงาน`;
+        document.getElementById("rep-metric-afternoon").innerText = `${aSum} ชิ้นงาน`;
+        document.getElementById("rep-metric-exec").innerText = `${eSum} ชิ้นงาน`;
+        setBar("rep-bar-percent", pct);
+        setBar("rep-bar-morning", participantTeachers.length ? (mPass / tCount) * 100 : 0);
+        setBar("rep-bar-shared", participantTeachers.length ? (sPass / tCount) * 100 : 0);
+        setBar("rep-bar-afternoon", participantTeachers.length ? (aPass / tCount) * 100 : 0);
+        setBar("rep-bar-exec", participantTeachers.length ? (ePass / tCount) * 100 : 0);
       }
 
-      // Populate Mission Table in Report (Individual mode shows completed cards cleanly so One-Page A4 Report stays 1 page!)
+      // Populate Mission Table in Report
       const tbody = document.getElementById("report-missions-tbody");
       const cardsForReport = !isSchoolMode
         ? (totalDone > 0 ? cards.filter(c => state.completed[c.id] || state.notes[c.id]) : cards.slice(0, 4))
@@ -4482,40 +4558,44 @@
         const displayCode = c.code || c.id;
         if (!isSchoolMode) {
           const done = !!state.completed[c.id];
-          const note = state.notes[c.id] || (done ? "ดำเนินการสร้างสื่อ/แผนด้วย AI-Prompt เรียบร้อยแล้ว" : "-");
+          const rawNote = state.notes[c.id] || (done ? "ดำเนินการสร้างสื่อ/แผนด้วย AI-Prompt เรียบร้อยแล้ว" : "");
           return `
-            <tr class="${done ? "bg-emerald-50/40" : ""}">
-              <td class="py-2.5 px-3 font-mono font-bold text-slate-700">#${displayCode}</td>
-              <td class="py-2.5 px-3">
-                <p class="font-bold text-slate-800">${c.badge}: ${c.title}</p>
-                <p class="text-xs text-slate-500">${c.desc}</p>
+            <tr class="${done ? "bg-emerald-50/40" : "hover:bg-slate-50/60"}">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="font-mono font-extrabold text-xs px-2 py-0.5 rounded-lg border ${c.bcolor}">#${escapeHtml(displayCode)}</span>
               </td>
-              <td class="py-2.5 px-3 text-xs text-slate-700">${c.task}</td>
-              <td class="py-2.5 px-3 text-xs font-medium text-sky-800">${note}</td>
-              <td class="py-2.5 px-3 text-center">
+              <td class="py-2.5 px-3">
+                <p class="font-bold text-slate-800">${escapeHtml(c.badge)}: ${escapeHtml(c.title)}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(c.desc)}</p>
+              </td>
+              <td class="py-2.5 px-3 text-xs text-slate-700 leading-snug">${escapeHtml(c.task)}</td>
+              <td class="py-2.5 px-3 text-xs font-medium text-sky-900">${formatReportNoteHtml(rawNote)}</td>
+              <td class="py-2.5 px-3 text-center whitespace-nowrap">
                 ${done
-                  ? `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full">✅ สำเร็จ</span>`
-                  : `<span class="bg-slate-100 text-slate-500 text-xs font-semibold px-2.5 py-0.5 rounded-full">รอดำเนินการ</span>`
+                  ? `<span class="inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">✅ สำเร็จ</span>`
+                  : `<span class="inline-block bg-slate-100 text-slate-500 text-xs font-semibold px-2.5 py-0.5 rounded-full whitespace-nowrap">รอดำเนินการ</span>`
                 }
               </td>
             </tr>
           `;
         } else {
           const countWhoDid = participantTeachers.filter(t => t.completed && t.completed[c.id]).length;
-          const sampleNotes = participantTeachers
-            .map(t => t.notes && t.notes[c.id] ? `${t.name}: ${t.notes[c.id]}` : null)
+          const noteEntries = participantTeachers
+            .map(t => (t.notes && t.notes[c.id]) ? `<div class="mb-1 last:mb-0"><strong class="text-slate-700">${escapeHtml(t.name)}:</strong> ${formatReportNoteHtml(t.notes[c.id])}</div>` : null)
             .filter(Boolean)
-            .join(" | ") || (participantTeachers.length === 0 ? "ยังไม่มีข้อมูลคุณครูส่งงาน" : "บันทึกผลในระบบ Cloud เรียบร้อย");
+            .join("") || `<span class="text-slate-400">${participantTeachers.length === 0 ? "ยังไม่มีข้อมูลคุณครูส่งงาน" : "บันทึกผลในระบบ Cloud เรียบร้อย"}</span>`;
           return `
-            <tr>
-              <td class="py-2.5 px-3 font-mono font-bold text-slate-700">#${c.id}</td>
-              <td class="py-2.5 px-3">
-                <p class="font-bold text-slate-800">${c.badge}: ${c.title}</p>
+            <tr class="hover:bg-slate-50/60">
+              <td class="py-2.5 px-3 whitespace-nowrap">
+                <span class="font-mono font-extrabold text-xs px-2 py-0.5 rounded-lg border ${c.bcolor}">#${escapeHtml(displayCode)}</span>
               </td>
-              <td class="py-2.5 px-3 text-xs text-slate-700">${c.task}</td>
-              <td class="py-2.5 px-3 text-xs text-slate-600">${sampleNotes}</td>
-              <td class="py-2.5 px-3 text-center">
-                <span class="bg-sky-100 text-sky-800 border border-sky-300 text-xs font-bold px-2.5 py-0.5 rounded-full">พิชิต ${countWhoDid}/${participantTeachers.length} คน</span>
+              <td class="py-2.5 px-3">
+                <p class="font-bold text-slate-800">${escapeHtml(c.badge)}: ${escapeHtml(c.title)}</p>
+              </td>
+              <td class="py-2.5 px-3 text-xs text-slate-700 leading-snug">${escapeHtml(c.task)}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-600">${noteEntries}</td>
+              <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                <span class="inline-block bg-sky-100 text-sky-800 border border-sky-300 text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">พิชิต ${countWhoDid}/${participantTeachers.length} คน</span>
               </td>
             </tr>
           `;
@@ -4529,9 +4609,9 @@
         const progressSummary = isExecOnly
           ? `พิชิตภารกิจสายงานผู้บริหารสถานศึกษาแล้วจำนวน ${execDone} จาก 2 ภารกิจ (จากระบบ 18 ภารกิจ)`
           : `ผ่านเกณฑ์ ${stagesPassed}/3 ช่วงหลัก รวมพิชิต ${totalDone} จาก 18 ภารกิจ (ช่วงเช้า ${morningDone} ข้อ, ช่วงสาย ${sharedDone} ข้อ, ช่วงบ่าย ${afternoonDone} ข้อ${execDone > 0 ? `, สายผู้บริหาร ${execDone} ข้อ` : ""})`;
-        synthEl.innerText = `ผู้รายงานได้ประยุกต์ใช้ AI-Prompt ครูไทย ในการแก้ปัญหาหน้างานจริงตามบริบทของ ${schLabel} ${progressSummary} สามารถนำชิ้นงานไปใช้ประกอบการนิเทศภายใน การประกันคุณภาพการศึกษา และจัดทำข้อตกลงในการพัฒนางาน (ว.PA) ได้อย่างเป็นรูปธรรม`;
+        synthEl.innerText = `ผู้รายงานได้ประยุกต์ใช้ AI-Prompt ครูไทย ในการแก้ปัญหาหน้างานจริงตามบริบทของ ${schLabel} ${progressSummary} สามารถนำชิ้นงานไปใช้ประกอบการนิเทศภายใน การประกันคุณภาพการศึกษา การแลกเปลี่ยนเรียนรู้ในนิทรรศการออนไลน์ และจัดทำข้อตกลงในการพัฒนางาน (ว.PA) ได้อย่างเป็นรูปธรรม`;
       } else {
-        const schGroupLabel = (state.user && state.user.school) ? state.user.school : "สถานศึกษา/หน่วยงาน"; synthEl.innerText = `คณะครูและบุคลากรทางการศึกษา (${schGroupLabel}) จำนวน ${participantTeachers.length} ท่าน ได้ร่วมกันขับเคลื่อนชุมชนแห่งการเรียนรู้ทางวิชาชีพ (PLC) โดยใช้เทคโนโลยี AI สร้างแผนการจัดการเรียนรู้เชิงรุก (Active Learning) สื่อสร้างสรรค์ใน Canva และระบบรายงานผลราชการครบทั้ง 3 ช่วงเวลา สอดคล้องกับมาตรฐานการประกันคุณภาพ และเกณฑ์ ว.PA`;
+        synthEl.innerText = `คณะครูและบุคลากรทางการศึกษา (${scopeLabel}) จำนวน ${participantTeachers.length} ท่าน ได้ร่วมกันขับเคลื่อนชุมชนแห่งการเรียนรู้ทางวิชาชีพ (PLC) โดยใช้ AI-Prompt Studio (18 ภารกิจ รวมสายงานผู้บริหาร E01–E02) สร้างแผนการจัดการเรียนรู้เชิงรุก สื่อสร้างสรรค์ใน Canva งานประกันคุณภาพ SAR/ว.PA/วิจัย CAR และเผยแพร่ผ่านนิทรรศการออนไลน์อย่างเป็นระบบ`;
       }
     }
 
@@ -7210,19 +7290,42 @@
         window.print();
       });
       document.getElementById("btn-copy-official-report").addEventListener("click", () => {
-        const doneCards = cards.filter(c => state.completed[c.id]);
-        const userLabel = state.user ? `${state.user.name} (${state.user.email})` : "ครูผู้เข้าร่วมอบรม";
-        const mCnt = cards.filter(c => c.group === "morning" && state.completed[c.id]).length;
-        const sCnt = cards.filter(c => c.group === "shared" && state.completed[c.id]).length;
-        const aCnt = cards.filter(c => c.group === "afternoon" && state.completed[c.id]).length;
-        const stagesCnt = (mCnt >= 1 ? 1 : 0) + (sCnt >= 1 ? 1 : 0) + (aCnt >= 1 ? 1 : 0);
-        const reportStr = [
-          "📑 รายงานผลการเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้ ด้วย AI-Prompt ครูไทย และการนิเทศเพื่อการพัฒนา",
-          `ผู้รายงาน: ${userLabel}`,
-          `ผลสัมฤทธิ์: ผ่านเกณฑ์ ${stagesCnt}/3 ช่วงหลัก (พิชิตรวม ${doneCards.length} ภารกิจ)`,
-          "รายละเอียดภารกิจที่พิชิต:",
-          ...doneCards.map(c => `✅ [#${c.code || c.id}] ${c.badge}: ${c.title} ${state.notes[c.id] ? `(บันทึก: ${state.notes[c.id]})` : ""}`)
-        ].join("\n");
+        const sess = state.currentSession || defaultWorkshopSessions[0];
+        const isSchoolMode = state.reportMode === "school";
+        let reportStr = "";
+        if (isSchoolMode) {
+          const targetSchool = state.reportSchoolFilter || "all";
+          const teachers = getParticipantTeachers(sess.id, targetSchool);
+          const scopeLabel = targetSchool === "all" ? (sess.venue || "ศูนย์เครือข่าย") : targetSchool;
+          const totalWorks = teachers.reduce((acc, t) => acc + cards.filter(c => t.completed && t.completed[c.id]).length, 0);
+          reportStr = [
+            `📑 รายงานสรุปผลภาพรวม: ${scopeLabel}`,
+            `จำนวนผู้เข้าอบรม: ${teachers.length} คน | รวมชิ้นงานที่พิชิต: ${totalWorks} ชิ้นงาน (ระบบ 18 ภารกิจ)`,
+            `สรุปรายภารกิจ:`,
+            ...cards.map(c => {
+              const cnt = teachers.filter(t => t.completed && t.completed[c.id]).length;
+              return cnt > 0 ? `✅ [#${c.code || c.id}] ${c.badge}: พิชิต ${cnt}/${teachers.length} คน` : null;
+            }).filter(Boolean)
+          ].join("\n");
+        } else {
+          const doneCards = cards.filter(c => state.completed[c.id]);
+          const userLabel = state.user ? `${state.user.name} (${state.user.email})` : "ครูผู้เข้าร่วมอบรม";
+          const mCnt = cards.filter(c => c.group === "morning" && state.completed[c.id]).length;
+          const sCnt = cards.filter(c => c.group === "shared" && state.completed[c.id]).length;
+          const aCnt = cards.filter(c => c.group === "afternoon" && state.completed[c.id]).length;
+          const eCnt = cards.filter(c => c.group === "executive" && state.completed[c.id]).length;
+          const stagesCnt = (mCnt >= 1 ? 1 : 0) + (sCnt >= 1 ? 1 : 0) + (aCnt >= 1 ? 1 : 0);
+          const summaryLine = (stagesCnt === 0 && eCnt > 0)
+            ? `ผลสัมฤทธิ์: สายงานผู้บริหาร ${eCnt}/2 ภารกิจ`
+            : `ผลสัมฤทธิ์: ผ่านเกณฑ์ ${stagesCnt}/3 ช่วงหลัก (พิชิตรวม ${doneCards.length} จาก 18 ภารกิจ)`;
+          reportStr = [
+            "📑 รายงานผลการเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้ ด้วย AI-Prompt ครูไทย และการนิเทศเพื่อการพัฒนา",
+            `ผู้รายงาน: ${userLabel}`,
+            summaryLine,
+            "รายละเอียดภารกิจที่พิชิต:",
+            ...doneCards.map(c => `✅ [#${c.code || c.id}] ${c.badge}: ${c.title} ${state.notes[c.id] ? `(บันทึก: ${state.notes[c.id]})` : ""}`)
+          ].join("\n");
+        }
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(reportStr);
