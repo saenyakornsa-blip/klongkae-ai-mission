@@ -1430,23 +1430,8 @@
             <span>📋</span>
             <span>รายการรอบการอบรมทั้งหมดในระบบ</span>
           </h4>
-          <div class="border border-slate-200 rounded-2xl overflow-x-auto bg-white">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-slate-50 text-slate-700 border-b border-slate-200">
-                <tr>
-                  <th class="py-2.5 px-3 font-bold">รหัสห้อง</th>
-                  <th class="py-2.5 px-3 font-bold">สถานที่ / ศูนย์เครือข่าย</th>
-                  <th class="py-2.5 px-3 font-bold">วันที่จัด (พ.ศ.)</th>
-                  <th class="py-2.5 px-3 font-bold">โรงเรียนที่เข้าร่วม</th>
-                  <th class="py-2.5 px-3 font-bold text-center">ครูในห้อง</th>
-                  <th class="py-2.5 px-3 font-bold text-center">สถานะ</th>
-                  <th class="py-2.5 px-3 font-bold text-center">คำสั่ง</th>
-                </tr>
-              </thead>
-              <tbody id="session-list-tbody" class="divide-y divide-slate-100">
-                <!-- Rendered via JS -->
-              </tbody>
-            </table>
+          <div id="session-list-tbody" class="space-y-2.5">
+            <!-- Rendered via JS as responsive zero-overflow cards -->
           </div>
         </div>
 
@@ -1964,7 +1949,7 @@
         id: "KK-2569",
         title: "การเสริมพลังการจัดการเรียนรู้เชิงรุกและคุณภาพการเรียนรู้ ด้วย AI-Prompt ครูไทย และการนิเทศเพื่อการพัฒนา",
         venue: "ศูนย์เครือข่าย ต.โนนเมืองพัฒนา (รร.บ้านคลองแค & รร.บ้านโนนเต็ง)",
-        date: "2026-12-20",
+        date: "2026-12-21",
         yearBE: 2569,
         schools: ["โรงเรียนบ้านคลองแค", "โรงเรียนบ้านโนนเต็ง"],
         coAdmins: ["shiraneekorat@gmail.com", "ksiranee9@gmail.com"],
@@ -2709,69 +2694,62 @@
       if (meta) meta.innerText = `📅 วันที่ ${formatThaiDate(sess.date, false)} • 🏫 โรงเรียนในกลุ่ม: ${schoolsList}`;
     }
 
-    // Render Sessions Table in Modal
+    // Render Sessions List in Modal (Responsive cards — zero horizontal scroll, all buttons always visible)
     function renderSessionsTable() {
-      const tbody = document.getElementById("session-list-tbody");
-      if (!tbody) return;
+      const container = document.getElementById("session-list-tbody");
+      if (!container) return;
 
       const workshops = state.workshops || defaultWorkshopSessions;
       const currentActiveId = state.currentSession ? state.currentSession.id : "KK-2569";
 
-      tbody.innerHTML = workshops.map(w => {
+      container.innerHTML = workshops.map(w => {
         const isCurrent = w.id === currentActiveId;
         const schoolsStr = Array.isArray(w.schools) ? w.schools.join(", ") : "-";
         const teacherCount = state.allTeachers.filter(t => (t.sessionId || "KK-2569") === w.id && isParticipantTeacher(t)).length;
 
+        const statusBadge = w.isLocked
+          ? '<span class="text-[10px] bg-rose-100 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-full font-bold whitespace-nowrap">🔒 ปิดรับเข้าใหม่</span>'
+          : (w.isActive
+            ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full font-bold whitespace-nowrap">🟢 เปิดรับ</span>'
+            : '<span class="text-[10px] bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-full whitespace-nowrap">⚪ บันทึกแล้ว</span>');
+
         return `
-          <tr class="hover:bg-slate-50 transition ${isCurrent ? 'bg-emerald-50/40 font-semibold' : ''}">
-            <td class="py-2.5 px-3 font-mono font-bold text-slate-800">
-              ${w.id}
-              ${isCurrent ? '<span class="ml-1 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-bold">ใช้งานอยู่</span>' : ''}
-            </td>
-            <td class="py-2.5 px-3">
-              <p class="font-bold text-slate-800">${w.venue || w.title}</p>
-              <p class="text-[11px] text-slate-500 truncate max-w-xs">${w.title || ""}</p>
-            </td>
-            <td class="py-2.5 px-3 text-slate-700 whitespace-nowrap">
-              ${formatThaiDate(w.date, true)}
-            </td>
-            <td class="py-2.5 px-3 text-[11px] text-slate-600 max-w-xs truncate">
-              ${schoolsStr}
-            </td>
-            <td class="py-2.5 px-3 text-center font-bold text-teal-700">
-              ${teacherCount} คน
-            </td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">
-              ${w.isLocked
-                ? '<span class="text-[10px] bg-rose-100 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-full font-bold">🔒 ปิดรับเข้าใหม่</span>'
-                : (w.isActive
-                  ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">🟢 เปิดรับ</span>'
-                  : '<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">⚪ บันทึกแล้ว</span>')}
-            </td>
-            <td class="py-2.5 px-3 text-center whitespace-nowrap">
-              <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="toggleWorkshopLock('${w.id}')" class="${w.isLocked ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'} border text-xs font-bold px-2 py-1 rounded-lg transition" title="${w.isLocked ? 'เปิดรับผู้เข้าใหม่' : 'ปิดรับผู้เข้าใหม่'}">
-                  ${w.isLocked ? '🔓 เปิดรับ' : '🔒 ล็อก'}
-                </button>
+          <div class="rounded-2xl border ${isCurrent ? 'bg-emerald-50/50 border-emerald-300 shadow-2xs' : 'bg-white border-slate-200'} p-3.5 transition">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-xs font-black bg-slate-900 text-white px-2 py-0.5 rounded-md whitespace-nowrap">${w.id}</span>
+                  ${isCurrent ? '<span class="text-[10px] bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold whitespace-nowrap">✓ ใช้งานอยู่</span>' : ''}
+                  ${statusBadge}
+                  <span class="text-[11px] font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full whitespace-nowrap">👥 ${teacherCount} คน</span>
+                  <span class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">📅 ${formatThaiDate(w.date, true)}</span>
+                </div>
+                <p class="font-bold text-sm text-slate-800 leading-snug">${w.venue || w.title}</p>
+                <p class="text-[11px] text-slate-500">🏫 โรงเรียน: ${schoolsStr}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                 ${!isCurrent ? `
-                  <button type="button" onclick="switchWorkshopSession('${w.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold px-2 py-1 rounded-lg transition" title="สลับมาใช้ห้องนี้">
-                    🔄 สลับ
+                  <button type="button" onclick="switchWorkshopSession('${w.id}')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl transition whitespace-nowrap" title="สลับมาใช้ห้องนี้เป็นห้องหลัก">
+                    🔄 สลับใช้งาน
                   </button>
                 ` : ''}
-                <button type="button" onclick="openQrProjectorModal('${w.id}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-2 py-1 rounded-lg transition" title="ฉายจอ QR Code และรหัสห้อง">
+                <button type="button" onclick="toggleWorkshopLock('${w.id}')" class="${w.isLocked ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'} border text-xs font-bold px-2.5 py-1.5 rounded-xl transition whitespace-nowrap" title="${w.isLocked ? 'เปิดรับผู้เข้าใหม่' : 'ปิดรับผู้เข้าใหม่'}">
+                  ${w.isLocked ? '🔓 เปิดรับ' : '🔒 ล็อก'}
+                </button>
+                <button type="button" onclick="openQrProjectorModal('${w.id}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition whitespace-nowrap" title="ฉายจอ QR Code และรหัสห้อง">
                   📺 ฉายจอ
                 </button>
-                <button type="button" onclick="editWorkshopSession('${w.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2 py-1 rounded-lg transition" title="แก้ไขข้อมูล">
+                <button type="button" onclick="editWorkshopSession('${w.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition whitespace-nowrap" title="แก้ไขข้อมูล">
                   ✏️ แก้
                 </button>
                 ${workshops.length > 1 && !isCurrent ? `
-                  <button type="button" onclick="deleteWorkshopSession('${w.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-1 rounded-lg transition" title="ลบห้องนี้">
-                    🗑️
+                  <button type="button" onclick="deleteWorkshopSession('${w.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1.5 rounded-xl transition whitespace-nowrap" title="ลบห้องนี้">
+                    🗑️ ลบ
                   </button>
                 ` : ''}
               </div>
-            </td>
-          </tr>
+            </div>
+          </div>
         `;
       }).join("");
     }
@@ -2781,6 +2759,8 @@
       const found = state.workshops.find(w => w.id === sessionId);
       if (!found) return;
 
+      // Mark only the selected session as isActive so status badges stay consistent
+      state.workshops.forEach(w => { w.isActive = (w.id === sessionId); });
       state.currentSession = found;
       state.statsSchoolFilter = "all";
       state.reportSchoolFilter = "all";
