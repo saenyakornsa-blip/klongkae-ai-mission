@@ -163,6 +163,7 @@
             <span id="dashboard-session-date-badge">30 ต.ค. 2569</span>
             <span class="text-sky-300">•</span>
             <span class="font-mono bg-sky-200/80 text-sky-900 px-1.5 py-0.2 rounded text-[11px]" id="dashboard-session-code-badge">รหัสห้อง: KK-2569</span>
+            <span id="dashboard-session-lock-badge" class="hidden text-[10px] bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full font-bold">🔒 ปิดรับผู้เข้าใหม่</span>
             <button id="btn-quick-switch-session" type="button" class="hidden text-[10px] bg-sky-200 hover:bg-sky-300 text-sky-900 px-2 py-0.5 rounded-full font-bold transition shadow-2xs">
               🔄 สลับห้อง
             </button>
@@ -864,6 +865,17 @@
         <p class="text-xs text-slate-600 mt-1">ผูกบัญชี Gmail เพื่อเก็บสถิติความก้าวหน้าและออกรายงานผลรายบุคคล</p>
       </div>
 
+      <!-- Room Locked Warning (Shown when active session disables new registration) -->
+      <div id="room-locked-warning" class="hidden mb-4 bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 text-left">
+        <p class="text-xs font-extrabold text-rose-900 flex items-center gap-1.5">
+          <span>🔒</span>
+          <span>ห้องอบรมนี้ปิดรับผู้เข้าร่วมใหม่แล้ว</span>
+        </p>
+        <p class="text-[11px] text-rose-800 mt-1 leading-relaxed">
+          เฉพาะผู้เข้าอบรมที่ลงทะเบียนไว้แล้วและผู้ดูแลระบบเท่านั้นที่สามารถเข้าใช้งานต่อได้ หากท่านเป็นผู้เข้าอบรมแต่เข้าไม่ได้ กรุณาติดต่อวิทยากรครับ
+        </p>
+      </div>
+
       <!-- In-App Browser Warning (LINE / Facebook / Instagram) -->
       <div id="inapp-browser-warning" class="hidden mb-4 bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 text-left">
         <p class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
@@ -1184,11 +1196,12 @@
         </div>
       </div>
 
-      <!-- Summary Metrics Cards -->
+      <!-- Summary Metrics Cards (Participants only — Admin accounts excluded) -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
         <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-3">
-          <p class="text-[11px] font-bold text-indigo-800">👥 ผู้ใช้ทั้งหมด</p>
+          <p class="text-[11px] font-bold text-indigo-800">👥 ผู้เข้าอบรมทั้งหมด</p>
           <p id="mgmt-stat-total" class="text-xl font-extrabold text-slate-800 mt-0.5">0 คน</p>
+          <p id="mgmt-stat-admin-sub" class="text-[10px] text-indigo-600/80 font-semibold mt-0.5">ไม่รวมแอดมิน 0 คน</p>
         </div>
         <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3">
           <p class="text-[11px] font-bold text-emerald-800">🟢 ใช้งานปกติ (Active)</p>
@@ -1199,8 +1212,9 @@
           <p id="mgmt-stat-suspended" class="text-xl font-extrabold text-slate-800 mt-0.5">0 คน</p>
         </div>
         <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3">
-          <p class="text-[11px] font-bold text-sky-800">⚡ คะแนนรวมทั้งระบบ</p>
+          <p class="text-[11px] font-bold text-sky-800">⚡ คะแนนรวมผู้เข้าอบรม</p>
           <p id="mgmt-stat-xp" class="text-xl font-extrabold text-sky-700 mt-0.5">0 XP</p>
+          <p class="text-[10px] text-sky-600/80 font-semibold mt-0.5">ไม่รวมคะแนนแอดมิน</p>
         </div>
       </div>
 
@@ -1209,9 +1223,11 @@
         <div class="relative flex-1 max-w-sm">
           <input id="mgmt-search-input" type="text" placeholder="🔍 ค้นหาชื่อ, บัญชี Gmail หรือโรงเรียน..." class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
-        <div class="flex items-center gap-1.5">
-          <div class="bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs flex">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs flex flex-wrap gap-0.5">
             <button id="btn-mgmt-filter-all" type="button" class="px-2.5 py-1 rounded-lg font-bold bg-white text-indigo-700 shadow-2xs">ทั้งหมด</button>
+            <button id="btn-mgmt-filter-participants" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900">👨‍🏫 ผู้เข้าอบรม</button>
+            <button id="btn-mgmt-filter-admins" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900">🛡️ แอดมิน</button>
             <button id="btn-mgmt-filter-active" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900">🟢 ปกติ</button>
             <button id="btn-mgmt-filter-suspended" type="button" class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:text-slate-900">⏸️ พัก</button>
           </div>
@@ -1293,6 +1309,10 @@
             </p>
           </div>
           <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <button id="btn-toggle-session-lock" type="button" onclick="toggleWorkshopLock()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5" title="เปิดหรือปิดรับผู้เข้าร่วมใหม่ในห้องนี้">
+              <span id="btn-toggle-lock-icon">🔓</span>
+              <span id="btn-toggle-lock-text">เปิดรับผู้เข้าใหม่</span>
+            </button>
             <button id="btn-project-active-qr" type="button" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
               <span>📺</span>
               <span>ฉายจอ QR & รหัสห้อง</span>
@@ -1462,12 +1482,12 @@
       </div>
 
       <!-- Big Room Code Box -->
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 max-w-md mx-auto">
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 max-w-lg mx-auto">
         <p class="text-xs font-bold text-slate-500">หรือเข้าสู่ระบบด้วยรหัสห้อง (Room Code)</p>
         <p id="projector-room-code" class="text-3xl sm:text-4xl font-mono font-black text-emerald-700 tracking-wider my-1">
           KK-2569
         </p>
-        <p id="projector-direct-url" class="text-[11px] text-slate-500 font-mono break-all mt-1">
+        <p id="projector-direct-url" class="text-[10px] sm:text-[11px] text-slate-500 font-mono whitespace-nowrap overflow-hidden text-ellipsis mt-1">
           https://saenyakornsa-blip.github.io/klongkae-ai-mission/?room=KK-2569
         </p>
       </div>
@@ -2470,6 +2490,64 @@
     // WORKSHOP SESSIONS & CALENDAR HUB MANAGEMENT LOGIC
     // =========================================================================
 
+    // Helper: Check if a brand-new user is blocked because the active workshop session is locked
+    function isNewRegistrationBlockedForUser(email, existingRecord) {
+      if (state.isTestMode) return false;
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      if (!sess || !sess.isLocked) return false;
+      if (checkIsAdmin(email)) return false;
+      if (existingRecord) return false;
+      return true;
+    }
+
+    function updateRoomLockUi() {
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const isLocked = !!(sess && sess.isLocked);
+      const lockBadge = document.getElementById("dashboard-session-lock-badge");
+      if (lockBadge) lockBadge.classList.toggle("hidden", !isLocked);
+
+      const loginWarn = document.getElementById("room-locked-warning");
+      if (loginWarn) loginWarn.classList.toggle("hidden", !isLocked);
+
+      const btn = document.getElementById("btn-toggle-session-lock");
+      const icon = document.getElementById("btn-toggle-lock-icon");
+      const text = document.getElementById("btn-toggle-lock-text");
+      if (btn && icon && text) {
+        if (isLocked) {
+          btn.className = "bg-rose-600 hover:bg-rose-700 text-white border border-rose-700 text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5";
+          icon.innerText = "🔒";
+          text.innerText = "ปิดรับผู้เข้าใหม่แล้ว (คลิกเพื่อเปิด)";
+        } else {
+          btn.className = "bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5";
+          icon.innerText = "🔓";
+          text.innerText = "เปิดรับผู้เข้าใหม่ (คลิกเพื่อปิด)";
+        }
+      }
+    }
+
+    window.toggleWorkshopLock = async function(sessionId) {
+      const targetId = sessionId || (state.currentSession ? state.currentSession.id : "KK-2569");
+      const idx = (state.workshops || []).findIndex(w => w.id === targetId);
+      if (idx === -1) return;
+
+      const nextLocked = !state.workshops[idx].isLocked;
+      state.workshops[idx].isLocked = nextLocked;
+      if (state.currentSession && state.currentSession.id === targetId) {
+        state.currentSession = state.workshops[idx];
+      }
+
+      updateRoomLockUi();
+      renderSessionsTable();
+      renderActiveSessionBanner();
+      await saveWorkshopSessionsState();
+      playTone("click");
+      if (nextLocked) {
+        showToast("🔒", `ล็อกห้อง ${targetId} แล้ว`, "ปิดรับผู้เข้าร่วมใหม่ทันที (สมาชิกเดิมและแอดมินยังใช้งานต่อได้)");
+      } else {
+        showToast("🔓", `เปิดรับสมัครห้อง ${targetId} แล้ว`, "ผู้เข้าอบรมใหม่สามารถสแกน QR เข้าร่วมได้ตามปกติ");
+      }
+    };
+
     // Update Header Badges to reflect Current Active Session
     function updateSessionHeaderBadges() {
       const sess = state.currentSession || defaultWorkshopSessions[0];
@@ -2480,6 +2558,7 @@
       if (schBadge) schBadge.innerText = `สถานที่จัด: ${sess.venue || "โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย)"}`;
       if (dateBadge) dateBadge.innerText = formatThaiDate(sess.date, true);
       if (codeBadge) codeBadge.innerText = `รหัสห้อง: ${sess.id}`;
+      updateRoomLockUi();
     }
 
     // Render School Filter Chips in Stats View
@@ -2655,11 +2734,18 @@
             <td class="py-2.5 px-3 text-center font-bold text-teal-700">
               ${teacherCount} คน
             </td>
-            <td class="py-2.5 px-3 text-center">
-              ${w.isActive ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">🟢 เปิดรับ</span>' : '<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">⚪ บันทึกแล้ว</span>'}
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              ${w.isLocked
+                ? '<span class="text-[10px] bg-rose-100 text-rose-800 border border-rose-200 px-2 py-0.5 rounded-full font-bold">🔒 ปิดรับเข้าใหม่</span>'
+                : (w.isActive
+                  ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">🟢 เปิดรับ</span>'
+                  : '<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">⚪ บันทึกแล้ว</span>')}
             </td>
             <td class="py-2.5 px-3 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
+                <button type="button" onclick="toggleWorkshopLock('${w.id}')" class="${w.isLocked ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'} border text-xs font-bold px-2 py-1 rounded-lg transition" title="${w.isLocked ? 'เปิดรับผู้เข้าใหม่' : 'ปิดรับผู้เข้าใหม่'}">
+                  ${w.isLocked ? '🔓 เปิดรับ' : '🔒 ล็อก'}
+                </button>
                 ${!isCurrent ? `
                   <button type="button" onclick="switchWorkshopSession('${w.id}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold px-2 py-1 rounded-lg transition" title="สลับมาใช้ห้องนี้">
                     🔄 สลับ
@@ -2843,11 +2929,13 @@
 
       const teachers = [...state.allTeachers];
 
-      // Calculate Metrics
-      const totalCount = teachers.length;
-      const suspendedCount = teachers.filter(t => t.accountStatus === "suspended").length;
+      // Calculate Metrics strictly for PARTICIPANT TEACHERS (exclude Admins so numbers match Stats Dashboard)
+      const participants = teachers.filter(t => isParticipantTeacher(t));
+      const adminCount = teachers.length - participants.length;
+      const totalCount = participants.length;
+      const suspendedCount = participants.filter(t => t.accountStatus === "suspended").length;
       const activeCount = totalCount - suspendedCount;
-      const totalSystemXp = teachers.reduce((acc, t) => {
+      const totalSystemXp = participants.reduce((acc, t) => {
         const missionsCount = Object.keys(t.completed || {}).filter(k => t.completed[k]).length;
         const quizCount = Object.keys(t.quizSolved || {}).filter(k => t.quizSolved[k]).length;
         const arcadeXp = t.arcadeBonusXp || 0;
@@ -2855,18 +2943,24 @@
       }, 0);
 
       const elTotal = document.getElementById("mgmt-stat-total");
+      const elAdminSub = document.getElementById("mgmt-stat-admin-sub");
       const elActive = document.getElementById("mgmt-stat-active");
       const elSuspended = document.getElementById("mgmt-stat-suspended");
       const elXp = document.getElementById("mgmt-stat-xp");
 
       if (elTotal) elTotal.innerText = `${totalCount} คน`;
+      if (elAdminSub) elAdminSub.innerText = `ไม่รวมแอดมิน ${adminCount} คน`;
       if (elActive) elActive.innerText = `${activeCount} คน`;
       if (elSuspended) elSuspended.innerText = `${suspendedCount} คน`;
       if (elXp) elXp.innerText = `${totalSystemXp.toLocaleString()} XP`;
 
       // Filter teachers
       let filtered = teachers;
-      if (currentMgmtStatusFilter === "active") {
+      if (currentMgmtStatusFilter === "participants") {
+        filtered = filtered.filter(t => isParticipantTeacher(t));
+      } else if (currentMgmtStatusFilter === "admins") {
+        filtered = filtered.filter(t => !isParticipantTeacher(t));
+      } else if (currentMgmtStatusFilter === "active") {
         filtered = filtered.filter(t => t.accountStatus !== "suspended");
       } else if (currentMgmtStatusFilter === "suspended") {
         filtered = filtered.filter(t => t.accountStatus === "suspended");
@@ -2929,7 +3023,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-bold text-slate-800">${t.name}</span>
-                    ${isUserAdmin ? '<span class="text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.2 rounded font-bold">Admin</span>' : ''}
+                    ${isUserAdmin ? '<span class="text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.2 rounded font-bold">Admin</span><span class="text-[9px] bg-slate-100 text-slate-500 border border-slate-200 px-1.5 py-0.2 rounded font-semibold">ไม่นับรวมสถิติ</span>' : ''}
                     ${isSelf ? '<span class="text-[10px] bg-sky-100 text-sky-800 px-1.5 py-0.2 rounded font-bold">คุณ</span>' : ''}
                   </div>
                   <p class="text-xs text-slate-500 truncate mt-0.5 font-mono">${t.email}</p>
@@ -3234,6 +3328,16 @@
             }
 
             const existing = firestoreDoc || state.allTeachers.find(t => t.uid === u.uid || (u.email && t.email === u.email));
+
+            // Block brand-new non-admin users if the active room has locked new registrations
+            if (isNewRegistrationBlockedForUser(u.email, existing)) {
+              try { await firebaseAuth.signOut(); } catch (e) {}
+              state.user = null;
+              updateAuthUi();
+              updateRoomLockUi();
+              showToast("🔒", "ห้องอบรมนี้ปิดรับผู้เข้าใหม่แล้ว", "กรุณาติดต่อวิทยากรหากท่านเป็นผู้เข้าอบรมแต่เข้าใช้งานไม่ได้");
+              return;
+            }
 
             // Firestore is master: prefer existing cloud data over stale local cache
             const finalName = (existing && existing.name) || u.displayName || (state.user && state.user.name) || "คุณครู";
@@ -5698,6 +5802,12 @@
               } catch (e) {}
 
               const existing = firestoreDoc || state.allTeachers.find(t => t.uid === gUser.uid || t.email === gUser.email);
+              if (isNewRegistrationBlockedForUser(gUser.email, existing)) {
+                try { await firebaseAuth.signOut(); } catch (e) {}
+                updateRoomLockUi();
+                showToast("🔒", "ห้องอบรมนี้ปิดรับผู้เข้าใหม่แล้ว", "กรุณาติดต่อวิทยากรหากท่านเป็นผู้เข้าอบรมแต่เข้าใช้งานไม่ได้");
+                return;
+              }
               const finalName = (existing && existing.name) || gUser.displayName || "คุณครู";
               const finalRole = (existing && existing.role) || "ครูผู้สอน";
               const finalGrades = (existing && Array.isArray(existing.grades)) ? existing.grades : [];
@@ -5776,6 +5886,13 @@
         const email = document.getElementById("login-email-input").value.trim().toLowerCase();
         const role = document.getElementById("login-role-input").value.trim() || "ครูผู้สอน";
         if (!name || !email) return;
+
+        const existingQuick = state.allTeachers.find(t => (t.email || "").trim().toLowerCase() === email);
+        if (isNewRegistrationBlockedForUser(email, existingQuick)) {
+          updateRoomLockUi();
+          showToast("🔒", "ห้องอบรมนี้ปิดรับผู้เข้าใหม่แล้ว", "กรุณาติดต่อวิทยากรหากท่านเป็นผู้เข้าอบรมแต่เข้าใช้งานไม่ได้");
+          return;
+        }
 
         state.user = {
           uid: "gmail_" + email.replace(/[^a-z0-9]/g, "_"),
@@ -6034,12 +6151,16 @@
       }
 
       const btnFilterAll = document.getElementById("btn-mgmt-filter-all");
+      const btnFilterParticipants = document.getElementById("btn-mgmt-filter-participants");
+      const btnFilterAdmins = document.getElementById("btn-mgmt-filter-admins");
       const btnFilterActive = document.getElementById("btn-mgmt-filter-active");
       const btnFilterSuspended = document.getElementById("btn-mgmt-filter-suspended");
 
       function updateMgmtFilterButtons(activeFilter) {
         const btns = [
           { el: btnFilterAll, name: "all" },
+          { el: btnFilterParticipants, name: "participants" },
+          { el: btnFilterAdmins, name: "admins" },
           { el: btnFilterActive, name: "active" },
           { el: btnFilterSuspended, name: "suspended" }
         ];
@@ -6057,6 +6178,18 @@
         btnFilterAll.addEventListener("click", () => {
           updateMgmtFilterButtons("all");
           renderUserManagementTable(null, "all");
+        });
+      }
+      if (btnFilterParticipants) {
+        btnFilterParticipants.addEventListener("click", () => {
+          updateMgmtFilterButtons("participants");
+          renderUserManagementTable(null, "participants");
+        });
+      }
+      if (btnFilterAdmins) {
+        btnFilterAdmins.addEventListener("click", () => {
+          updateMgmtFilterButtons("admins");
+          renderUserManagementTable(null, "admins");
         });
       }
       if (btnFilterActive) {
