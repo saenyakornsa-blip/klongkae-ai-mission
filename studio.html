@@ -206,18 +206,19 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <span class="text-xs font-extrabold text-emerald-800 uppercase tracking-wide">ส่วนที่ 3 • สรุปผลลัพธ์และส่งคืนกระดานภารกิจ</span>
-          <h2 class="font-head text-lg sm:text-xl font-extrabold text-emerald-950">บันทึกผลสำเร็จลงใบรายงานผล 1 หน้า (PDF) อัตโนมัติ</h2>
+          <h2 class="font-head text-lg sm:text-xl font-extrabold text-emerald-950">บันทึกผลงานจริงลงใบรายงานผล (PDF) &amp; นิทรรศการออนไลน์</h2>
         </div>
         <button id="btn-redraft-note" type="button" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1.5 rounded-xl transition self-start sm:self-center">
-          🔄 ร่างสรุปใหม่อัตโนมัติ
+          ✨ ช่วยร่างสรุปจากฟอร์ม (ตัวช่วย)
         </button>
       </div>
 
       <div>
         <label for="evidence-note" class="block text-xs font-bold text-emerald-900 mb-1.5">
-          📝 ข้อความบันทึกผลสำเร็จ / ลิงก์ชิ้นงาน (แก้ไขหรือวางลิงก์ Canva / Google Drive เพิ่มเติมได้):
+          📝 วางลิงก์ชิ้นงานจริง (Canva / Google Drive / Gemini Share) หรือสรุปสิ่งที่คุณครูทำเสร็จจริง:
         </label>
-        <textarea id="evidence-note" rows="3" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-emerald-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <textarea id="evidence-note" rows="3" placeholder="เช่น วางลิงก์ https://www.canva.com/... หรือสรุปสั้นๆ ว่าสร้างแผน/ใบงานอะไรเสร็จแล้ว (ต้องกรอกก่อนกดบันทึก)" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-emerald-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <p class="text-[11px] text-emerald-800/80 mt-1">💡 ระบบจะไม่เติมข้อความหลอกให้อัตโนมัติ เพื่อป้องกันการส่งงานที่ยังทำไม่เสร็จขึ้นนิทรรศการครับ</p>
       </div>
 
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
@@ -488,7 +489,7 @@
       }
 
       function updateEvidenceNote(force) {
-        if (!noteManuallyEdited || force) {
+        if (force) {
           document.getElementById("evidence-note").value = currentMission.buildEvidenceSummary(currentValues, userSchool);
         }
       }
@@ -662,7 +663,7 @@
 
         renderDynamicFields();
         renderSteps();
-        updateEvidenceNote(true);
+        document.getElementById("evidence-note").value = "";
       }
 
       // Wire Controls
@@ -706,7 +707,7 @@
         persistMemory();
         renderDynamicFields();
         renderSteps();
-        updateEvidenceNote(true);
+        document.getElementById("evidence-note").value = "";
         showToast("🔄 ล้างช่องกรอกแล้ว");
       });
 
@@ -721,8 +722,22 @@
       });
 
       document.getElementById("btn-complete-return").addEventListener("click", function () {
+        const noteEl = document.getElementById("evidence-note");
+        const noteText = noteEl.value.trim();
+        if (!noteText) {
+          showToast("⚠️ กรุณาวางลิงก์ผลงานหรือพิมพ์สรุปสิ่งที่ทำเสร็จจริงก่อนบันทึก (หรือกดปุ่ม 'ช่วยร่างสรุปจากฟอร์ม')");
+          noteEl.focus();
+          return;
+        }
+
+        const doneMap = (studioMemory.stepDone && studioMemory.stepDone[currentMission.code]) || {};
+        const doneSteps = [0, 1, 2].filter(function (i) { return !!doneMap[i]; }).length;
+        if (doneSteps < 3) {
+          const ok = confirm("คุณเพิ่งติ๊กทำไป " + doneSteps + "/3 ขั้นตอน แน่ใจหรือไม่ว่าต้องการบันทึกพิชิตภารกิจและส่งผลงานขึ้นนิทรรศการตอนนี้?");
+          if (!ok) return;
+        }
+
         saveCurrentToMemory();
-        const noteText = document.getElementById("evidence-note").value.trim() || currentMission.buildEvidenceSummary(currentValues, userSchool);
         const returnPayload = {
           id: currentMission.id,
           code: currentMission.code,
