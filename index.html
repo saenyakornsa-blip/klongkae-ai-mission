@@ -823,8 +823,8 @@
           <p id="m-quiz-feedback" class="text-xs font-semibold mt-1.5 hidden"></p>
         </div>
 
-        <!-- Evidence / Reflection Input for Reporting System -->
-        <div class="bg-sky-50/90 p-3 rounded-2xl border border-sky-200">
+        <!-- Evidence / Reflection Input (Shown automatically once completed, or toggled via Quick Save link) -->
+        <div id="m-note-box" class="hidden bg-sky-50/90 p-3 rounded-2xl border border-sky-200">
           <label for="m-note-input" class="block text-[11px] text-sky-900 font-bold mb-1">
             📝 บันทึกผลสำเร็จ / ลิงก์ชิ้นงาน (แสดงในใบรายงานผล):
           </label>
@@ -839,7 +839,10 @@
           <span>เปิด AI-Prompt Studio เพื่อพิชิตข้อนี้</span>
         </a>
         <div class="flex items-center gap-2">
-          <button id="btn-complete-mission" type="button" class="flex-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-bold py-2 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <button id="btn-toggle-quick-complete" type="button" class="flex-1 text-left text-xs font-semibold text-slate-500 hover:text-emerald-700 underline underline-offset-4 px-1 py-1.5 transition">
+            มีผลงานแล้ว? กดบันทึกด่วนที่นี่
+          </button>
+          <button id="btn-complete-mission" type="button" class="hidden flex-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 font-bold py-2 px-3 rounded-xl text-xs sm:text-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
             <span>✅</span>
             <span id="btn-complete-text">บันทึกพิชิต (+100 XP)</span>
           </button>
@@ -3840,14 +3843,23 @@
       document.getElementById("m-note-input").value = state.notes[id] || "";
 
       const donePill = document.getElementById("m-done-pill");
+      const noteBox = document.getElementById("m-note-box");
+      const quickToggleBtn = document.getElementById("btn-toggle-quick-complete");
+      const completeBtn = document.getElementById("btn-complete-mission");
       const completeBtnText = document.getElementById("btn-complete-text");
       const resetMissionBtn = document.getElementById("btn-reset-mission");
       if (isDone) {
         donePill.classList.remove("hidden");
+        if (noteBox) noteBox.classList.remove("hidden");
+        if (quickToggleBtn) quickToggleBtn.classList.add("hidden");
+        if (completeBtn) completeBtn.classList.remove("hidden");
         completeBtnText.innerText = "อัปเดตบันทึกผลสำเร็จ";
         if (resetMissionBtn) resetMissionBtn.classList.remove("hidden");
       } else {
         donePill.classList.add("hidden");
+        if (noteBox) noteBox.classList.add("hidden");
+        if (quickToggleBtn) quickToggleBtn.classList.remove("hidden");
+        if (completeBtn) completeBtn.classList.add("hidden");
         completeBtnText.innerText = "บันทึกพิชิต (+100 XP)";
         if (resetMissionBtn) resetMissionBtn.classList.add("hidden");
       }
@@ -6376,6 +6388,19 @@
       document.getElementById("btn-close-modal").addEventListener("click", closeModal);
       document.getElementById("btn-close-modal-x").addEventListener("click", closeModal);
       document.getElementById("btn-complete-mission").addEventListener("click", toggleCompleteCurrentMission);
+      const quickToggleEl = document.getElementById("btn-toggle-quick-complete");
+      if (quickToggleEl) {
+        quickToggleEl.addEventListener("click", () => {
+          const nb = document.getElementById("m-note-box");
+          const cb = document.getElementById("btn-complete-mission");
+          if (nb) nb.classList.remove("hidden");
+          if (cb) cb.classList.remove("hidden");
+          quickToggleEl.classList.add("hidden");
+          const inp = document.getElementById("m-note-input");
+          if (inp) inp.focus();
+          playTone("click");
+        });
+      }
       const resetMissionEl = document.getElementById("btn-reset-mission");
       if (resetMissionEl) resetMissionEl.addEventListener("click", resetCurrentMissionStatus);
       document.getElementById("card-modal").addEventListener("click", (e) => {
