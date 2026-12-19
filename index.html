@@ -246,6 +246,10 @@
             <span>🏅</span>
             <span>สมุดเหรียญตรา & สรุปผล</span>
           </button>
+          <button id="tab-gallery" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-pink-50 text-slate-700 border border-slate-300">
+            <span>🖼️</span>
+            <span>นิทรรศการผลงาน</span>
+          </button>
         </div>
 
         <!-- Filter pills (shown on Board view) -->
@@ -780,6 +784,75 @@
     </div>
   </section>
 
+  <!-- VIEW 6: Online Exhibition Wall (Padlet-Style Showcase) -->
+  <section id="view-gallery" class="max-w-6xl mx-auto hidden no-print space-y-5">
+    <div class="glass-panel border border-pink-200/80 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+      <!-- Exhibition Header -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-pink-100">
+        <div>
+          <span class="bg-gradient-to-r from-pink-100 via-rose-100 to-amber-100 text-rose-800 border border-pink-300 text-xs px-3 py-1 rounded-full font-bold inline-flex items-center gap-1.5">
+            <span>🖼️</span><span>นิทรรศการออนไลน์ (Online Exhibition Wall • Padlet Style)</span>
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">
+            แสดงผลงานการเรียนรู้และนวัตกรรม AI คุณครู &amp; ผู้บริหาร
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            รวบรวมชิ้นงานจริงจากลิงก์และบันทึกผลสำเร็จ กดถูกใจ ให้คะแนนดาว หรือเขียนคอมเมนต์ชื่นชมเพื่อนครูได้แบบเรียลไทม์
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2 flex items-center gap-3 text-xs font-bold shadow-2xs">
+            <span class="text-sky-700">📌 <strong id="gallery-stat-items">0</strong> ชิ้นงาน</span>
+            <span class="text-slate-300">|</span>
+            <span class="text-rose-600">❤️ <strong id="gallery-stat-likes">0</strong></span>
+            <span class="text-slate-300">|</span>
+            <span class="text-amber-600">⭐ <strong id="gallery-stat-avg">0.0</strong></span>
+            <span class="text-slate-300">|</span>
+            <span class="text-teal-700">💬 <strong id="gallery-stat-comments">0</strong></span>
+          </div>
+          <button id="btn-copy-gallery-link" type="button" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <span>🔗</span><span>คัดลอกลิงก์นิทรรศการ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters & Sort Toolbar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="space-y-2 flex-1">
+          <div id="gallery-school-filters" class="flex flex-wrap items-center gap-1.5"></div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-slate-500 font-semibold mr-1">หมวด:</span>
+            <button type="button" data-gfilter="all" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-pink-600 text-white transition">ทั้งหมด</button>
+            <button type="button" data-gfilter="links" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">🔗 เฉพาะที่มีลิงก์</button>
+            <button type="button" data-gfilter="morning" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 transition">☀️ ช่วงเช้า</button>
+            <button type="button" data-gfilter="shared" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-pink-50 text-slate-700 border border-slate-300 transition">🎨 สื่อ Canva</button>
+            <button type="button" data-gfilter="afternoon" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-700 border border-slate-300 transition">🌤️ ช่วงบ่าย</button>
+            <button type="button" data-gfilter="executive" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 transition">🏛️ ผู้บริหาร</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 self-start md:self-center">
+          <label for="gallery-sort-select" class="text-xs font-bold text-slate-600">เรียงตาม:</label>
+          <select id="gallery-sort-select" class="text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-400">
+            <option value="recent">🕒 อัปเดตล่าสุด</option>
+            <option value="likes">❤️ ถูกใจสูงสุด</option>
+            <option value="stars">⭐ คะแนนดาวสูงสุด</option>
+            <option value="comments">💬 ความเห็นมากสุด</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Padlet-Style Masonry Exhibition Wall -->
+      <div id="gallery-wall" class="columns-1 md:columns-2 xl:columns-3 gap-4 space-y-4 pt-1"></div>
+
+      <!-- Empty State -->
+      <div id="gallery-empty-state" class="hidden text-center py-14 px-4 bg-white/80 border-2 border-dashed border-slate-200 rounded-3xl">
+        <div class="text-4xl mb-2">🎨</div>
+        <p class="font-bold text-slate-700 text-base">ยังไม่มีชิ้นงานในนิทรรศการตามตัวกรองนี้</p>
+        <p class="text-xs text-slate-500 mt-1">เมื่อคุณครูทำภารกิจเสร็จและวางลิงก์ (Canva, Google Drive, Padlet, Gemini) หรือสรุปผล ชิ้นงานจะขึ้นโชว์บนกำแพงนี้อัตโนมัติครับ</p>
+      </div>
+    </div>
+  </section>
+
   <!-- Modal Pop-up for Card Details & Interactive Tactical Choice -->
   <div id="card-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2.5 sm:p-4 no-print">
     <div class="bg-white border-2 border-sky-300 rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl relative overflow-hidden">
@@ -957,16 +1030,26 @@
     <div class="bg-white border-2 border-sky-300 rounded-3xl max-w-md w-full p-6 shadow-2xl relative my-8">
       <button id="btn-close-profile-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold flex items-center justify-center">&times;</button>
 
-      <div class="flex items-center gap-3 mb-4">
-        <div id="profile-modal-avatar-container" class="relative">
-          <img id="profile-modal-avatar-img" src="" alt="Avatar" class="w-14 h-14 rounded-2xl object-cover border-2 border-sky-400 shadow-sm hidden" referrerpolicy="no-referrer">
-          <div id="profile-modal-avatar-fallback" class="w-14 h-14 rounded-2xl bg-sky-100 border border-sky-300 flex items-center justify-center text-3xl">
+      <div class="flex items-start gap-3 mb-4 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+        <div id="profile-modal-avatar-container" class="relative shrink-0">
+          <img id="profile-modal-avatar-img" src="" alt="Avatar" class="w-16 h-16 rounded-2xl object-cover border-2 border-sky-400 shadow-sm hidden" referrerpolicy="no-referrer">
+          <div id="profile-modal-avatar-fallback" class="w-16 h-16 rounded-2xl bg-sky-100 border border-sky-300 flex items-center justify-center text-3xl">
             👩‍🏫
           </div>
         </div>
-        <div>
-          <h3 class="text-lg font-extrabold text-slate-800">แก้ไขข้อมูลโพรไฟล์คุณครู</h3>
-          <p id="profile-modal-email" class="text-xs text-slate-500 font-mono">user@gmail.com</p>
+        <div class="flex-1 min-w-0">
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight">แก้ไขข้อมูลโพรไฟล์คุณครู</h3>
+          <p id="profile-modal-email" class="text-[11px] text-slate-500 font-mono truncate mt-0.5">user@gmail.com</p>
+          <div class="flex flex-wrap items-center gap-1.5 mt-2">
+            <label for="profile-avatar-file" class="cursor-pointer bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs">
+              <span>📷</span><span>แนบรูปถ่าย</span>
+            </label>
+            <input id="profile-avatar-file" type="file" accept="image/*" class="hidden">
+            <button id="btn-use-google-avatar" type="button" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-semibold px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1">
+              <span>🔄</span><span>ใช้รูปอีเมล</span>
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 mt-1">ระบบย่อรูปอัตโนมัติ (~10 KB) เพื่อแสดงในนิทรรศการออนไลน์</p>
         </div>
       </div>
 
@@ -2063,7 +2146,13 @@
       // Isolated Sandbox Test Mode
       isTestMode: false,
       testRole: "teacher", // "teacher" | "admin"
-      pendingStudioCompletion: null
+      pendingStudioCompletion: null,
+      exhibitionReactions: {},
+      exhibitionComments: [],
+      gallerySchoolFilter: "all",
+      galleryCategoryFilter: "all",
+      gallerySort: "recent",
+      pendingAvatarData: null
     };
 
     const TEST_SANDBOX_STORAGE_KEY = "klongkae_test_sandbox_v1";
@@ -2981,8 +3070,8 @@
         const quizDone = Object.keys(t.quizSolved || {}).filter(k => t.quizSolved[k]).length;
         const userXp = (missionsDone * 100) + (quizDone * 50) + (t.arcadeBonusXp || 0);
 
-        const avatarThumb = t.photoURL ? `
-          <img src="${t.photoURL}" alt="${t.name}" class="w-8 h-8 rounded-full object-cover border border-indigo-200 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
+        const avatarThumb = getUserAvatarSrc(t) ? `
+          <img src="${getUserAvatarSrc(t)}" alt="${escapeHtml(t.name)}" class="w-8 h-8 rounded-full object-cover border border-indigo-200 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
         ` : `
           <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-400 to-sky-500 text-white font-bold flex items-center justify-center text-xs flex-shrink-0 shadow-2xs">
             ${(t.name || "ครู").charAt(0)}
@@ -3161,6 +3250,7 @@
             name: state.user.name,
             email: state.user.email,
             photoURL: state.user.photoURL || "",
+            avatarData: state.user.avatarData || "",
             grades: Array.isArray(state.user.grades) ? state.user.grades : [],
             role: state.user.role || "ครูผู้สอน",
             school: state.user.school || "โรงเรียนบ้านคลองแค",
@@ -3200,6 +3290,7 @@
         email: currentEmail,
         accountRole: isCurrAdmin ? "admin" : "teacher",
         photoURL: (state.user && state.user.photoURL) || "",
+        avatarData: (state.user && state.user.avatarData) || "",
         grades: (state.user && Array.isArray(state.user.grades)) ? state.user.grades : [],
         role: currentRole,
         school: (state.user && state.user.school) || "โรงเรียนบ้านคลองแค",
@@ -3243,8 +3334,9 @@
         if (editHint) editHint.classList.remove("hidden");
 
         if (avatarContainer) {
-          if (state.user.photoURL) {
-            avatarContainer.innerHTML = `<img src="${state.user.photoURL}" alt="${state.user.name}" class="w-8 h-8 rounded-full object-cover border-2 border-sky-300 shadow-2xs" referrerpolicy="no-referrer">`;
+          const avatarSrc = getUserAvatarSrc(state.user);
+          if (avatarSrc) {
+            avatarContainer.innerHTML = `<img src="${avatarSrc}" alt="${escapeHtml(state.user.name)}" class="w-8 h-8 rounded-full object-cover border-2 border-sky-300 shadow-2xs" referrerpolicy="no-referrer">`;
           } else {
             avatarContainer.innerHTML = `<span id="user-avatar-icon" class="text-base">👩‍🏫</span>`;
           }
@@ -3331,12 +3423,14 @@
             const finalGrades = (existing && Array.isArray(existing.grades)) ? existing.grades : (state.user && Array.isArray(state.user.grades)) ? state.user.grades : [];
             const finalSchool = (existing && existing.school) || (state.user && state.user.school) || "โรงเรียนบ้านคลองแค";
             const finalPhoto = (existing && existing.photoURL) || u.photoURL || (state.user && state.user.photoURL) || "";
+            const finalAvatarData = (existing && typeof existing.avatarData === "string") ? existing.avatarData : ((state.user && state.user.avatarData) || "");
 
             state.user = {
               uid: u.uid,
               name: finalName,
               email: u.email || "",
               photoURL: finalPhoto,
+              avatarData: finalAvatarData,
               grades: finalGrades,
               role: finalRole,
               school: finalSchool,
@@ -3460,6 +3554,7 @@
               if (myDoc.sessionId) state.user.sessionId = myDoc.sessionId;
               if (myDoc.sessionDate) state.user.sessionDate = myDoc.sessionDate;
               if (myDoc.photoURL) state.user.photoURL = myDoc.photoURL;
+              if (typeof myDoc.avatarData === "string") state.user.avatarData = myDoc.avatarData;
               if (myDoc.completed) state.completed = { ...myDoc.completed };
               if (myDoc.quizSolved) state.quizSolved = { ...myDoc.quizSolved };
               if (myDoc.notes) state.notes = { ...myDoc.notes };
@@ -3478,7 +3573,32 @@
           renderStatsView();
           renderReportView();
           renderCards();
+          if (!document.getElementById("view-gallery").classList.contains("hidden")) {
+            renderExhibitionWall();
+          }
         });
+
+        // 3. Real-time listeners for Online Exhibition reactions & short comments (capped for Spark Free Tier)
+        firestoreDb.collection("klongkae_exhibition_reactions").limit(500).onSnapshot(snap => {
+          if (state.isTestMode) return;
+          const map = {};
+          snap.forEach(doc => { map[doc.id] = doc.data(); });
+          state.exhibitionReactions = map;
+          if (!document.getElementById("view-gallery").classList.contains("hidden")) {
+            renderExhibitionWall();
+          }
+        }, err => console.warn("Exhibition reactions listener:", err));
+
+        firestoreDb.collection("klongkae_exhibition_comments").limit(500).onSnapshot(snap => {
+          if (state.isTestMode) return;
+          const list = [];
+          snap.forEach(doc => { list.push({ id: doc.id, ...doc.data() }); });
+          list.sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
+          state.exhibitionComments = list;
+          if (!document.getElementById("view-gallery").classList.contains("hidden")) {
+            renderExhibitionWall();
+          }
+        }, err => console.warn("Exhibition comments listener:", err));
 
         if (notifyUser) {
           showToast("☁️", "เชื่อมต่อ Firebase สำเร็จ!", "ระบบพร้อมซิงค์บัญชี Gmail และสถิติขึ้น Cloud Firestore");
@@ -4143,8 +4263,8 @@
             </td>
           ` : "";
 
-          const avatarThumbnail = t.photoURL ? `
-            <img src="${t.photoURL}" alt="${t.name}" class="w-8 h-8 rounded-full object-cover border border-sky-300 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
+          const avatarThumbnail = getUserAvatarSrc(t) ? `
+            <img src="${getUserAvatarSrc(t)}" alt="${escapeHtml(t.name)}" class="w-8 h-8 rounded-full object-cover border border-sky-300 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
           ` : `
             <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-teal-500 text-white font-bold flex items-center justify-center text-xs flex-shrink-0 shadow-2xs">
               ${(t.name || "ครู").charAt(0)}
@@ -5391,8 +5511,8 @@
           const score = t.arcadeHighScore || 0;
           const lvl = getArcadeLevelInfo(score);
 
-          const avatarThumbnail = t.photoURL ? `
-            <img src="${t.photoURL}" alt="${t.name}" class="w-8 h-8 rounded-full object-cover border border-teal-300 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
+          const avatarThumbnail = getUserAvatarSrc(t) ? `
+            <img src="${getUserAvatarSrc(t)}" alt="${escapeHtml(t.name)}" class="w-8 h-8 rounded-full object-cover border border-teal-300 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
           ` : `
             <div class="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-sky-500 text-white font-bold flex items-center justify-center text-xs flex-shrink-0 shadow-2xs">
               ${(t.name || "ครู").charAt(0)}
@@ -5492,6 +5612,564 @@
       }).join("");
     }
 
+    // =========================================================================
+    // ONLINE EXHIBITION WALL (Padlet-Style Showcase) & AVATAR UPLOAD HELPERS
+    // =========================================================================
+    const EXHIBITION_SANDBOX_KEY = "klongkae_exhibition_sandbox_v1";
+
+    function escapeHtml(str) {
+      return String(str === undefined || str === null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getUserAvatarSrc(u) {
+      if (!u) return "";
+      const dataUrl = (typeof u.avatarData === "string") ? u.avatarData.trim() : "";
+      if (dataUrl && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(dataUrl)) {
+        return dataUrl;
+      }
+      const httpUrl = (typeof u.photoURL === "string") ? u.photoURL.trim() : "";
+      if (httpUrl && /^https?:\/\//i.test(httpUrl)) {
+        return httpUrl;
+      }
+      return "";
+    }
+
+    function getSafeHttpUrl(url) {
+      const s = (typeof url === "string") ? url.trim() : "";
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function extractUrlsFromText(text) {
+      const raw = String(text || "");
+      const matches = raw.match(/https?:\/\/[^\s<>"')]+/gi) || [];
+      return [...new Set(matches.map(u => u.replace(/[.,;]+$/, "")))];
+    }
+
+    function classifyLinkBadge(url) {
+      const u = String(url || "").toLowerCase();
+      if (u.includes("canva.com")) {
+        return { icon: "🎨", label: "Canva Design", cls: "bg-pink-50 border-pink-300 text-pink-800 hover:bg-pink-100" };
+      }
+      if (u.includes("drive.google.com") || u.includes("docs.google.com")) {
+        return { icon: "📂", label: "Google Drive / Docs", cls: "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100" };
+      }
+      if (u.includes("gemini.google.com") || u.includes("g.co/gemini")) {
+        return { icon: "✨", label: "Gemini Share", cls: "bg-indigo-50 border-indigo-300 text-indigo-800 hover:bg-indigo-100" };
+      }
+      if (u.includes("youtube.com") || u.includes("youtu.be")) {
+        return { icon: "▶️", label: "วิดีโอ YouTube", cls: "bg-rose-50 border-rose-300 text-rose-800 hover:bg-rose-100" };
+      }
+      if (u.includes("padlet.com")) {
+        return { icon: "📌", label: "Padlet Board", cls: "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100" };
+      }
+      return { icon: "🔗", label: "เปิดลิงก์ผลงาน", cls: "bg-sky-50 border-sky-300 text-sky-800 hover:bg-sky-100" };
+    }
+
+    function buildExhibitionItemKey(sessionId, teacherUid, missionId) {
+      const raw = `${sessionId}_${teacherUid}_${missionId}`;
+      return raw.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 180);
+    }
+
+    function loadSandboxExhibitionData() {
+      if (!state.isTestMode) return;
+      try {
+        const raw = localStorage.getItem(EXHIBITION_SANDBOX_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.exhibitionReactions = parsed.reactions || {};
+          state.exhibitionComments = Array.isArray(parsed.comments) ? parsed.comments : [];
+        }
+      } catch (e) {}
+    }
+
+    function saveSandboxExhibitionData() {
+      if (!state.isTestMode) return;
+      try {
+        localStorage.setItem(EXHIBITION_SANDBOX_KEY, JSON.stringify({
+          reactions: state.exhibitionReactions,
+          comments: state.exhibitionComments
+        }));
+      } catch (e) {}
+    }
+
+    function compressAvatarFile(file, maxSize = 160) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith("image/")) {
+          reject(new Error("กรุณาเลือกไฟล์รูปภาพ (JPG, PNG หรือ WebP)"));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("ไม่สามารถอ่านไฟล์รูปได้"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("ไฟล์รูปภาพไม่ถูกต้อง"));
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = maxSize;
+            canvas.height = maxSize;
+            const ctx = canvas.getContext("2d");
+            const side = Math.min(img.width, img.height);
+            const sx = (img.width - side) / 2;
+            const sy = (img.height - side) / 2;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, maxSize, maxSize);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+            let dataUrl = canvas.toDataURL("image/jpeg", 0.72);
+            if (dataUrl.length > 55000) {
+              dataUrl = canvas.toDataURL("image/jpeg", 0.52);
+            }
+            if (dataUrl.length > 59000) {
+              reject(new Error("รูปภาพขนาดใหญ่เกินไป กรุณาเลือกรูปอื่น"));
+              return;
+            }
+            resolve(dataUrl);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function buildExhibitionItems() {
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const activeSessionId = sess.id || "KK-2569";
+      const items = [];
+
+      // Collect completed or noted works from all teachers in active session (include Admins if they submitted a showcase link!)
+      state.allTeachers.forEach(t => {
+        const tSession = t.sessionId || "KK-2569";
+        if (tSession !== activeSessionId) return;
+        const notes = t.notes || {};
+        const comp = t.completed || {};
+        const cardIds = new Set([...Object.keys(notes), ...Object.keys(comp).filter(k => comp[k])]);
+        cardIds.forEach(mid => {
+          const noteText = (notes[mid] || "").trim();
+          const urls = extractUrlsFromText(noteText);
+          // Skip blank completed cards without note or link when real items exist? Keep completed ones too so every teacher shines!
+          if (!noteText && !comp[mid]) return;
+          const cardObj = cards.find(c => c.id === mid) || { id: mid, code: mid, group: "morning", icon: "📌", badge: "ภารกิจ", title: `ภารกิจ #${mid}`, bcolor: "bg-slate-100 text-slate-700 border-slate-200" };
+          const itemKey = buildExhibitionItemKey(activeSessionId, t.uid || t.email || "user", mid);
+          items.push({
+            itemKey,
+            sessionId: activeSessionId,
+            teacherUid: t.uid || t.email || "user",
+            teacherName: t.name || "คุณครู",
+            teacherRole: formatTeacherRole(t),
+            teacherSchool: t.school || "สถานศึกษา",
+            teacherAvatar: getUserAvatarSrc(t),
+            isTeacherAdmin: !isParticipantTeacher(t),
+            missionId: mid,
+            missionCode: cardObj.code || mid,
+            missionGroup: cardObj.group || "morning",
+            missionIcon: cardObj.icon || "🎯",
+            missionBadge: cardObj.badge || "ภารกิจ",
+            missionBadgeColor: cardObj.bcolor || "bg-sky-100 text-sky-800 border-sky-200",
+            missionTitle: cardObj.title || "",
+            noteText: noteText || "พิชิตภารกิจเรียบร้อยแล้ว",
+            urls,
+            updatedAt: t.updatedAt || ""
+          });
+        });
+      });
+
+      // In Sandbox Test Mode, ensure there are rich sample Exhibition cards if none exist yet
+      if (state.isTestMode && items.length === 0) {
+        const sch0 = (Array.isArray(sess.schools) && sess.schools[0]) ? sess.schools[0] : "โรงเรียนตัวอย่าง A";
+        const sch1 = (Array.isArray(sess.schools) && sess.schools[1]) ? sess.schools[1] : sch0;
+        items.push(
+          {
+            itemKey: buildExhibitionItemKey(activeSessionId, "sandbox_demo_1", "06"),
+            sessionId: activeSessionId,
+            teacherUid: "sandbox_demo_1",
+            teacherName: "ครูตัวอย่าง สายสร้างสรรค์",
+            teacherRole: "ป.6 • คณิตศาสตร์",
+            teacherSchool: sch0,
+            teacherAvatar: "",
+            isTeacherAdmin: false,
+            missionId: "06",
+            missionCode: "S01",
+            missionGroup: "shared",
+            missionIcon: "🎨",
+            missionBadge: "สื่อสร้างสรรค์ (ทุกคน)",
+            missionBadgeColor: "bg-pink-100 text-pink-800 border-pink-300",
+            missionTitle: "ใบงานเดิมเริ่มจืด อยากยืดสมองเด็กด้วย Canva",
+            noteText: "แปลงแผนร้อยละเชื่อมตลาดนัดชุมชนเป็น Visual Worksheet 1 หน้า พร้อมสีพาสเทลสบายตา https://www.canva.com/",
+            urls: ["https://www.canva.com/"],
+            updatedAt: "11:20 น."
+          },
+          {
+            itemKey: buildExhibitionItemKey(activeSessionId, "sandbox_demo_2", "08"),
+            sessionId: activeSessionId,
+            teacherUid: "sandbox_demo_2",
+            teacherName: "ครูตัวอย่าง พัฒนาคุณภาพ",
+            teacherRole: "ม.1–ม.3 • ภาษาอังกฤษ",
+            teacherSchool: sch1,
+            teacherAvatar: "",
+            isTeacherAdmin: false,
+            missionId: "08",
+            missionCode: "A02",
+            missionGroup: "afternoon",
+            missionIcon: "🔍",
+            missionBadge: "ประกันคุณภาพ SAR",
+            missionBadgeColor: "bg-purple-100 text-purple-800 border-purple-300",
+            missionTitle: "สมศ. เยือนเรือน ถามหาร่องรอย มฐ.3",
+            noteText: "จัดทำบันทึกหลังสอนเชื่อม มฐ.3.1–3.3 และ One-Page QA-to-PA Canvas เสร็จพร้อมใช้จริง https://drive.google.com/",
+            urls: ["https://drive.google.com/"],
+            updatedAt: "14:05 น."
+          }
+        );
+      }
+
+      return items;
+    }
+
+    function getReactionSummary(itemKey) {
+      const prefix = itemKey + "_";
+      let likeCount = 0;
+      let starSum = 0;
+      let starCount = 0;
+      const myUid = state.user ? state.user.uid : "";
+      let myLiked = false;
+      let myStars = 0;
+
+      Object.keys(state.exhibitionReactions || {}).forEach(rid => {
+        const r = state.exhibitionReactions[rid];
+        if (!r || r.itemKey !== itemKey) return;
+        if (r.liked) likeCount++;
+        if (typeof r.stars === "number" && r.stars >= 1 && r.stars <= 5) {
+          starSum += r.stars;
+          starCount++;
+        }
+        if (myUid && (r.uid === myUid || rid === prefix + myUid)) {
+          myLiked = !!r.liked;
+          myStars = typeof r.stars === "number" ? r.stars : 0;
+        }
+      });
+
+      return {
+        likeCount,
+        avgStars: starCount > 0 ? starSum / starCount : 0,
+        starCount,
+        myLiked,
+        myStars
+      };
+    }
+
+    function renderGallerySchoolFilters() {
+      const box = document.getElementById("gallery-school-filters");
+      if (!box) return;
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const schools = Array.isArray(sess.schools) ? sess.schools : [];
+      const cur = state.gallerySchoolFilter || "all";
+
+      const opts = ["all", ...schools];
+      box.innerHTML = `<span class="text-[11px] text-slate-500 font-semibold mr-1">โรงเรียน:</span>` + opts.map(s => {
+        const active = cur === s;
+        const label = s === "all" ? "ทุกโรงเรียน" : `🏫 ${escapeHtml(s)}`;
+        const cls = active
+          ? "bg-sky-600 text-white font-bold shadow-2xs"
+          : "bg-white hover:bg-sky-50 text-slate-700 border border-slate-300 font-semibold";
+        return `<button type="button" onclick="setGallerySchoolFilter('${escapeHtml(s).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full text-xs transition ${cls}">${label}</button>`;
+      }).join("");
+    }
+
+    window.setGallerySchoolFilter = function(school) {
+      state.gallerySchoolFilter = school;
+      renderExhibitionWall();
+    };
+
+    window.renderExhibitionWall = function() {
+      const wall = document.getElementById("gallery-wall");
+      const empty = document.getElementById("gallery-empty-state");
+      if (!wall || !empty) return;
+
+      renderGallerySchoolFilters();
+
+      const allItems = buildExhibitionItems();
+      // Compute summary metrics across all items in session
+      let totalLikes = 0;
+      let totalStarSum = 0;
+      let totalStarCount = 0;
+      const itemKeysSet = new Set(allItems.map(x => x.itemKey));
+      allItems.forEach(item => {
+        const s = getReactionSummary(item.itemKey);
+        totalLikes += s.likeCount;
+        totalStarSum += s.avgStars * s.starCount;
+        totalStarCount += s.starCount;
+      });
+      const totalComments = (state.exhibitionComments || []).filter(c => itemKeysSet.has(c.itemKey)).length;
+
+      const elItems = document.getElementById("gallery-stat-items");
+      const elLikes = document.getElementById("gallery-stat-likes");
+      const elAvg = document.getElementById("gallery-stat-avg");
+      const elComments = document.getElementById("gallery-stat-comments");
+      if (elItems) elItems.innerText = allItems.length;
+      if (elLikes) elLikes.innerText = totalLikes;
+      if (elAvg) elAvg.innerText = totalStarCount > 0 ? (totalStarSum / totalStarCount).toFixed(1) : "0.0";
+      if (elComments) elComments.innerText = totalComments;
+
+      // Apply Filters
+      let filtered = allItems.filter(item => {
+        if (state.gallerySchoolFilter !== "all" && item.teacherSchool !== state.gallerySchoolFilter) return false;
+        if (state.galleryCategoryFilter === "links" && item.urls.length === 0) return false;
+        if (["morning", "shared", "afternoon", "executive"].includes(state.galleryCategoryFilter) && item.missionGroup !== state.galleryCategoryFilter) return false;
+        return true;
+      });
+
+      // Attach stats for sorting
+      const enriched = filtered.map(item => {
+        const rx = getReactionSummary(item.itemKey);
+        const comments = (state.exhibitionComments || []).filter(c => c.itemKey === item.itemKey);
+        return { item, rx, comments };
+      });
+
+      const sortMode = state.gallerySort || "recent";
+      if (sortMode === "likes") {
+        enriched.sort((a, b) => b.rx.likeCount - a.rx.likeCount || b.rx.avgStars - a.rx.avgStars);
+      } else if (sortMode === "stars") {
+        enriched.sort((a, b) => b.rx.avgStars - a.rx.avgStars || b.rx.starCount - a.rx.starCount);
+      } else if (sortMode === "comments") {
+        enriched.sort((a, b) => b.comments.length - a.comments.length);
+      } else {
+        enriched.sort((a, b) => (b.item.urls.length > 0 ? 1 : 0) - (a.item.urls.length > 0 ? 1 : 0));
+      }
+
+      if (enriched.length === 0) {
+        wall.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      const myUid = state.user ? state.user.uid : "";
+      const amAdmin = checkIsAdmin();
+
+      wall.innerHTML = enriched.map(({ item, rx, comments }) => {
+        const safeKey = escapeHtml(item.itemKey);
+        const avatarHtml = item.teacherAvatar
+          ? `<img src="${item.teacherAvatar}" alt="${escapeHtml(item.teacherName)}" class="w-10 h-10 rounded-full object-cover border-2 border-sky-200 shadow-2xs shrink-0" referrerpolicy="no-referrer">`
+          : `<div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-teal-500 text-white font-bold flex items-center justify-center text-sm shrink-0 shadow-2xs">${escapeHtml((item.teacherName || "ค").charAt(0))}</div>`;
+
+        // Remove raw URLs from body paragraph only when rendering nice link cards below
+        let cleanNote = item.noteText;
+        item.urls.forEach(u => { cleanNote = cleanNote.replace(u, "").trim(); });
+        const linkCardsHtml = item.urls.map(u => {
+          const meta = classifyLinkBadge(u);
+          let domain = "";
+          try { domain = new URL(u).hostname.replace(/^www\./, ""); } catch (e) {}
+          return `
+            <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 border rounded-xl px-3 py-2 text-xs font-bold transition ${meta.cls}">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <span>${meta.icon}</span>
+                <span class="truncate">${meta.label}${domain ? ` • ${escapeHtml(domain)}` : ""}</span>
+              </span>
+              <span class="shrink-0">↗</span>
+            </a>
+          `;
+        }).join("");
+
+        const starsHtml = [1, 2, 3, 4, 5].map(n => {
+          const active = rx.myStars >= n;
+          return `<button type="button" onclick="setExhibitionStars('${safeKey}', '${escapeHtml(item.teacherUid)}', '${escapeHtml(item.missionId)}', ${n})" class="text-base leading-none transition hover:scale-125 ${active ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}" title="ให้ ${n} ดาว">${active ? '★' : '☆'}</button>`;
+        }).join("");
+
+        const commentsHtml = comments.map(c => {
+          const cAvatar = getUserAvatarSrc({ avatarData: c.authorAvatarData, photoURL: c.authorPhoto });
+          const cAvatarEl = cAvatar
+            ? `<img src="${cAvatar}" alt="${escapeHtml(c.authorName)}" class="w-6 h-6 rounded-full object-cover shrink-0 border border-slate-200" referrerpolicy="no-referrer">`
+            : `<div class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 font-bold text-[10px] flex items-center justify-center shrink-0">${escapeHtml((c.authorName || "ผ").charAt(0))}</div>`;
+          const canDel = (myUid && c.uid === myUid) || amAdmin;
+          return `
+            <div class="flex items-start gap-2 bg-slate-50 border border-slate-100 rounded-xl p-2">
+              ${cAvatarEl}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[11px] font-bold text-slate-700 truncate">${escapeHtml(c.authorName || "ผู้ชม")}</span>
+                  ${canDel ? `<button type="button" onclick="deleteExhibitionComment('${escapeHtml(c.id)}')" class="text-[10px] text-rose-400 hover:text-rose-600 font-bold shrink-0" title="ลบคอมเมนต์">✕</button>` : ""}
+                </div>
+                <p class="text-[11px] text-slate-600 leading-snug break-words">${escapeHtml(c.text || "")}</p>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <article class="break-inside-avoid bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
+            <div class="p-4 space-y-3">
+              <!-- Author Header -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${avatarHtml}
+                  <div class="min-w-0">
+                    <p class="text-sm font-extrabold text-slate-800 truncate">${escapeHtml(item.teacherName)}</p>
+                    <p class="text-[11px] text-slate-500 truncate">${escapeHtml(item.teacherSchool)}</p>
+                    <p class="text-[10px] text-sky-700 font-semibold truncate">${escapeHtml(item.teacherRole)}</p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 whitespace-nowrap ${item.missionBadgeColor}">${item.missionIcon} #${escapeHtml(item.missionCode)}</span>
+              </div>
+
+              <!-- Mission Title & Note -->
+              <div class="space-y-1.5">
+                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.missionTitle)}</h3>
+                ${cleanNote ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line break-words">${escapeHtml(cleanNote)}</p>` : ""}
+              </div>
+
+              <!-- Rich Link Preview Cards -->
+              ${linkCardsHtml ? `<div class="space-y-1.5">${linkCardsHtml}</div>` : ""}
+
+              <!-- Interactive Reaction Bar (Like + 1-5 Star Rating) -->
+              <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="toggleExhibitionLike('${safeKey}', '${escapeHtml(item.teacherUid)}', '${escapeHtml(item.missionId)}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold transition ${rx.myLiked ? 'bg-rose-500 text-white border-rose-600 shadow-2xs' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'}">
+                  <span>${rx.myLiked ? '❤️' : '🤍'}</span>
+                  <span>ถูกใจ ${rx.likeCount}</span>
+                </button>
+                <div class="flex items-center gap-1.5">
+                  <div class="flex items-center">${starsHtml}</div>
+                  <span class="text-[11px] font-bold text-amber-700">${rx.starCount > 0 ? rx.avgStars.toFixed(1) : '-'} <span class="text-slate-400 font-normal">(${rx.starCount})</span></span>
+                </div>
+              </div>
+
+              <!-- Comments List + Quick Comment Input -->
+              <div class="space-y-2 pt-1">
+                ${commentsHtml ? `<div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">${commentsHtml}</div>` : ""}
+                <form onsubmit="submitExhibitionComment(event, '${safeKey}', '${escapeHtml(item.teacherUid)}', '${escapeHtml(item.missionId)}')" class="flex items-center gap-1.5">
+                  <input type="text" name="commentText" maxlength="300" placeholder="เขียนคอมเมนต์ชื่นชมสั้นๆ..." class="flex-1 text-xs px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 min-w-0">
+                  <button type="submit" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0 transition">ส่ง</button>
+                </form>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    };
+
+    async function saveExhibitionReaction(itemKey, teacherUid, missionId, nextLiked, nextStars) {
+      if (!state.user) {
+        showToast("🔑", "กรุณาเข้าสู่ระบบก่อน", "ล็อกอินด้วย Google/Gmail เพื่อกดถูกใจและให้ดาวครับ");
+        document.getElementById("login-modal").classList.remove("hidden");
+        return;
+      }
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const sessionId = sess.id || "KK-2569";
+      const myUid = state.user.uid;
+      const reactionId = `${itemKey}_${myUid}`;
+      const docData = {
+        itemKey: itemKey,
+        sessionId: sessionId,
+        teacherUid: String(teacherUid),
+        missionId: String(missionId),
+        uid: myUid,
+        liked: !!nextLiked,
+        stars: Math.max(0, Math.min(5, parseInt(nextStars, 10) || 0)),
+        updatedAt: new Date().toISOString()
+      };
+
+      state.exhibitionReactions[reactionId] = docData;
+      renderExhibitionWall();
+      playTone("click");
+
+      if (state.isTestMode) {
+        saveSandboxExhibitionData();
+        return;
+      }
+      if (state.firebaseConnected && firestoreDb && firebaseAuth && firebaseAuth.currentUser) {
+        try {
+          await firestoreDb.collection("klongkae_exhibition_reactions").doc(reactionId).set(docData, { merge: true });
+        } catch (err) {
+          console.warn("Could not save reaction:", err);
+          showToast("⚠️", "บันทึกไม่สำเร็จ", "กรุณาล็อกอินด้วยปุ่ม Google (Firebase Auth) เพื่อซิงก์คะแนน");
+        }
+      }
+    }
+
+    window.toggleExhibitionLike = function(itemKey, teacherUid, missionId) {
+      const rx = getReactionSummary(itemKey);
+      saveExhibitionReaction(itemKey, teacherUid, missionId, !rx.myLiked, rx.myStars);
+    };
+
+    window.setExhibitionStars = function(itemKey, teacherUid, missionId, starValue) {
+      const rx = getReactionSummary(itemKey);
+      saveExhibitionReaction(itemKey, teacherUid, missionId, rx.myLiked, starValue);
+      showToast("⭐", `ให้คะแนน ${starValue} ดาวแล้ว`, "ขอบคุณที่ร่วมให้กำลังใจเพื่อนครูครับ");
+    };
+
+    window.submitExhibitionComment = async function(evt, itemKey, teacherUid, missionId) {
+      evt.preventDefault();
+      if (!state.user) {
+        showToast("🔑", "กรุณาเข้าสู่ระบบก่อน", "ล็อกอินด้วย Google/Gmail เพื่อแสดงความคิดเห็นครับ");
+        document.getElementById("login-modal").classList.remove("hidden");
+        return;
+      }
+      const input = evt.target.querySelector('input[name="commentText"]');
+      const text = (input ? input.value : "").trim().slice(0, 300);
+      if (!text) return;
+
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const commentDoc = {
+        itemKey: itemKey,
+        sessionId: sess.id || "KK-2569",
+        teacherUid: String(teacherUid),
+        missionId: String(missionId),
+        uid: state.user.uid,
+        authorName: (state.user.name || "ผู้เข้าอบรม").slice(0, 120),
+        authorSchool: (state.user.school || "").slice(0, 200),
+        authorPhoto: getSafeHttpUrl(state.user.photoURL),
+        authorAvatarData: (typeof state.user.avatarData === "string" && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(state.user.avatarData)) ? state.user.avatarData : "",
+        text: text,
+        createdAt: new Date().toISOString()
+      };
+
+      input.value = "";
+      if (state.isTestMode) {
+        state.exhibitionComments.push({ id: "sb_c_" + Date.now(), ...commentDoc });
+        saveSandboxExhibitionData();
+        renderExhibitionWall();
+        playTone("success");
+        showToast("💬", "ส่งคอมเมนต์แล้ว (Sandbox)", text);
+        return;
+      }
+
+      if (state.firebaseConnected && firestoreDb && firebaseAuth && firebaseAuth.currentUser) {
+        try {
+          await firestoreDb.collection("klongkae_exhibition_comments").add(commentDoc);
+          playTone("success");
+          showToast("💬", "ส่งคอมเมนต์ชื่นชมสำเร็จ!", text);
+        } catch (err) {
+          console.warn("Could not post comment:", err);
+          showToast("⚠️", "ส่งคอมเมนต์ไม่สำเร็จ", "กรุณาล็อกอินด้วยปุ่ม Google (Firebase Auth) ก่อนแสดงความคิดเห็นครับ");
+        }
+      } else {
+        state.exhibitionComments.push({ id: "loc_c_" + Date.now(), ...commentDoc });
+        renderExhibitionWall();
+      }
+    };
+
+    window.deleteExhibitionComment = async function(commentId) {
+      if (!commentId) return;
+      if (!confirm("ต้องการลบคอมเมนต์นี้หรือไม่?")) return;
+
+      state.exhibitionComments = state.exhibitionComments.filter(c => c.id !== commentId);
+      renderExhibitionWall();
+      if (state.isTestMode) {
+        saveSandboxExhibitionData();
+        return;
+      }
+      if (state.firebaseConnected && firestoreDb && firebaseAuth && firebaseAuth.currentUser) {
+        try {
+          await firestoreDb.collection("klongkae_exhibition_comments").doc(commentId).delete();
+          showToast("🗑️", "ลบคอมเมนต์แล้ว", "");
+        } catch (err) {
+          console.warn("Could not delete comment:", err);
+        }
+      }
+    };
+
     // View Switching
     function switchTab(tabName) {
       playTone("click");
@@ -5500,24 +6178,31 @@
         stats: document.getElementById("view-stats"),
         report: document.getElementById("view-report"),
         arcade: document.getElementById("view-arcade"),
-        badges: document.getElementById("view-badges")
+        badges: document.getElementById("view-badges"),
+        gallery: document.getElementById("view-gallery")
       };
       const tabs = {
         board: document.getElementById("tab-board"),
         stats: document.getElementById("tab-stats"),
         report: document.getElementById("tab-report"),
         arcade: document.getElementById("tab-arcade"),
-        badges: document.getElementById("tab-badges")
+        badges: document.getElementById("tab-badges"),
+        gallery: document.getElementById("tab-gallery")
       };
       const filtersBar = document.getElementById("board-filters");
 
       Object.keys(views).forEach(k => {
+        if (!views[k] || !tabs[k]) return;
         if (k === tabName) {
           views[k].classList.remove("hidden");
-          tabs[k].className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-sky-600 text-white shadow-sm";
+          tabs[k].className = k === "gallery"
+            ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm"
+            : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-sky-600 text-white shadow-sm";
         } else {
           views[k].classList.add("hidden");
-          tabs[k].className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-300";
+          tabs[k].className = k === "gallery"
+            ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-pink-50 text-slate-700 border border-slate-300"
+            : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-300";
         }
       });
 
@@ -5531,6 +6216,9 @@
         renderStatsView();
       } else if (tabName === "report") {
         renderReportView();
+      } else if (tabName === "gallery") {
+        loadSandboxExhibitionData();
+        renderExhibitionWall();
       } else if (tabName === "arcade") {
         resizeArcadeCanvas();
         updateArcadeHud();
@@ -5607,10 +6295,14 @@
         allCb.checked = (gradesToCheck.length === 0 && (targetUser.role || "").includes("ศึกษานิเทศก์"));
       }
 
+      state.pendingAvatarData = null;
+      const avatarFileInput = document.getElementById("profile-avatar-file");
+      if (avatarFileInput) avatarFileInput.value = "";
       const avatarImg = document.getElementById("profile-modal-avatar-img");
       const avatarFallback = document.getElementById("profile-modal-avatar-fallback");
-      if (targetUser.photoURL) {
-        avatarImg.src = targetUser.photoURL;
+      const currentAvatarSrc = getUserAvatarSrc(targetUser);
+      if (currentAvatarSrc) {
+        avatarImg.src = currentAvatarSrc;
         avatarImg.classList.remove("hidden");
         avatarFallback.classList.add("hidden");
       } else {
@@ -5635,6 +6327,10 @@
       renderCards();
       processStudioReturn();
       resizeConfetti();
+      try {
+        const bootView = new URLSearchParams(window.location.search).get("view");
+        if (bootView === "gallery") switchTab("gallery");
+      } catch (e) {}
 
       // Test Mode (Sandbox) Controls
       const btnEnterTestMode = document.getElementById("btn-enter-test-mode");
@@ -5652,6 +6348,86 @@
       document.getElementById("tab-report").addEventListener("click", () => switchTab("report"));
       document.getElementById("tab-arcade").addEventListener("click", () => switchTab("arcade"));
       document.getElementById("tab-badges").addEventListener("click", () => switchTab("badges"));
+      const tabGalleryBtn = document.getElementById("tab-gallery");
+      if (tabGalleryBtn) tabGalleryBtn.addEventListener("click", () => switchTab("gallery"));
+
+      // Exhibition Wall Controls
+      document.querySelectorAll(".gallery-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.galleryCategoryFilter = btn.dataset.gfilter || "all";
+          document.querySelectorAll(".gallery-filter-btn").forEach(b => {
+            b.className = "gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition";
+          });
+          btn.className = "gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-pink-600 text-white transition";
+          renderExhibitionWall();
+        });
+      });
+      const gallerySortEl = document.getElementById("gallery-sort-select");
+      if (gallerySortEl) {
+        gallerySortEl.addEventListener("change", () => {
+          state.gallerySort = gallerySortEl.value;
+          renderExhibitionWall();
+        });
+      }
+      const btnCopyGalleryLink = document.getElementById("btn-copy-gallery-link");
+      if (btnCopyGalleryLink) {
+        btnCopyGalleryLink.addEventListener("click", () => {
+          const sess = state.currentSession || defaultWorkshopSessions[0];
+          const u = new URL(window.location.href);
+          u.search = "";
+          u.searchParams.set("view", "gallery");
+          if (sess && sess.id) u.searchParams.set("room", sess.id);
+          if (state.isTestMode) u.searchParams.set("test", "1");
+          const shareUrl = u.toString();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl);
+          }
+          playTone("success");
+          showToast("🔗", "คัดลอกลิงก์นิทรรศการแล้ว!", "ส่งให้ ผอ. / ผู้ปกครอง / ศน. เปิดชมผลงานได้เลย");
+        });
+      }
+
+      // Avatar Upload & Reset to Google Photo
+      const profileAvatarFile = document.getElementById("profile-avatar-file");
+      if (profileAvatarFile) {
+        profileAvatarFile.addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const compressed = await compressAvatarFile(file, 160);
+            state.pendingAvatarData = compressed;
+            const img = document.getElementById("profile-modal-avatar-img");
+            const fb = document.getElementById("profile-modal-avatar-fallback");
+            if (img && fb) {
+              img.src = compressed;
+              img.classList.remove("hidden");
+              fb.classList.add("hidden");
+            }
+            showToast("📷", "เตรียมรูปถ่ายเรียบร้อยแล้ว", "กดปุ่ม 'บันทึกข้อมูลโพรไฟล์' เพื่อใช้งานจริง");
+          } catch (err) {
+            showToast("⚠️", "แนบรูปไม่สำเร็จ", err.message || "กรุณาลองเลือกรูปอื่น");
+          }
+        });
+      }
+      const btnUseGoogleAvatar = document.getElementById("btn-use-google-avatar");
+      if (btnUseGoogleAvatar) {
+        btnUseGoogleAvatar.addEventListener("click", () => {
+          state.pendingAvatarData = "";
+          const targetUid = document.getElementById("profile-target-uid").value;
+          const targetObj = (state.user && state.user.uid === targetUid) ? state.user : state.allTeachers.find(t => t.uid === targetUid);
+          const img = document.getElementById("profile-modal-avatar-img");
+          const fb = document.getElementById("profile-modal-avatar-fallback");
+          if (targetObj && targetObj.photoURL) {
+            img.src = targetObj.photoURL;
+            img.classList.remove("hidden");
+            fb.classList.add("hidden");
+          } else {
+            img.classList.add("hidden");
+            fb.classList.remove("hidden");
+          }
+          showToast("🔄", "สลับกลับไปใช้รูปจากบัญชีอีเมลแล้ว", "กดปุ่ม 'บันทึกข้อมูลโพรไฟล์' เพื่อยืนยัน");
+        });
+      }
 
       // Login, Profile & Firebase Modals
       const loginModal = document.getElementById("login-modal");
@@ -5709,6 +6485,11 @@
           sessionDate: activeSessionDate,
           updatedAt: nowStr
         };
+        if (state.pendingAvatarData !== null) {
+          updatePayload.avatarData = state.pendingAvatarData;
+          if (isSelf) state.user.avatarData = state.pendingAvatarData;
+          state.pendingAvatarData = null;
+        }
 
         // Update in state.allTeachers immediately
         const idx = state.allTeachers.findIndex(t => t.uid === targetUid);
@@ -5737,6 +6518,9 @@
         renderStatsView();
         renderReportView();
         renderCards();
+        if (!document.getElementById("view-gallery").classList.contains("hidden")) {
+          renderExhibitionWall();
+        }
         closeProfileModal();
         playTone("success");
         showToast("✅", "อัปเดตโพรไฟล์สำเร็จ!", `บันทึกข้อมูล "${newName}" เรียบร้อยแล้ว`);
@@ -5808,12 +6592,14 @@
               const finalGrades = (existing && Array.isArray(existing.grades)) ? existing.grades : [];
               const finalSchool = (existing && existing.school) || "สถานศึกษา / หน่วยงานที่เข้าร่วมการอบรม";
               const finalPhoto = (existing && existing.photoURL) || gUser.photoURL || "";
+              const finalAvatarData = (existing && typeof existing.avatarData === "string") ? existing.avatarData : "";
 
               state.user = {
                 uid: gUser.uid,
                 name: finalName,
                 email: gUser.email || "",
                 photoURL: finalPhoto,
+              avatarData: finalAvatarData,
                 grades: finalGrades,
                 role: finalRole,
                 school: finalSchool,

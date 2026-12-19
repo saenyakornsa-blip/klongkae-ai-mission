@@ -18,6 +18,7 @@ service cloud.firestore {
     //   - name: string (required on owner create, 1..200 chars)
     //   - email: string (optional, empty or valid email, <= 320 chars)
     //   - photoURL: string (optional, empty or http(s) URL, <= 2048 chars)
+    //   - avatarData: string (optional, empty or base64 data:image/(jpeg|jpg|png|webp), <= 60000 chars)
     //   - grades: list (optional, max 20 grade strings)
     //   - role: string (optional, <= 200 chars)
     //   - school: string (optional, <= 300 chars)
@@ -47,6 +48,31 @@ service cloud.firestore {
     //   - isActive: bool (optional)
     //   - createdAt: string (<= 64 chars) or timestamp (optional)
     //   - updatedAt: string (<= 64 chars) or timestamp (optional)
+    //
+    // Collection: klongkae_exhibition_reactions
+    // Document ID: {itemKey}_{uid} (deterministic per user per exhibition item, <= 350 chars)
+    //   - itemKey: string (required, 1..200 chars, immutable)
+    //   - sessionId: string (required, 1..64 chars, immutable)
+    //   - teacherUid: string (required, 1..128 chars, immutable)
+    //   - missionId: string (required, 1..32 chars, immutable)
+    //   - uid: string (required, 1..128 chars, must equal request.auth.uid, immutable)
+    //   - liked: bool (required)
+    //   - stars: int (required, 0..5)
+    //   - updatedAt: string (<= 64 chars) or timestamp (optional)
+    //
+    // Collection: klongkae_exhibition_comments
+    // Document ID: {commentId} (append-only; updates denied)
+    //   - itemKey: string (required, 1..200 chars)
+    //   - sessionId: string (required, 1..64 chars)
+    //   - teacherUid: string (optional, 1..128 chars)
+    //   - missionId: string (optional, 1..32 chars)
+    //   - uid: string (required, 1..128 chars, must equal request.auth.uid)
+    //   - authorName: string (required, 1..120 chars)
+    //   - authorSchool: string (optional, <= 200 chars)
+    //   - authorPhoto: string (optional, empty or http(s) URL, <= 2048 chars)
+    //   - authorAvatarData: string (optional, empty or base64 data:image/(jpeg|jpg|png|webp), <= 60000 chars)
+    //   - text: string (required, 1..300 chars)
+    //   - createdAt: string (<= 64 chars) or timestamp (optional)
     //
     // ===============================================================
 
@@ -113,6 +139,12 @@ service cloud.firestore {
         && (url == "" || url.matches("^https?://.*"));
     }
 
+    function isValidAvatarData(val) {
+      return val is string
+        && val.size() <= 60000
+        && (val == "" || val.matches("^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$"));
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
@@ -143,7 +175,7 @@ service cloud.firestore {
 
     function isValidTeacherData(data) {
       return hasOnlyAllowedFields([
-          'uid', 'name', 'email', 'photoURL', 'grades', 'role', 'school',
+          'uid', 'name', 'email', 'photoURL', 'avatarData', 'grades', 'role', 'school',
           'completed', 'quizSolved', 'notes',
           'arcadeBonusXp', 'arcadeHighScore', 'arcadeMaxLevel', 'arcadePlays', 'arcadeLastPlayed',
           'updatedAt', 'sessionId', 'sessionDate',
@@ -153,6 +185,7 @@ service cloud.firestore {
         && (!('name' in data) || (data.name is string && data.name.size() > 0 && data.name.size() <= 200))
         && (!('email' in data) || isValidEmail(data.email))
         && (!('photoURL' in data) || isValidUrl(data.photoURL))
+        && (!('avatarData' in data) || isValidAvatarData(data.avatarData))
         && (!('grades' in data) || (data.grades is list && data.grades.size() <= 20 && (data.grades.size() == 0 || (data.grades[0] is string && data.grades[0].size() <= 64))))
         && (!('role' in data) || (data.role is string && data.role.size() <= 200))
         && (!('school' in data) || (data.school is string && data.school.size() <= 300))
@@ -169,6 +202,45 @@ service cloud.firestore {
         && (!('sessionDate' in data) || (data.sessionDate is string && data.sessionDate.size() <= 64))
         && (!('accountStatus' in data) || data.accountStatus in ['active', 'suspended'])
         && (!('accountRole' in data) || data.accountRole in ['teacher', 'admin']);
+    }
+
+    function isValidExhibitionReaction(data) {
+      return hasOnlyAllowedFields([
+          'itemKey', 'sessionId', 'teacherUid', 'missionId',
+          'uid', 'liked', 'stars', 'updatedAt'
+        ])
+        && hasRequiredFields([
+          'itemKey', 'sessionId', 'teacherUid', 'missionId',
+          'uid', 'liked', 'stars'
+        ])
+        && data.itemKey is string && data.itemKey.size() >= 1 && data.itemKey.size() <= 200
+        && data.sessionId is string && data.sessionId.size() >= 1 && data.sessionId.size() <= 64
+        && data.teacherUid is string && data.teacherUid.size() >= 1 && data.teacherUid.size() <= 128
+        && data.missionId is string && data.missionId.size() >= 1 && data.missionId.size() <= 32
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.liked is bool
+        && data.stars is int && data.stars >= 0 && data.stars <= 5
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64) || data.updatedAt is timestamp);
+    }
+
+    function isValidExhibitionComment(data) {
+      return hasOnlyAllowedFields([
+          'itemKey', 'sessionId', 'teacherUid', 'missionId',
+          'uid', 'authorName', 'authorSchool', 'authorPhoto', 'authorAvatarData',
+          'text', 'createdAt'
+        ])
+        && hasRequiredFields(['itemKey', 'sessionId', 'uid', 'authorName', 'text'])
+        && data.itemKey is string && data.itemKey.size() >= 1 && data.itemKey.size() <= 200
+        && data.sessionId is string && data.sessionId.size() >= 1 && data.sessionId.size() <= 64
+        && (!('teacherUid' in data) || (data.teacherUid is string && data.teacherUid.size() >= 1 && data.teacherUid.size() <= 128))
+        && (!('missionId' in data) || (data.missionId is string && data.missionId.size() >= 1 && data.missionId.size() <= 32))
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
+        && (!('authorSchool' in data) || (data.authorSchool is string && data.authorSchool.size() <= 200))
+        && (!('authorPhoto' in data) || isValidUrl(data.authorPhoto))
+        && (!('authorAvatarData' in data) || isValidAvatarData(data.authorAvatarData))
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 300
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64) || data.createdAt is timestamp);
     }
 
     // ===============================================================
@@ -220,7 +292,46 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 4. Explicit Default Deny for all other collections and subcollections
+    // 4. Online Exhibition Reactions (Likes & Star Ratings)
+    //    Public read for gallery/share links (?view=gallery).
+    //    Deterministic doc ID {itemKey}_{uid} enforces one reaction doc per user per item.
+    match /klongkae_exhibition_reactions/{reactionId} {
+      allow read: if true;
+
+      allow create: if isAuthenticated()
+        && isValidExhibitionReaction(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && reactionId.size() <= 350
+        && reactionId == request.resource.data.itemKey + '_' + request.auth.uid;
+
+      allow update: if isAuthenticated()
+        && isValidExhibitionReaction(request.resource.data)
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == resource.data.uid
+        && reactionId == request.resource.data.itemKey + '_' + request.auth.uid
+        && areImmutableFieldsUnchanged(['uid', 'itemKey', 'sessionId', 'teacherUid', 'missionId']);
+
+      allow delete: if isAuthenticated()
+        && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // 5. Online Exhibition Comments (Append-only short comments)
+    //    Public read for gallery/share links (?view=gallery).
+    //    Updates denied to prevent post-hoc impersonation or tampering.
+    match /klongkae_exhibition_comments/{commentId} {
+      allow read: if true;
+
+      allow create: if isAuthenticated()
+        && isValidExhibitionComment(request.resource.data)
+        && request.resource.data.uid == request.auth.uid;
+
+      allow update: if false;
+
+      allow delete: if isAuthenticated()
+        && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // 6. Explicit Default Deny for all other collections and subcollections
     match /{document=**} {
       allow read, write: if false;
     }
