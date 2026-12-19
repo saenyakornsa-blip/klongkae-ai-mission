@@ -160,7 +160,7 @@
             <span id="dashboard-school-badge">สถานที่จัด: โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย)</span>
             <span class="text-sky-300">•</span>
             <span>📅</span>
-            <span id="dashboard-session-date-badge">30 ต.ค. 2569</span>
+            <span id="dashboard-session-date-badge">21 ธ.ค. 2569</span>
             <span class="text-sky-300">•</span>
             <span class="font-mono bg-sky-200/80 text-sky-900 px-1.5 py-0.2 rounded text-[11px]" id="dashboard-session-code-badge">รหัสห้อง: KK-2569</span>
             <span id="dashboard-session-lock-badge" class="hidden text-[10px] bg-rose-100 text-rose-800 border border-rose-300 px-2 py-0.5 rounded-full font-bold">🔒 ปิดรับผู้เข้าใหม่</span>
@@ -178,7 +178,7 @@
             </span>
           </h1>
           <p class="text-slate-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
-            ภารกิจกู้ชีพครูไทย &amp; ผู้นำวิชาการ (เช้า 10 สถานการณ์ • สาย Canva 1 • บ่าย 5 • ผอ. 2) • เลือกการ์ดที่ตรงกับปัญหาจริงแล้วใช้อาวุธ <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-semibold border border-amber-300 whitespace-nowrap">AI-Prompt ครูไทย</span> พิชิตปัญหา!
+            ภารกิจกู้ชีพครูไทย &amp; ผู้นำวิชาการ (เช้า 10 สถานการณ์ • สาย Canva 1 • บ่าย 5 • ผอ. 2) • เลือกการ์ดที่ตรงกับปัญหาจริงแล้วใช้อาวุธ <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-semibold border border-amber-300 whitespace-nowrap">AI-Prompt Studio</span> พิชิตปัญหา!
           </p>
         </div>
 
@@ -385,14 +385,14 @@
           <p id="kpi-avg-missions" class="text-xs text-slate-600 mt-1">เฉลี่ย 0.0 ภารกิจ / คน</p>
         </div>
         <div class="bg-amber-50/90 border border-amber-200 rounded-2xl p-4">
-          <p class="text-xs font-bold text-amber-800">⭐ คะแนน XP สะสมทั้งโรงเรียน</p>
+          <p class="text-xs font-bold text-amber-800">⭐ คะแนน XP สะสมรวมในกลุ่ม</p>
           <p id="kpi-total-xp" class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">0 XP</p>
           <p id="kpi-quiz-rate" class="text-xs text-slate-600 mt-1">ผ่านมินิเกมวางแผน 0 ครั้ง</p>
         </div>
         <div class="bg-purple-50/90 border border-purple-200 rounded-2xl p-4">
           <p class="text-xs font-bold text-purple-800">🏆 ภารกิจยอดนิยมสูงสุด</p>
-          <p id="kpi-top-mission" class="text-base sm:text-lg font-extrabold text-slate-800 mt-1 truncate">ภารกิจ #06</p>
-          <p id="kpi-top-mission-count" class="text-xs text-slate-600 mt-1">พิชิตแล้ว 0 คน</p>
+          <p id="kpi-top-mission" class="text-base sm:text-lg font-extrabold text-slate-800 mt-1 truncate">-</p>
+          <p id="kpi-top-mission-count" class="text-xs text-slate-600 mt-1">ยังไม่มีผู้พิชิต</p>
         </div>
       </div>
 
@@ -429,13 +429,14 @@
         </div>
         <table class="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
-            <tr class="bg-sky-50 text-sky-900 border-b border-sky-200">
+            <tr class="bg-sky-50 text-sky-900 border-b border-sky-200 whitespace-nowrap">
               <th class="py-2.5 px-3 font-bold rounded-tl-xl">อันดับ</th>
               <th class="py-2.5 px-3 font-bold">ชื่อ-สกุล / บัญชี Gmail</th>
               <th class="py-2.5 px-3 font-bold">ระดับชั้น / ตำแหน่ง</th>
               <th class="py-2.5 px-3 font-bold text-center">ช่วงเช้า (≥1)</th>
               <th class="py-2.5 px-3 font-bold text-center">ช่วงสาย (1)</th>
               <th class="py-2.5 px-3 font-bold text-center">ช่วงบ่าย (≥1)</th>
+              <th class="py-2.5 px-3 font-bold text-center">ผอ. (2)</th>
               <th class="py-2.5 px-3 font-bold text-center">ผ่านเกณฑ์ / รวม</th>
               <th id="th-xp-col" class="py-2.5 px-3 font-bold text-right rounded-tr-xl">คะแนน XP</th>
               <th id="th-admin-actions" class="py-2.5 px-3 font-bold text-center rounded-tr-xl hidden">จัดการ (Admin)</th>
@@ -720,13 +721,13 @@
 
       <!-- Level Progression Roadmap Indicator -->
       <div class="mb-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span class="font-bold text-slate-700">ลำดับความยาก:</span>
-          <span class="px-2 py-0.5 rounded-md font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">1. ง่าย (0-199)</span>
+          <span class="px-2 py-0.5 rounded-md font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">1. ง่าย (0-199)</span>
           <span>➔</span>
-          <span class="px-2 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800 border border-amber-200">2. ปานกลาง (200-499)</span>
+          <span class="px-2 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap">2. ปานกลาง (200-499)</span>
           <span>➔</span>
-          <span class="px-2 py-0.5 rounded-md font-bold bg-rose-100 text-rose-800 border border-rose-200">3. ยาก (500+)</span>
+          <span class="px-2 py-0.5 rounded-md font-bold bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap">3. ยาก (500+)</span>
         </div>
         <div id="arcade-combo-text" class="font-extrabold text-amber-600">
           ⚡ เก็บต่อเนื่องสะสม Combo & โบนัส XP
@@ -734,7 +735,7 @@
       </div>
 
       <!-- Canvas Container -->
-      <div id="arcade-container" class="relative w-full h-88 sm:h-[400px] rounded-2xl overflow-hidden border-2 border-teal-300 shadow-sm bg-gradient-to-b from-sky-50 via-amber-50 to-emerald-50">
+      <div id="arcade-container" class="relative w-full h-[340px] sm:h-[400px] rounded-2xl overflow-hidden border-2 border-teal-300 shadow-sm bg-gradient-to-b from-sky-50 via-amber-50 to-emerald-50">
         <canvas id="arcade-canvas" class="w-full h-full block cursor-ew-resize"></canvas>
       </div>
 
@@ -797,9 +798,9 @@
             🏅 สมุดสะสมความสำเร็จ
           </span>
           <h2 class="text-xl font-bold text-slate-800 mt-1">เหรียญตราและสรุปภารกิจกู้ชีพครูไทย</h2>
-          <p class="text-xs sm:text-sm text-slate-600">สะสมเหรียญตราจากการพิชิตภารกิจทั้ง 3 ช่วงเวลา พร้อมคัดลอกสรุปผลการอบรม</p>
+          <p class="text-xs sm:text-sm text-slate-600">สะสมเหรียญตราจากการพิชิตภารกิจทั้ง 3 ช่วงเวลาหลัก (หรือสายผู้บริหาร E01–E02) พร้อมคัดลอกสรุปผลการอบรม</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button id="btn-copy-summary" type="button" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-sm">
             📋 คัดลอกสรุปภารกิจที่พิชิต
           </button>
@@ -968,8 +969,8 @@
   </div>
 
   <!-- Modal: Gmail Login (Supports Real Firebase Google Auth + Instant Gmail Sign-in for Sandbox/Workshop) -->
-  <div id="login-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="bg-white border-2 border-sky-300 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+  <div id="login-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border-2 border-sky-300 rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl relative">
       <button id="btn-close-login-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold flex items-center justify-center">&times;</button>
 
       <div class="text-center mb-4">
@@ -1264,8 +1265,8 @@
   </div>
 
   <!-- Modal: Firebase Free Tier Setup & Configuration -->
-  <div id="firebase-config-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="bg-white border-2 border-teal-300 rounded-3xl max-w-xl w-full p-6 shadow-2xl relative my-8">
+  <div id="firebase-config-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="bg-white border-2 border-teal-300 rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl relative">
       <button id="btn-close-firebase-modal" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 font-bold flex items-center justify-center">&times;</button>
 
       <div class="flex items-center gap-2.5 mb-3">
@@ -1436,19 +1437,19 @@
               โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย)
             </h4>
             <p id="active-session-meta-text" class="text-xs text-slate-600 mt-0.5">
-              📅 วันที่ 30 ตุลาคม 2569 • 🏫 โรงเรียนในกลุ่ม: โรงเรียนบ้านคลองแค, โรงเรียนบ้านหนองบัว, โรงเรียนบ้านท่าลาด
+              📅 วันที่ 21 ธันวาคม 2569 • 🏫 โรงเรียนในกลุ่ม: โรงเรียนบ้านคลองแค, โรงเรียนบ้านโนนเต็ง
             </p>
           </div>
           <div class="flex items-center gap-2 flex-wrap shrink-0">
-            <button id="btn-toggle-session-lock" type="button" onclick="toggleWorkshopLock()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5" title="เปิดหรือปิดรับผู้เข้าร่วมใหม่ในห้องนี้">
+            <button id="btn-toggle-session-lock" type="button" onclick="toggleWorkshopLock()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl shadow-2xs transition flex items-center gap-1.5 whitespace-nowrap" title="เปิดหรือปิดรับผู้เข้าร่วมใหม่ในห้องนี้">
               <span id="btn-toggle-lock-icon">🔓</span>
               <span id="btn-toggle-lock-text">เปิดรับผู้เข้าใหม่</span>
             </button>
-            <button id="btn-project-active-qr" type="button" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+            <button id="btn-project-active-qr" type="button" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
               <span>📺</span>
               <span>ฉายจอ QR & รหัสห้อง</span>
             </button>
-            <button id="btn-copy-active-room-link" type="button" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1 shadow-2xs">
+            <button id="btn-copy-active-room-link" type="button" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1 shadow-2xs whitespace-nowrap">
               <span>📋</span>
               <span>คัดลอกลิงก์ห้อง</span>
             </button>
@@ -1572,8 +1573,8 @@
   </div>
 
   <!-- Modal: QR Code & Room Projector Modal (ฉายจอโปรเจกเตอร์) -->
-  <div id="qr-projector-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 overflow-y-auto no-print">
-    <div class="relative bg-white w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl text-center border-4 border-emerald-400">
+  <div id="qr-projector-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="relative bg-white w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-3xl p-5 sm:p-7 shadow-2xl text-center border-4 border-emerald-400">
       <button id="btn-close-qr-projector" type="button" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 text-xl font-bold flex items-center justify-center transition">&times;</button>
       
       <div class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-3 py-1 rounded-full mb-3">
@@ -1585,7 +1586,7 @@
         โรงเรียนบ้านคลองแค (ศูนย์แม่ข่าย)
       </h2>
       <p id="projector-date-text" class="text-xs sm:text-sm text-slate-600 mt-1 font-semibold">
-        วันที่ 30 ตุลาคม 2569
+        วันที่ 21 ธันวาคม 2569
       </p>
 
       <!-- Big QR Code Image -->
@@ -2698,12 +2699,13 @@
 
       container.innerHTML = allSchoolsOption.map(sch => {
         const isSelected = currentFilter === sch;
-        const label = sch === "all" ? "ทุกโรงเรียนในรอบนี้" : `🏫 ${sch}`;
+        const label = sch === "all" ? "ทุกโรงเรียนในรอบนี้" : `🏫 ${escapeHtml(sch)}`;
+        const safeSchAttr = escapeHtml(sch);
         const activeClass = isSelected
           ? "bg-sky-600 text-white font-bold shadow-2xs"
           : "bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium";
         return `
-          <button type="button" onclick="setStatsSchoolFilter('${sch}')" class="text-xs px-2.5 py-1 rounded-lg transition ${activeClass}">
+          <button type="button" data-school="${safeSchAttr}" onclick="setStatsSchoolFilter(this.dataset.school)" class="text-xs px-2.5 py-1 rounded-lg transition whitespace-nowrap ${activeClass}">
             ${label}
           </button>
         `;
@@ -3139,20 +3141,20 @@
                 ${avatarThumb}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-slate-800">${t.name}</span>
+                    <span class="font-bold text-slate-800">${escapeHtml(t.name)}</span>
                     ${isUserAdmin ? '<span class="text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.2 rounded font-bold">Admin</span><span class="text-[9px] bg-slate-100 text-slate-500 border border-slate-200 px-1.5 py-0.2 rounded font-semibold">ไม่นับรวมสถิติ</span>' : ''}
                     ${isSelf ? '<span class="text-[10px] bg-sky-100 text-sky-800 px-1.5 py-0.2 rounded font-bold">คุณ</span>' : ''}
                   </div>
-                  <p class="text-xs text-slate-500 truncate mt-0.5 font-mono">${t.email}</p>
+                  <p class="text-xs text-slate-500 truncate mt-0.5 font-mono">${escapeHtml(t.email)}</p>
                 </div>
               </div>
             </td>
             <td class="py-3 px-3 text-xs">
               <div class="space-y-0.5">
                 <span class="inline-block bg-sky-50 text-sky-900 border border-sky-200 text-[10px] font-semibold px-2 py-0.2 rounded-md">
-                  ${formatTeacherRole(t)}
+                  ${escapeHtml(formatTeacherRole(t))}
                 </span>
-                <p class="text-[11px] text-slate-500 truncate">${t.school || "โรงเรียนบ้านคลองแค"}</p>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(t.school || "ไม่ระบุสถานศึกษา")}</p>
               </div>
             </td>
             <td class="py-3 px-3 text-center">
@@ -4047,7 +4049,7 @@
               state.quizSolved[id] = true;
               saveState();
               renderCards();
-              showToast("💡", "โบนัสกลยุทธ์ +50 XP!", `วางแผนภารกิจ #${id} สำเร็จ`);
+              showToast("💡", "โบนัสกลยุทธ์ +50 XP!", `วางแผนภารกิจ #${displayCode} สำเร็จ`);
             }
           } else {
             playTone("wrong");
@@ -4224,15 +4226,15 @@
       enrichedTeachers.sort((a, b) => b.xp - a.xp);
 
       // Find top mission
-      let topMissionId = "06";
-      let topMissionMax = -1;
+      let topMissionId = null;
+      let topMissionMax = 0;
       cards.forEach(c => {
         if (missionCounts[c.id] > topMissionMax) {
           topMissionMax = missionCounts[c.id];
           topMissionId = c.id;
         }
       });
-      const topCard = cards.find(c => c.id === topMissionId);
+      const topCard = topMissionId ? cards.find(c => c.id === topMissionId) : null;
 
       // Update KPI Cards
       document.getElementById("kpi-total-teachers").innerText = `${totalTeachers} คน`;
@@ -4249,8 +4251,8 @@
       document.getElementById("kpi-total-xp").innerText = `${totalXpAll.toLocaleString()} XP`;
       document.getElementById("kpi-quiz-rate").innerText = `ผ่านมินิเกมวางแผนสะสม ${totalQuizzesAll} ครั้ง`;
 
-      document.getElementById("kpi-top-mission").innerText = topCard ? `#${topCard.id} ${topCard.badge}` : "ภารกิจ #06";
-      document.getElementById("kpi-top-mission-count").innerText = `มีครูพิชิตแล้ว ${Math.max(0, topMissionMax)} คน`;
+      document.getElementById("kpi-top-mission").innerText = topCard ? `#${topCard.code || topCard.id} ${topCard.badge}` : "-";
+      document.getElementById("kpi-top-mission-count").innerText = topCard ? `มีครูพิชิตแล้ว ${topMissionMax} คน` : "ยังไม่มีผู้พิชิต";
 
       // Render Leaderboard Table
       const tbody = document.getElementById("stats-leaderboard-tbody");
@@ -4260,7 +4262,7 @@
       if (enrichedTeachers.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="${isAdmin ? 9 : 8}" class="py-8 text-center text-slate-400">
+            <td colspan="${isAdmin ? 10 : 9}" class="py-8 text-center text-slate-400">
               <p class="text-2xl mb-1">📋</p>
               <p class="text-sm font-medium">ยังไม่มีข้อมูลคุณครูในระบบ</p>
               <p class="text-xs text-slate-400 mt-0.5">ล็อกอินด้วยบัญชี Gmail เพื่อเริ่มพิชิตภารกิจและแสดงสถิติที่นี่</p>
@@ -4270,17 +4272,11 @@
       } else {
         tbody.innerHTML = enrichedTeachers.map((t, idx) => {
           const rankBadge = idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : `${idx + 1}`;
-          const adminTd = isAdmin ? `
-            <td class="py-3 px-3 text-center">
-              <button type="button" onclick="deleteTeacherRecord('${t.uid}', '${(t.name || "").replace(/'/g, "\\'")}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="ลบข้อมูลของครูท่านนี้">
-                <span>🗑️</span>
-                <span>ลบ</span>
-              </button>
-            </td>
-          ` : "";
+          const safeNameAttr = escapeHtml(t.name || "");
+          const safeUidAttr = escapeHtml(t.uid || "");
           const isSelf = state.user && (state.user.uid === t.uid || state.user.email === t.email);
           const editSelfBtn = (isSelf && !isAdmin) ? `
-            <button type="button" onclick="openProfileModal('${t.uid}')" class="text-[10px] bg-sky-100 hover:bg-sky-200 text-sky-700 px-1.5 py-0.5 rounded-md font-bold transition ml-1 inline-flex items-center gap-0.5" title="แก้ไขระดับชั้น/ตำแหน่ง">
+            <button type="button" data-uid="${safeUidAttr}" onclick="openProfileModal(this.dataset.uid)" class="text-[10px] bg-sky-100 hover:bg-sky-200 text-sky-700 px-1.5 py-0.5 rounded-md font-bold transition ml-1 inline-flex items-center gap-0.5 whitespace-nowrap" title="แก้ไขระดับชั้น/ตำแหน่ง">
               <span>✏️</span><span>แก้</span>
             </button>
           ` : "";
@@ -4288,14 +4284,14 @@
           const adminButtons = isAdmin ? `
             <td class="py-3 px-3 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="openProfileModal('${t.uid}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="แก้ไขข้อมูลโพรไฟล์">
+                <button type="button" data-uid="${safeUidAttr}" onclick="openProfileModal(this.dataset.uid)" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="แก้ไขข้อมูลโพรไฟล์">
                   <span>✏️</span><span>แก้</span>
                 </button>
-                <button type="button" onclick="resetTeacherProgress('${t.uid}', '${(t.name || "").replace(/'/g, "\\'")}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="รีเซ็ตคะแนนและภารกิจเป็น 0">
+                <button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="resetTeacherProgress(this.dataset.uid, this.dataset.name)" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="รีเซ็ตคะแนนและภารกิจเป็น 0">
                   <span>🔄</span><span>รีเซ็ต</span>
                 </button>
                 ${!isSelf ? `
-                  <button type="button" onclick="deleteTeacherRecord('${t.uid}', '${(t.name || "").replace(/'/g, "\\'")}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="ลบข้อมูลของครูท่านนี้">
+                  <button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="deleteTeacherRecord(this.dataset.uid, this.dataset.name)" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="ลบข้อมูลของครูท่านนี้">
                     <span>🗑️</span><span>ลบ</span>
                   </button>
                 ` : `
@@ -4306,22 +4302,22 @@
           ` : "";
 
           const avatarThumbnail = getUserAvatarSrc(t) ? `
-            <img src="${getUserAvatarSrc(t)}" alt="${escapeHtml(t.name)}" class="w-8 h-8 rounded-full object-cover border border-sky-300 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
+            <img src="${getUserAvatarSrc(t)}" alt="${safeNameAttr}" class="w-8 h-8 rounded-full object-cover border border-sky-300 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
           ` : `
             <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-teal-500 text-white font-bold flex items-center justify-center text-xs flex-shrink-0 shadow-2xs">
-              ${(t.name || "ครู").charAt(0)}
+              ${escapeHtml((t.name || "ครู").charAt(0))}
             </div>
           `;
 
           return `
             <tr class="hover:bg-sky-50/60 transition ${isSelf ? "bg-sky-50/40" : ""}">
-              <td class="py-3 px-3 font-bold text-slate-700">${rankBadge}</td>
+              <td class="py-3 px-3 font-bold text-slate-700 whitespace-nowrap">${rankBadge}</td>
               <td class="py-3 px-3">
                 <div class="flex items-center gap-2.5">
                   ${avatarThumbnail}
                   <div class="min-w-0">
-                    <p class="font-bold text-slate-800 truncate">${t.name}</p>
-                    <p class="text-xs text-slate-500 truncate">${t.email}</p>
+                    <p class="font-bold text-slate-800 truncate">${safeNameAttr}</p>
+                    <p class="text-xs text-slate-500 truncate">${escapeHtml(t.email)}</p>
                   </div>
                 </div>
               </td>
@@ -4329,23 +4325,24 @@
                 <div class="inline-flex flex-col gap-0.5">
                   <div class="inline-flex items-center gap-1 flex-wrap">
                     <span class="inline-block bg-sky-50 text-sky-900 border border-sky-200 font-medium px-2 py-0.5 rounded-md">
-                      ${formatTeacherRole(t)}
+                      ${escapeHtml(formatTeacherRole(t))}
                     </span>
                     ${editSelfBtn}
                   </div>
-                  ${t.school ? `<span class="text-[10px] text-slate-400 truncate max-w-[170px]">${t.school}</span>` : ""}
+                  ${t.school ? `<span class="text-[10px] text-slate-400 truncate max-w-[170px]">${escapeHtml(t.school)}</span>` : ""}
                 </div>
               </td>
-              <td class="py-3 px-3 text-center font-semibold ${t.mDone >= 1 ? 'text-emerald-700' : 'text-amber-800'}">${t.mDone >= 1 ? `✅ ${t.mDone}` : '0'}</td>
-              <td class="py-3 px-3 text-center font-semibold ${t.sDone >= 1 ? 'text-emerald-700' : 'text-pink-800'}">${t.sDone >= 1 ? '✅ 1/1' : '0/1'}</td>
-              <td class="py-3 px-3 text-center font-semibold ${t.aDone >= 1 ? 'text-emerald-700' : 'text-sky-800'}">${t.aDone >= 1 ? `✅ ${t.aDone}` : '0'}</td>
-              <td class="py-3 px-3 text-center">
+              <td class="py-3 px-3 text-center font-semibold whitespace-nowrap ${t.mDone >= 1 ? 'text-emerald-700' : 'text-amber-800'}">${t.mDone >= 1 ? `✅ ${t.mDone}` : '0'}</td>
+              <td class="py-3 px-3 text-center font-semibold whitespace-nowrap ${t.sDone >= 1 ? 'text-emerald-700' : 'text-pink-800'}">${t.sDone >= 1 ? '✅ 1/1' : '0/1'}</td>
+              <td class="py-3 px-3 text-center font-semibold whitespace-nowrap ${t.aDone >= 1 ? 'text-emerald-700' : 'text-sky-800'}">${t.aDone >= 1 ? `✅ ${t.aDone}` : '0'}</td>
+              <td class="py-3 px-3 text-center font-semibold whitespace-nowrap ${t.eDone >= 1 ? 'text-purple-700' : 'text-slate-400'}">${t.eDone >= 1 ? `🏛️ ${t.eDone}/2` : '0/2'}</td>
+              <td class="py-3 px-3 text-center whitespace-nowrap">
                 ${t.eDone > 0 && t.stagesPassed === 0
-                  ? `<span class="bg-purple-100 text-purple-800 border border-purple-300 text-xs font-bold px-2.5 py-0.5 rounded-full">🏛️ ผอ. ${t.eDone}/2</span>`
-                  : `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full">${t.stagesPassed}/3 ช่วง (${t.totalDone} ใบ)</span>`
+                  ? `<span class="bg-purple-100 text-purple-800 border border-purple-300 text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">🏛️ ผอ. ${t.eDone}/2</span>`
+                  : `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">${t.stagesPassed}/3 ช่วง (${t.totalDone} ใบ)</span>`
                 }
               </td>
-              <td class="py-3 px-3 text-right font-extrabold text-teal-700">${t.xp.toLocaleString()} XP</td>
+              <td class="py-3 px-3 text-right font-extrabold text-teal-700 whitespace-nowrap">${t.xp.toLocaleString()} XP</td>
               ${adminButtons}
             </tr>
           `;
@@ -4357,7 +4354,8 @@
         const barCanvas = document.getElementById("chart-missions-bar");
         const doughnutCanvas = document.getElementById("chart-sessions-doughnut");
         if (barCanvas && doughnutCanvas) {
-          const labels = cards.map(c => `#${c.code || c.id} ${c.badge}`);
+          const labels = cards.map(c => `#${c.code || c.id}`);
+          const fullLabels = cards.map(c => `#${c.code || c.id} ${c.badge}`);
           const dataVals = cards.map(c => missionCounts[c.id]);
 
           if (barChartInstance) barChartInstance.destroy();
@@ -4375,16 +4373,32 @@
                   "#fdba74", "#d8b4fe", "#2dd4bf", "#818cf8", "#34d399",
                   "#f59e0b", "#a855f7"
                 ],
-                borderRadius: 8
+                borderRadius: 6
               }]
             },
             options: {
               responsive: true,
               maintainAspectRatio: false,
               plugins: {
-                legend: { display: false }
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    title: (items) => {
+                      const i = items[0] ? items[0].dataIndex : 0;
+                      return fullLabels[i] || "";
+                    }
+                  }
+                }
               },
               scales: {
+                x: {
+                  ticks: {
+                    autoSkip: false,
+                    maxRotation: 45,
+                    minRotation: 0,
+                    font: { size: 10, weight: "bold" }
+                  }
+                },
                 y: {
                   beginAtZero: true,
                   ticks: { stepSize: 1 }
@@ -4621,7 +4635,8 @@
       const rows = [
         ["รหัสผู้ใช้งาน", "ชื่อ-นามสกุล", "บัญชี Gmail", "ระดับชั้นที่สอน", "กลุ่มสาระ/ตำแหน่ง", "โรงเรียน/หน่วยงาน", "ช่วงเช้า (10 ข้อ)", "ช่วงสาย (1 ข้อ)", "ช่วงบ่าย (5 ข้อ)", "สายผู้บริหาร (2 ข้อ)", "รวมภารกิจที่พิชิต", "คะแนน XP", "เวลาอัปเดตล่าสุด"]
       ];
-      const exportTeachers = getParticipantTeachers();
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const exportTeachers = getParticipantTeachers(sess.id, state.reportSchoolFilter || "all");
       exportTeachers.forEach(t => {
         const comp = t.completed || {};
         const qz = t.quizSolved || {};
@@ -4634,19 +4649,19 @@
         const xp = total * 100 + qCount * 50 + (t.arcadeBonusXp || 0);
         const gStr = Array.isArray(t.grades) ? t.grades.join(", ") : "";
         rows.push([
-          t.uid,
-          `"${(t.name || "").replace(/"/g, '""')}"`,
-          t.email,
+          `"${String(t.uid || "").replace(/"/g, '""')}"`,
+          `"${String(t.name || "").replace(/"/g, '""')}"`,
+          `"${String(t.email || "").replace(/"/g, '""')}"`,
           `"${gStr.replace(/"/g, '""')}"`,
-          `"${(t.role || "").replace(/"/g, '""')}"`,
-          `"${(t.school || "").replace(/"/g, '""')}"`,
+          `"${String(t.role || "").replace(/"/g, '""')}"`,
+          `"${String(t.school || "").replace(/"/g, '""')}"`,
           mDone,
           sDone,
           aDone,
           eDone,
           total,
           xp,
-          t.updatedAt || "-"
+          `"${String(t.updatedAt || "-").replace(/"/g, '""')}"`
         ]);
       });
 
@@ -4655,7 +4670,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "klongkae_ai_mission_report.csv";
+      a.download = `ai_mission_report_${sess.id || "session"}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -4667,17 +4682,23 @@
     // Export JSON Backup
     function exportReportJson() {
       syncCurrentUserIntoTeachersList();
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const targetSchool = state.reportSchoolFilter || "all";
       const payload = {
-        school: "โรงเรียนบ้านคลองแค",
+        sessionId: sess.id || "",
+        sessionDate: sess.date || "",
+        venue: sess.venue || "",
+        schoolFilter: targetSchool,
+        schools: Array.isArray(sess.schools) ? sess.schools : [],
         exportedAt: new Date().toISOString(),
         currentUser: state.user,
-        teachersStatistics: getParticipantTeachers()
+        teachersStatistics: getParticipantTeachers(sess.id, targetSchool)
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "klongkae_ai_mission_data.json";
+      a.download = `ai_mission_data_${sess.id || "session"}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -4733,7 +4754,7 @@
         div.innerHTML = `
           <div class="flex items-center justify-between mb-2">
             <span class="text-3xl">${b.icon}</span>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${b.unlocked ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-slate-200 text-slate-600"}">
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap ${b.unlocked ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-slate-200 text-slate-600"}">
               ${b.unlocked ? "ปลดล็อกแล้ว ✅" : "ยังไม่ปลดล็อก 🔒"}
             </span>
           </div>
@@ -4750,9 +4771,9 @@
         listBox.innerHTML = `<p class="text-slate-400 italic">ยังไม่มีภารกิจที่บันทึกว่าพิชิตแล้ว คลิกเลือกการ์ดในกระดานภารกิจเพื่อเริ่มต้นได้เลย!</p>`;
       } else {
         listBox.innerHTML = doneCards.map(c => `
-          <div class="flex items-center justify-between bg-emerald-50/70 border border-emerald-200 px-3 py-2 rounded-xl">
-            <span><strong>#${c.id} ${c.badge}:</strong> ${c.title}</span>
-            <span class="text-xs font-bold text-emerald-700">✅ สำเร็จ</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50/70 border border-emerald-200 px-3 py-2 rounded-xl">
+            <span class="min-w-0"><strong>#${escapeHtml(c.code || c.id)} ${escapeHtml(c.badge)}:</strong> ${escapeHtml(c.title)}</span>
+            <span class="text-xs font-bold text-emerald-700 whitespace-nowrap shrink-0">✅ สำเร็จ</span>
           </div>
         `).join("");
       }
@@ -5538,10 +5559,8 @@
 
     // SYSTEM: Render Dedicated Game Statistics & Leaderboards
     function renderGameStatsView(enrichedTeachers) {
-      if (!enrichedTeachers || enrichedTeachers.length === 0) return;
-
-      // Sort by Game High Score descending
-      const gameRanked = [...enrichedTeachers].sort((a, b) => (b.arcadeHighScore || 0) - (a.arcadeHighScore || 0));
+      const list = Array.isArray(enrichedTeachers) ? enrichedTeachers : [];
+      const gameRanked = [...list].sort((a, b) => (b.arcadeHighScore || 0) - (a.arcadeHighScore || 0));
 
       const topTeacher = gameRanked[0];
       const highestScore = (topTeacher && topTeacher.arcadeHighScore) || 0;
@@ -5558,7 +5577,7 @@
       if (champEl) {
         if (highestScore > 0 && topTeacher) {
           champEl.innerText = topTeacher.name;
-          champDetailEl.innerText = `${highestScore} แต้ม (${topTeacher.school || "หน่วยงาน"})`;
+          champDetailEl.innerText = `${highestScore.toLocaleString()} แต้ม (${topTeacher.school || "หน่วยงาน"})`;
         } else {
           champEl.innerText = "-";
           champDetailEl.innerText = "ยังไม่มีผู้บันทึกสถิติ";
@@ -5567,8 +5586,9 @@
 
       if (highEl) {
         highEl.innerText = `${highestScore.toLocaleString()} แต้ม`;
-        const topLvl = getArcadeLevelInfo(highestScore);
-        if (lvlBadgeEl) lvlBadgeEl.innerText = `ระดับ: ${topLvl.badgeText}`;
+        if (lvlBadgeEl) {
+          lvlBadgeEl.innerText = highestScore > 0 ? `ระดับ: ${getArcadeLevelInfo(highestScore).badgeText}` : "ระดับ: -";
+        }
       }
 
       if (maxLvlEl) {
@@ -5584,63 +5604,74 @@
         }
       }
 
-      const totalPlays = enrichedTeachers.reduce((acc, t) => acc + (t.arcadePlays || 0), 0);
+      const totalPlays = list.reduce((acc, t) => acc + (t.arcadePlays || 0), 0);
       if (playsEl) playsEl.innerText = `${totalPlays.toLocaleString()} ครั้ง`;
-      if (avgPlaysEl) avgPlaysEl.innerText = `เฉลี่ย ${(totalPlays / Math.max(1, enrichedTeachers.length)).toFixed(1)} ครั้ง/คน`;
+      if (avgPlaysEl) avgPlaysEl.innerText = list.length === 0 ? "ร่วมสนุกสะสมโบนัส XP" : `เฉลี่ย ${(totalPlays / list.length).toFixed(1)} ครั้ง/คน`;
 
       // Render Game Leaderboard in #view-stats
       const statsGameTbody = document.getElementById("stats-game-leaderboard-tbody");
       if (statsGameTbody) {
-        statsGameTbody.innerHTML = gameRanked.map((t, idx) => {
-          const rankBadge = idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : `${idx + 1}`;
-          const isSelf = state.user && (state.user.uid === t.uid || state.user.email === t.email);
-          const score = t.arcadeHighScore || 0;
-          const lvl = getArcadeLevelInfo(score);
-
-          const avatarThumbnail = getUserAvatarSrc(t) ? `
-            <img src="${getUserAvatarSrc(t)}" alt="${escapeHtml(t.name)}" class="w-8 h-8 rounded-full object-cover border border-teal-300 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
-          ` : `
-            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-sky-500 text-white font-bold flex items-center justify-center text-xs flex-shrink-0 shadow-2xs">
-              ${(t.name || "ครู").charAt(0)}
-            </div>
-          `;
-
-          return `
-            <tr class="hover:bg-teal-50/50 transition ${isSelf ? "bg-teal-50/40" : ""}">
-              <td class="py-3 px-3 font-bold text-center text-slate-700">${rankBadge}</td>
-              <td class="py-3 px-3">
-                <div class="flex items-center gap-2.5">
-                  ${avatarThumbnail}
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="font-bold text-slate-800">${t.name}</span>
-                      ${isSelf ? '<span class="text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded font-bold">คุณ</span>' : ''}
-                      <span class="inline-block bg-sky-50 text-sky-900 border border-sky-200 text-[10px] font-semibold px-2 py-0.2 rounded-md">
-                        ${formatTeacherRole(t)}
-                      </span>
-                    </div>
-                    <p class="text-xs text-slate-500 truncate mt-0.5">${t.email}${t.school ? ` • 🏫 ${t.school}` : ""}</p>
-                  </div>
-                </div>
-              </td>
-              <td class="py-3 px-3 text-center">
-                <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${lvl.badgeClass}">
-                  ${lvl.badgeText}
-                </span>
-              </td>
-              <td class="py-3 px-3 text-center font-semibold text-slate-700">
-                ${(t.arcadePlays || 0).toLocaleString()} รอบ
-              </td>
-              <td class="py-3 px-3 text-center font-bold text-sky-700">
-                +${(t.arcadeBonusXp || 0).toLocaleString()} XP
-              </td>
-              <td class="py-3 px-3 text-right">
-                <span class="text-base font-extrabold text-teal-700">${score.toLocaleString()}</span>
-                <span class="text-xs text-slate-500">แต้ม</span>
+        if (gameRanked.length === 0) {
+          statsGameTbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-6 text-center text-slate-400 text-xs">
+                ยังไม่มีผู้บันทึกสถิติมินิเกมในกลุ่มนี้
               </td>
             </tr>
           `;
-        }).join("");
+        } else {
+          statsGameTbody.innerHTML = gameRanked.map((t, idx) => {
+            const rankBadge = idx === 0 ? "🥇 1" : idx === 1 ? "🥈 2" : idx === 2 ? "🥉 3" : `${idx + 1}`;
+            const isSelf = state.user && (state.user.uid === t.uid || state.user.email === t.email);
+            const score = t.arcadeHighScore || 0;
+            const lvl = getArcadeLevelInfo(score);
+            const safeName = escapeHtml(t.name || "");
+
+            const avatarThumbnail = getUserAvatarSrc(t) ? `
+              <img src="${getUserAvatarSrc(t)}" alt="${safeName}" class="w-8 h-8 rounded-full object-cover border border-teal-300 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
+            ` : `
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-sky-500 text-white font-bold flex items-center justify-center text-xs flex-shrink-0 shadow-2xs">
+                ${escapeHtml((t.name || "ครู").charAt(0))}
+              </div>
+            `;
+
+            return `
+              <tr class="hover:bg-teal-50/50 transition ${isSelf ? "bg-teal-50/40" : ""}">
+                <td class="py-3 px-3 font-bold text-center text-slate-700 whitespace-nowrap">${rankBadge}</td>
+                <td class="py-3 px-3">
+                  <div class="flex items-center gap-2.5">
+                    ${avatarThumbnail}
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-bold text-slate-800">${safeName}</span>
+                        ${isSelf ? '<span class="text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded font-bold">คุณ</span>' : ''}
+                        <span class="inline-block bg-sky-50 text-sky-900 border border-sky-200 text-[10px] font-semibold px-2 py-0.2 rounded-md">
+                          ${escapeHtml(formatTeacherRole(t))}
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(t.email)}${t.school ? ` • 🏫 ${escapeHtml(t.school)}` : ""}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-3 px-3 text-center whitespace-nowrap">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border whitespace-nowrap ${lvl.badgeClass}">
+                    ${lvl.badgeText}
+                  </span>
+                </td>
+                <td class="py-3 px-3 text-center font-semibold text-slate-700 whitespace-nowrap">
+                  ${(t.arcadePlays || 0).toLocaleString()} รอบ
+                </td>
+                <td class="py-3 px-3 text-center font-bold text-sky-700 whitespace-nowrap">
+                  +${(t.arcadeBonusXp || 0).toLocaleString()} XP
+                </td>
+                <td class="py-3 px-3 text-right whitespace-nowrap">
+                  <span class="text-base font-extrabold text-teal-700">${score.toLocaleString()}</span>
+                  <span class="text-xs text-slate-500">แต้ม</span>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
       }
 
       // Also render Live Leaderboard in #view-arcade
@@ -5670,29 +5701,40 @@
         const isSelf = state.user && (state.user.uid === t.uid || state.user.email === t.email);
         const score = t.arcadeHighScore || 0;
         const lvl = getArcadeLevelInfo(score);
+        const safeName = escapeHtml(t.name || "");
+        const avatarHtml = getUserAvatarSrc(t) ? `
+          <img src="${getUserAvatarSrc(t)}" alt="${safeName}" class="w-8 h-8 rounded-full object-cover border border-sky-300 shadow-2xs shrink-0" referrerpolicy="no-referrer">
+        ` : `
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-sky-400 to-teal-500 text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs">
+            ${escapeHtml((t.name || "ครู").charAt(0))}
+          </div>
+        `;
 
         return `
           <tr class="hover:bg-sky-50/50 transition ${isSelf ? "bg-sky-50/40 font-bold" : ""}">
-            <td class="py-2.5 px-3 font-bold text-center text-slate-700">${rankBadge}</td>
+            <td class="py-2.5 px-3 font-bold text-center text-slate-700 whitespace-nowrap">${rankBadge}</td>
             <td class="py-2.5 px-3">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-bold text-slate-800">${t.name}</span>
-                  ${isSelf ? '<span class="text-[10px] bg-sky-100 text-sky-800 px-1.5 py-0.2 rounded font-bold">คุณ</span>' : ''}
-                </div>
-                <div class="text-[11px] text-slate-500 truncate mt-0.5">
-                  <span class="text-sky-700 font-semibold">${formatTeacherRole(t)}</span>
-                  ${t.school ? ` • ${t.school}` : ""}
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${avatarHtml}
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-slate-800">${safeName}</span>
+                    ${isSelf ? '<span class="text-[10px] bg-sky-100 text-sky-800 px-1.5 py-0.2 rounded font-bold">คุณ</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-500 truncate mt-0.5">
+                    <span class="text-sky-700 font-semibold">${escapeHtml(formatTeacherRole(t))}</span>
+                    ${t.school ? ` • ${escapeHtml(t.school)}` : ""}
+                  </div>
                 </div>
               </div>
             </td>
-            <td class="py-2.5 px-3 text-center">
-              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold border ${lvl.badgeClass}">
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold border whitespace-nowrap ${lvl.badgeClass}">
                 ${lvl.badgeText}
               </span>
             </td>
-            <td class="py-2.5 px-3 text-center text-slate-600">${t.arcadePlays || 0}</td>
-            <td class="py-2.5 px-3 text-right font-extrabold text-teal-700">${score.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-center text-slate-600 whitespace-nowrap">${(t.arcadePlays || 0).toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold text-teal-700 whitespace-nowrap">${score.toLocaleString()}</td>
           </tr>
         `;
       }).join("");
@@ -7364,7 +7406,7 @@
         const pick = pool[Math.floor(Math.random() * pool.length)];
         switchTab("board");
         openModal(pick.id);
-        showToast("🎲", `สุ่มได้ภารกิจ #${pick.id}`, pick.title);
+        showToast("🎲", `สุ่มได้ภารกิจ #${pick.code || pick.id}`, pick.title);
       });
 
       // Sound Toggle Button
@@ -7421,6 +7463,10 @@
       });
 
       document.getElementById("btn-reset-progress").addEventListener("click", () => {
+        const doneCnt = cards.filter(c => state.completed[c.id]).length;
+        if (!confirm(`⚠️ ยืนยันการรีเซ็ตความคืบหน้าส่วนตัวของคุณ?\n\nภารกิจที่พิชิตแล้ว (${doneCnt} ข้อ), บันทึกผล/ลิงก์ และคะแนนโบนัสจะถูกล้างเป็น 0 ทั้งหมด`)) {
+          return;
+        }
         state.completed = {};
         state.quizSolved = {};
         state.notes = {};
@@ -7469,6 +7515,10 @@
           closeModal();
           loginModal.classList.add("hidden");
           fbModal.classList.add("hidden");
+          ["profile-modal", "user-management-modal", "session-management-modal", "qr-projector-modal"].forEach(mid => {
+            const mEl = document.getElementById(mid);
+            if (mEl) mEl.classList.add("hidden");
+          });
         }
       });
       window.addEventListener("keyup", (e) => {
