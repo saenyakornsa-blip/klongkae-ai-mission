@@ -1372,12 +1372,12 @@
                   3. รหัสห้องอบรม (Session Code) *
                 </label>
                 <div class="relative">
-                  <input id="session-form-code" type="text" required placeholder="เช่น KK-2569, BP-2569" class="w-full font-mono uppercase text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 pr-16">
+                  <input id="session-form-code" type="text" required pattern="[A-Za-z0-9\-]+" placeholder="เช่น KK-2569, WS-4829" class="w-full font-mono uppercase text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 pr-16">
                   <button type="button" id="btn-generate-code" class="absolute right-1.5 top-1.5 text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded-lg font-bold">
                     สุ่มรหัส
                   </button>
                 </div>
-                <p class="text-[10px] text-slate-500 mt-1">สำหรับต่อท้าย URL เช่น ?room=BP-2569</p>
+                <p class="text-[10px] text-slate-500 mt-1">ใช้เฉพาะภาษาอังกฤษ (A-Z), ตัวเลข (0-9) และขีด (-) เช่น ?room=WS-4829</p>
               </div>
 
               <!-- 4. Co-Admins -->
@@ -1385,7 +1385,7 @@
                 <label for="session-form-coadmins" class="block text-xs font-bold text-slate-700 mb-1">
                   4. อีเมลแอดมินร่วม / วิทยากรช่วย (Co-Admins)
                 </label>
-                <input id="session-form-coadmins" type="text" placeholder="ระบุอีเมลคั่นด้วยจุลภาค เช่น shiraneekorat@gmail.com, facilitator@gmail.com" class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input id="session-form-coadmins" type="text" placeholder="ระบุอีเมลคั่นด้วยจุลภาค เช่น ksiranee9@gmail.com, facilitator@gmail.com" class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <p class="text-[10px] text-slate-500 mt-1">ผู้ได้รับสิทธิ์เข้าถึงระบบจัดการผู้ใช้และดูแลห้องนี้</p>
               </div>
             </div>
@@ -6007,16 +6007,31 @@
         sessionFormSchools.addEventListener("input", updateSessionSchoolsLivePreview);
       }
 
+      // Enforce English uppercase letters, digits, and hyphen only on Session Code input
+      const sessionCodeInput = document.getElementById("session-form-code");
+      if (sessionCodeInput) {
+        sessionCodeInput.addEventListener("input", () => {
+          const cleaned = sessionCodeInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, "");
+          if (sessionCodeInput.value !== cleaned) {
+            sessionCodeInput.value = cleaned;
+          }
+        });
+      }
+
       const btnGenerateCode = document.getElementById("btn-generate-code");
       if (btnGenerateCode) {
         btnGenerateCode.addEventListener("click", () => {
-          const venue = document.getElementById("session-form-venue").value.trim();
-          let prefix = "ROOM";
-          if (venue) {
-            const words = venue.replace(/โรงเรียน|ศูนย์|บ้าน/g, "").trim().split(/\s+/);
-            prefix = words[0] ? words[0].substring(0, 3).toUpperCase() : "WS";
+          // Unambiguous ASCII letters & digits (omit O/0 and I/1 to avoid confusion when read aloud)
+          const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+          const digits = "23456789";
+          let prefix = "";
+          for (let i = 0; i < 2; i++) {
+            prefix += letters[Math.floor(Math.random() * letters.length)];
           }
-          const num = Math.floor(100 + Math.random() * 900);
+          let num = "";
+          for (let i = 0; i < 4; i++) {
+            num += digits[Math.floor(Math.random() * digits.length)];
+          }
           document.getElementById("session-form-code").value = `${prefix}-${num}`;
           playTone("click");
         });
@@ -6042,13 +6057,13 @@
           const editingId = document.getElementById("session-form-editing-id").value.trim();
           const dateVal = document.getElementById("session-form-date").value;
           const venueVal = document.getElementById("session-form-venue").value.trim();
-          const codeVal = document.getElementById("session-form-code").value.trim().toUpperCase();
+          const codeVal = document.getElementById("session-form-code").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
           const schoolsRaw = document.getElementById("session-form-schools").value;
           const coadminsRaw = document.getElementById("session-form-coadmins").value;
           const isActive = document.getElementById("session-form-set-active").checked;
 
           if (!dateVal || !venueVal || !codeVal) {
-            showToast("⚠️", "กรอกข้อมูลไม่ครบ", "กรุณาระบุวันที่ สถานที่ และรหัสห้อง");
+            showToast("⚠️", "กรอกข้อมูลไม่ครบ", "กรุณาระบุวันที่ สถานที่ และรหัสห้อง (ภาษาอังกฤษ A-Z, ตัวเลข 0-9 หรือขีด -)");
             return;
           }
 
