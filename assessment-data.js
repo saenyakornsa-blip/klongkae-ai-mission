@@ -10,6 +10,10 @@ window.ASSESSMENT_XP = {
   survey: 50
 };
 
+// เวลาเปิดให้ทำแบบประเมินความพึงพอใจ (เวลาประเทศไทย UTC+7)
+window.SURVEY_OPEN_AT = "2026-12-21T15:00:00+07:00";
+window.SURVEY_OPEN_LABEL = "21 ธ.ค. 2569 เวลา 15.00 น.";
+
 window.ASSESSMENT_TEST_ITEMS = [
   // --- หมวด 1: หลักการออกแบบ Prompt & จริยธรรม AI / PDPA (2 ข้อ) ---
   {

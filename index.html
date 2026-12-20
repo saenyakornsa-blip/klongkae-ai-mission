@@ -6695,6 +6695,50 @@
     const SURVEY_SANDBOX_KEY = "klongkae_surveys_sandbox_v1";
     let surveysListenerAttached = false;
     let prePostBarChartInstance = null;
+    let surveyUnlockTimer = null;
+
+    function getSurveyOpenInfo() {
+      const iso = window.SURVEY_OPEN_AT || "2026-12-21T15:00:00+07:00";
+      const label = window.SURVEY_OPEN_LABEL || "21 ธ.ค. 2569 เวลา 15.00 น.";
+      const openMs = Date.parse(iso);
+      const nowMs = Date.now();
+      const diffMs = isNaN(openMs) ? 0 : Math.max(0, openMs - nowMs);
+      const isTimeReached = isNaN(openMs) || nowMs >= openMs;
+      const canBypass = !!state.isTestMode || checkIsAdmin();
+      let countdownText = "";
+      if (!isTimeReached) {
+        const totalMin = Math.ceil(diffMs / 60000);
+        const hrs = Math.floor(totalMin / 60);
+        const mins = totalMin % 60;
+        if (hrs >= 24) {
+          const days = Math.floor(hrs / 24);
+          const remHrs = hrs % 24;
+          countdownText = `อีก ${days} วัน ${remHrs} ชม.`;
+        } else if (hrs > 0) {
+          countdownText = `อีก ${hrs} ชม. ${mins} นาที`;
+        } else {
+          countdownText = `อีก ${Math.max(1, mins)} นาที`;
+        }
+      }
+      return { iso, label, isTimeReached, canOpenNow: isTimeReached || canBypass, isBypassed: !isTimeReached && canBypass, diffMs, countdownText };
+    }
+
+    function ensureSurveyUnlockTimer() {
+      if (surveyUnlockTimer) return;
+      surveyUnlockTimer = setInterval(() => {
+        const viewEl = document.getElementById("view-assessment");
+        if (!viewEl || viewEl.classList.contains("hidden")) return;
+        const info = getSurveyOpenInfo();
+        renderAssessmentView();
+        if (info.isTimeReached && surveyUnlockTimer) {
+          clearInterval(surveyUnlockTimer);
+          surveyUnlockTimer = null;
+          if (!state.surveySubmitted) {
+            showToast("🔓", "เปิดแบบประเมินความพึงพอใจแล้ว!", `ถึงเวลา ${info.label} สามารถประเมินเพื่อรับ +50 XP ได้เลยครับ`);
+          }
+        }
+      }, 30000);
+    }
 
     function shuffleArray(arr) {
       const a = arr.slice();
@@ -6799,16 +6843,34 @@
         if (btnPost) { btnPost.disabled = true; btnPost.className = "bg-slate-200 text-slate-500 text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap cursor-not-allowed"; btnPost.innerText = "🔒 ทำก่อนเรียนก่อน"; }
       }
 
-      // Card 3: Survey
+      // Card 3: Survey (Time-gated to SURVEY_OPEN_AT for live teachers)
       const badgeSurvey = document.getElementById("badge-survey-status");
       const scoreSurvey = document.getElementById("score-survey-text");
       const btnSurvey = document.getElementById("btn-start-survey");
+      const openInfo = getSurveyOpenInfo();
       if (surveyDone) {
         if (badgeSurvey) { badgeSurvey.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 whitespace-nowrap"; badgeSurvey.innerText = "✅ ส่งแล้ว"; }
         if (scoreSurvey) scoreSurvey.innerText = "ขอบคุณสำหรับคำประเมิน (+50 XP)";
         if (btnSurvey) { btnSurvey.disabled = true; btnSurvey.className = "bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-xl whitespace-nowrap cursor-default"; btnSurvey.innerText = "ส่งแบบประเมินแล้ว"; }
+      } else if (!openInfo.isTimeReached) {
+        ensureSurveyUnlockTimer();
+        if (badgeSurvey) { badgeSurvey.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap"; badgeSurvey.innerText = `🕒 เปิด 15.00 น.`; }
+        if (scoreSurvey) scoreSurvey.innerText = openInfo.isBypassed
+          ? `เปิดจริง ${openInfo.label} (ทดสอบได้)`
+          : `เปิด ${openInfo.label} (${openInfo.countdownText})`;
+        if (btnSurvey) {
+          if (openInfo.canOpenNow) {
+            btnSurvey.disabled = false;
+            btnSurvey.className = "bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap";
+            btnSurvey.innerText = "เปิดดูล่วงหน้า (Admin/Test)";
+          } else {
+            btnSurvey.disabled = true;
+            btnSurvey.className = "bg-slate-200 text-slate-500 text-xs font-bold px-3.5 py-2 rounded-xl whitespace-nowrap cursor-not-allowed";
+            btnSurvey.innerText = `🔒 เปิด 15.00 น.`;
+          }
+        }
       } else {
-        if (badgeSurvey) { badgeSurvey.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap"; badgeSurvey.innerText = "ยังไม่ทำ"; }
+        if (badgeSurvey) { badgeSurvey.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap"; badgeSurvey.innerText = "🔓 เปิดแล้ว"; }
         if (scoreSurvey) scoreSurvey.innerText = "ไม่ระบุชื่อในรายงาน";
         if (btnSurvey) { btnSurvey.disabled = false; btnSurvey.className = "bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap"; btnSurvey.innerText = "ทำแบบประเมิน ➔"; }
       }
@@ -6838,8 +6900,13 @@
         showToast("🔒", "ยังไม่ปลดล็อกหลังเรียน", "กรุณาทำแบบทดสอบก่อนเรียน (10 ข้อ) ให้เสร็จก่อนครับ");
         return;
       }
-      if (mode === "survey" && state.surveySubmitted) {
-        return;
+      if (mode === "survey") {
+        if (state.surveySubmitted) return;
+        const openInfo = getSurveyOpenInfo();
+        if (!openInfo.canOpenNow) {
+          showToast("🕒", "ยังไม่ถึงเวลาเปิดแบบประเมิน", `เปิดให้ประเมินวันที่ ${openInfo.label} (${openInfo.countdownText})`);
+          return;
+        }
       }
       state.activeAssessmentMode = mode;
       const ws = document.getElementById("assessment-workspace");
@@ -7178,6 +7245,11 @@
 
     window.submitSatisfactionSurvey = async function() {
       if (!state.user) return;
+      const openInfo = getSurveyOpenInfo();
+      if (!openInfo.canOpenNow) {
+        showToast("🕒", "ยังไม่ถึงเวลาเปิดแบบประเมิน", `เปิดให้ประเมินวันที่ ${openInfo.label}`);
+        return;
+      }
       const ratings = state.surveyDraftRatings || [];
       const missingIdx = ratings.findIndex(v => !(v >= 1 && v <= 5));
       if (missingIdx !== -1) {
