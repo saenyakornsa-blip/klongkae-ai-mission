@@ -9,6 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+  <script src="./assessment-data.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body {
@@ -249,6 +250,10 @@
           <button id="tab-gallery" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-pink-50 text-slate-700 border border-slate-300">
             <span>🖼️</span>
             <span>นิทรรศการผลงาน</span>
+          </button>
+          <button id="tab-assessment" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-indigo-50 text-slate-700 border border-slate-300">
+            <span>📝</span>
+            <span>ทดสอบ &amp; ประเมินผล</span>
           </button>
         </div>
 
@@ -886,6 +891,200 @@
         <div class="text-4xl mb-2">🎨</div>
         <p class="font-bold text-slate-700 text-base">ยังไม่มีชิ้นงานในนิทรรศการตามตัวกรองนี้</p>
         <p class="text-xs text-slate-500 mt-1">เมื่อคุณครูทำภารกิจเสร็จและวางลิงก์ (Canva, Google Drive, Padlet, Gemini) หรือสรุปผล ชิ้นงานจะขึ้นโชว์บนกำแพงนี้อัตโนมัติครับ</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 7: Pre/Post Test (10 items) & Anonymous Satisfaction Survey -->
+  <section id="view-assessment" class="max-w-6xl mx-auto hidden no-print space-y-6">
+    <!-- Hero Header & 3-Step Cards -->
+    <div class="glass-panel border border-indigo-200/90 rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-indigo-100">
+        <div>
+          <span class="bg-indigo-100 text-indigo-800 border border-indigo-300 text-xs px-3 py-1 rounded-full font-bold inline-flex items-center gap-1.5">
+            <span>📝</span><span>ระบบวัดผล &amp; ประเมินโครงการ (1 บัญชี = 1 ครั้ง)</span>
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">
+            แบบทดสอบก่อน–หลังเรียน (10 ข้อ) &amp; แบบประเมินความพึงพอใจ
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            ทำ<strong>ก่อนเรียน</strong>ก่อนเพื่อปลดล็อก<strong>หลังเรียน</strong> • ก่อนเรียนแจ้งเฉพาะคะแนน (ไม่มีเฉลย) • หลังเรียนสลับข้อและแสดงเฉลยพร้อมคำอธิบายครบทุกข้อ • บวกโบนัส <strong>XP</strong> เข้ากระดานเกมรวมสูงสุด <strong>+200 XP</strong>
+          </p>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-2.5 text-center shrink-0">
+          <p class="text-[11px] font-bold text-indigo-700">โบนัส XP จากการวัดผล</p>
+          <p id="assessment-my-xp-pill" class="text-lg font-extrabold text-indigo-900">0 / 200 XP</p>
+        </div>
+      </div>
+
+      <!-- Not Logged-In Hint -->
+      <div id="assessment-login-banner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-amber-900 font-semibold">
+          ⚠️ กรุณาเข้าสู่ระบบด้วยบัญชี Gmail ก่อนทำแบบทดสอบและแบบประเมิน เพื่อบันทึกคะแนนและรับโบนัส XP
+        </div>
+        <button type="button" onclick="document.getElementById('btn-open-login')?.click()" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-4 py-2 rounded-xl transition whitespace-nowrap">
+          🔑 เข้าสู่ระบบ
+        </button>
+      </div>
+
+      <!-- 3-Step Launcher Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Step 1: Pre-Test -->
+        <div id="card-step-pre" class="bg-white border-2 border-sky-200 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-2xs">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="bg-sky-100 text-sky-800 border border-sky-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">ขั้นที่ 1 • ก่อนเรียน</span>
+              <span id="badge-pre-status" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">ยังไม่ทำ</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-800">แบบทดสอบก่อนเรียน (10 ข้อ)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">ประเมินพื้นฐานก่อนเริ่มกิจกรรม แจ้งเฉพาะคะแนนรวม (ไม่มีเฉลย) • รับโบนัส <strong class="text-sky-700">+50 XP</strong></p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span id="score-pre-text" class="text-sm font-extrabold text-sky-700">-</span>
+            <button id="btn-start-pre" type="button" onclick="openAssessmentMode('pre')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap">
+              เริ่มทำก่อนเรียน ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Post-Test -->
+        <div id="card-step-post" class="bg-white border-2 border-emerald-200 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-2xs">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">ขั้นที่ 2 • หลังเรียน</span>
+              <span id="badge-post-status" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">🔒 ล็อกอยู่</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-800">แบบทดสอบหลังเรียน (10 ข้อ)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">ปลดล็อกเมื่อทำก่อนเรียนแล้ว สลับลำดับข้อ/ตัวเลือก พร้อมเฉลยและคำอธิบาย • รับ <strong class="text-emerald-700">+100 XP</strong></p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span id="score-post-text" class="text-sm font-extrabold text-emerald-700">-</span>
+            <button id="btn-start-post" type="button" onclick="openAssessmentMode('post')" class="bg-slate-200 text-slate-500 text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap cursor-not-allowed" disabled>
+              🔒 ทำก่อนเรียนก่อน
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Satisfaction Survey -->
+        <div id="card-step-survey" class="bg-white border-2 border-amber-200 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-2xs">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">ขั้นที่ 3 • ประเมินผล</span>
+              <span id="badge-survey-status" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap">ยังไม่ทำ</span>
+            </div>
+            <h3 class="text-base font-extrabold text-slate-800">แบบประเมินความพึงพอใจ</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">มาตรวัด 1–5 จำนวน 8 ข้อ + ความคิดเห็น 2 ข้อ รายงานไม่แสดงชื่อผู้ตอบ • รับ <strong class="text-amber-700">+50 XP</strong></p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+            <span id="score-survey-text" class="text-xs font-bold text-amber-800">ไม่ระบุชื่อในรายงาน</span>
+            <button id="btn-start-survey" type="button" onclick="openAssessmentMode('survey')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap">
+              ทำแบบประเมิน ➔
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Test Runner / Result / Survey Panel -->
+      <div id="assessment-workspace" class="hidden pt-2"></div>
+    </div>
+
+    <!-- Admin Analytics Panel for Pre/Post & Anonymous Satisfaction Survey -->
+    <div id="assessment-admin-panel" class="hidden glass-panel border-2 border-indigo-300/90 rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-indigo-100">
+        <div>
+          <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-full">🛡️ สำหรับวิทยากร / Admin เท่านั้น</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1.5">สรุปผลทดสอบก่อน–หลังเรียน &amp; ความพึงพอใจภาพรวม</h3>
+          <p class="text-xs text-slate-600">แยกบัญชีแอดมินออกจากสถิติอัตโนมัติ • แบบประเมินความพึงพอใจแสดงเฉพาะค่าเฉลี่ยและข้อเสนอแนะแบบไม่ระบุชื่อ</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="assessment-school-filter" class="text-xs font-bold bg-white border border-indigo-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <option value="all">ทุกโรงเรียนในรอบนี้</option>
+          </select>
+          <button id="btn-export-assessment-csv" type="button" onclick="exportAssessmentCsv()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-2xs transition whitespace-nowrap">
+            📊 ส่งออก Excel (CSV)
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5">
+          <p class="text-xs font-bold text-sky-700">📘 ทำก่อนเรียนแล้ว</p>
+          <p id="adm-kpi-pre-count" class="text-2xl font-extrabold text-slate-900 mt-0.5">0 คน</p>
+          <p id="adm-kpi-pre-avg" class="text-xs text-sky-800 mt-0.5">เฉลี่ย - / 10</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+          <p class="text-xs font-bold text-emerald-700">📗 ทำหลังเรียนแล้ว</p>
+          <p id="adm-kpi-post-count" class="text-2xl font-extrabold text-slate-900 mt-0.5">0 คน</p>
+          <p id="adm-kpi-post-avg" class="text-xs text-emerald-800 mt-0.5">เฉลี่ย - / 10</p>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3.5">
+          <p class="text-xs font-bold text-indigo-700">📈 พัฒนาการเฉลี่ย (Δ)</p>
+          <p id="adm-kpi-gain" class="text-2xl font-extrabold text-indigo-800 mt-0.5">-</p>
+          <p id="adm-kpi-gain-pct" class="text-xs text-indigo-700 mt-0.5">เทียบคู่ก่อน–หลังครบทั้งคู่</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+          <p class="text-xs font-bold text-amber-800">⭐ ความพึงพอใจเฉลี่ย</p>
+          <p id="adm-kpi-survey-avg" class="text-2xl font-extrabold text-amber-700 mt-0.5">-</p>
+          <p id="adm-kpi-survey-count" class="text-xs text-amber-800 mt-0.5">0 ชุดคำตอบ (ไม่ระบุชื่อ)</p>
+        </div>
+      </div>
+
+      <!-- Chart + Individual Pre/Post Table -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs">
+          <h4 class="text-sm font-bold text-slate-800 mb-2">📊 กราฟเปรียบเทียบคะแนนเฉลี่ยก่อนเรียน vs หลังเรียน</h4>
+          <div class="relative h-64">
+            <canvas id="chart-prepost-bar"></canvas>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs overflow-x-auto">
+          <h4 class="text-sm font-bold text-slate-800 mb-2">🏅 คะแนนก่อน–หลังเรียนรายบุคคล</h4>
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-50 text-slate-700 border-b border-slate-200 whitespace-nowrap">
+                <th class="py-2 px-2.5 font-bold">ชื่อผู้เข้าอบรม</th>
+                <th class="py-2 px-2 font-bold text-center">ก่อน (10)</th>
+                <th class="py-2 px-2 font-bold text-center">หลัง (10)</th>
+                <th class="py-2 px-2 font-bold text-center">ผลต่าง (Δ)</th>
+                <th class="py-2 px-2 font-bold text-center">ประเมินฯ</th>
+              </tr>
+            </thead>
+            <tbody id="adm-prepost-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Anonymous Survey Results -->
+      <div class="bg-white border border-amber-200 rounded-2xl p-4 shadow-2xs space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h4 class="text-sm font-bold text-slate-800">⭐ ผลแบบประเมินความพึงพอใจรายข้อ (ไม่ระบุชื่อผู้ตอบ)</h4>
+          <span class="text-[11px] bg-amber-100 text-amber-800 font-bold px-2.5 py-0.5 rounded-full">ระดับ 1 (น้อยที่สุด) – 5 (มากที่สุด)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-amber-50 text-amber-900 border-b border-amber-200 whitespace-nowrap">
+                <th class="py-2 px-2.5 font-bold">ข้อ</th>
+                <th class="py-2 px-2.5 font-bold">รายการประเมิน</th>
+                <th class="py-2 px-2 font-bold text-center">เฉลี่ย (x̄)</th>
+                <th class="py-2 px-2 font-bold text-center">SD</th>
+                <th class="py-2 px-2 font-bold text-center">ระดับ (5/4/3/2/1)</th>
+              </tr>
+            </thead>
+            <tbody id="adm-survey-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          <div>
+            <h5 class="text-xs font-bold text-emerald-800 mb-2">💬 สิ่งที่ประทับใจ / นำไปใช้ได้ทันที (ไม่ระบุชื่อ)</h5>
+            <div id="adm-survey-comments-best" class="space-y-1.5 text-xs text-slate-700"></div>
+          </div>
+          <div>
+            <h5 class="text-xs font-bold text-amber-800 mb-2">🛠️ ข้อเสนอแนะเพื่อพัฒนา (ไม่ระบุชื่อ)</h5>
+            <div id="adm-survey-comments-improve" class="space-y-1.5 text-xs text-slate-700"></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -2195,8 +2394,58 @@
       gallerySchoolFilter: "all",
       galleryCategoryFilter: "all",
       gallerySort: "recent",
-      pendingAvatarData: null
+      pendingAvatarData: null,
+      // Pre/Post Test & Satisfaction Survey (immutable 1-attempt per user)
+      preTestScore: null,
+      preTestAnswers: null,
+      preTestAt: "",
+      postTestScore: null,
+      postTestAnswers: null,
+      postTestAt: "",
+      surveySubmitted: false,
+      surveySubmittedAt: "",
+      surveysList: [],
+      assessmentSchoolFilter: "all",
+      activeAssessmentMode: null, // null | "pre" | "post" | "survey"
+      postTestShuffleMap: null, // shuffled questions + option maps for Post-test
+      surveyDraftRatings: [0, 0, 0, 0, 0, 0, 0, 0]
     };
+
+    function computeAssessmentXp(obj) {
+      if (!obj) return 0;
+      const cfg = window.ASSESSMENT_XP || { preTest: 50, postTest: 100, survey: 50 };
+      let sum = 0;
+      if (obj.preTestAt) sum += (cfg.preTest || 50);
+      if (obj.postTestAt) sum += (cfg.postTest || 100);
+      if (obj.surveySubmitted) sum += (cfg.survey || 50);
+      return sum;
+    }
+
+    function clearLocalAssessmentState() {
+      state.preTestScore = null;
+      state.preTestAnswers = null;
+      state.preTestAt = "";
+      state.postTestScore = null;
+      state.postTestAnswers = null;
+      state.postTestAt = "";
+      state.surveySubmitted = false;
+      state.surveySubmittedAt = "";
+      state.activeAssessmentMode = null;
+      state.postTestShuffleMap = null;
+      state.surveyDraftRatings = [0, 0, 0, 0, 0, 0, 0, 0];
+    }
+
+    function hydrateAssessmentFromDoc(doc) {
+      if (!doc) return;
+      state.preTestScore = (typeof doc.preTestScore === "number") ? doc.preTestScore : null;
+      state.preTestAnswers = Array.isArray(doc.preTestAnswers) ? doc.preTestAnswers : null;
+      state.preTestAt = typeof doc.preTestAt === "string" ? doc.preTestAt : "";
+      state.postTestScore = (typeof doc.postTestScore === "number") ? doc.postTestScore : null;
+      state.postTestAnswers = Array.isArray(doc.postTestAnswers) ? doc.postTestAnswers : null;
+      state.postTestAt = typeof doc.postTestAt === "string" ? doc.postTestAt : "";
+      state.surveySubmitted = doc.surveySubmitted === true;
+      state.surveySubmittedAt = typeof doc.surveySubmittedAt === "string" ? doc.surveySubmittedAt : "";
+    }
 
     const TEST_SANDBOX_STORAGE_KEY = "klongkae_test_sandbox_v1";
 
@@ -2212,6 +2461,14 @@
           arcadeHighScore: state.arcadeHighScore,
           arcadeMaxLevel: state.arcadeMaxLevel,
           arcadePlays: state.arcadePlays,
+          preTestScore: state.preTestScore,
+          preTestAnswers: state.preTestAnswers,
+          preTestAt: state.preTestAt,
+          postTestScore: state.postTestScore,
+          postTestAnswers: state.postTestAnswers,
+          postTestAt: state.postTestAt,
+          surveySubmitted: state.surveySubmitted,
+          surveySubmittedAt: state.surveySubmittedAt,
           allTeachers: state.allTeachers
         };
         if (state.isTestMode) {
@@ -2293,8 +2550,11 @@
       state.arcadeHighScore = 0;
       state.arcadeMaxLevel = "ง่าย";
       state.arcadePlays = 0;
+      clearLocalAssessmentState();
+      state.surveysList = [];
       state.statsSchoolFilter = "all";
       state.reportSchoolFilter = "all";
+      state.assessmentSchoolFilter = "all";
       state.user = buildSandboxUser(targetRole, activeSess);
       persistLocalCacheOnly();
     }
@@ -2342,6 +2602,7 @@
           state.arcadeHighScore = parsed.arcadeHighScore || 0;
           state.arcadeMaxLevel = parsed.arcadeMaxLevel || "ง่าย";
           state.arcadePlays = parsed.arcadePlays || 0;
+          hydrateAssessmentFromDoc(parsed);
           state.allTeachers = Array.isArray(parsed.allTeachers) ? parsed.allTeachers : [];
           if (role) {
             state.testRole = role;
@@ -2499,6 +2760,7 @@
           state.arcadeHighScore = 0;
           state.arcadeMaxLevel = "ง่าย";
           state.arcadePlays = 0;
+          clearLocalAssessmentState();
         }
 
         const idx = state.allTeachers.findIndex(t => t.uid === uid);
@@ -2513,11 +2775,20 @@
             arcadeHighScore: 0,
             arcadeMaxLevel: "ง่าย",
             arcadePlays: 0,
+            preTestScore: null,
+            preTestAnswers: null,
+            preTestAt: "",
+            postTestScore: null,
+            postTestAnswers: null,
+            postTestAt: "",
+            surveySubmitted: false,
+            surveySubmittedAt: "",
             updatedAt: nowStr
           };
         }
 
         if (!state.isTestMode && state.firebaseConnected && firestoreDb) {
+          const delVal = firebase.firestore.FieldValue.delete();
           await firestoreDb.collection("klongkae_teachers").doc(uid).set({
             completed: {},
             quizSolved: {},
@@ -2526,6 +2797,14 @@
             arcadeHighScore: 0,
             arcadeMaxLevel: "ง่าย",
             arcadePlays: 0,
+            preTestScore: delVal,
+            preTestAnswers: delVal,
+            preTestAt: delVal,
+            postTestScore: delVal,
+            postTestAnswers: delVal,
+            postTestAt: delVal,
+            surveySubmitted: delVal,
+            surveySubmittedAt: delVal,
             updatedAt: nowStr
           }, { merge: true });
           state.dbWrites += 1;
@@ -3058,7 +3337,7 @@
         const missionsCount = Object.keys(t.completed || {}).filter(k => t.completed[k]).length;
         const quizCount = Object.keys(t.quizSolved || {}).filter(k => t.quizSolved[k]).length;
         const arcadeXp = t.arcadeBonusXp || 0;
-        return acc + (missionsCount * 100) + (quizCount * 50) + arcadeXp;
+        return acc + (missionsCount * 100) + (quizCount * 50) + arcadeXp + computeAssessmentXp(t);
       }, 0);
 
       const elTotal = document.getElementById("mgmt-stat-total");
@@ -3112,7 +3391,7 @@
         const isSuspended = t.accountStatus === "suspended";
         const missionsDone = Object.keys(t.completed || {}).filter(k => t.completed[k]).length;
         const quizDone = Object.keys(t.quizSolved || {}).filter(k => t.quizSolved[k]).length;
-        const userXp = (missionsDone * 100) + (quizDone * 50) + (t.arcadeBonusXp || 0);
+        const userXp = (missionsDone * 100) + (quizDone * 50) + (t.arcadeBonusXp || 0) + computeAssessmentXp(t);
 
         const avatarThumb = getUserAvatarSrc(t) ? `
           <img src="${getUserAvatarSrc(t)}" alt="${escapeHtml(t.name)}" class="w-8 h-8 rounded-full object-cover border border-indigo-200 shadow-2xs flex-shrink-0" referrerpolicy="no-referrer">
@@ -3217,6 +3496,7 @@
           state.arcadeHighScore = parsed.arcadeHighScore || (parsed.user && parsed.user.arcadeHighScore) || 0;
           state.arcadeMaxLevel = parsed.arcadeMaxLevel || (parsed.user && parsed.user.arcadeMaxLevel) || "ง่าย";
           state.arcadePlays = parsed.arcadePlays || (parsed.user && parsed.user.arcadePlays) || 0;
+          hydrateAssessmentFromDoc(parsed);
           state.allTeachers = parsed.allTeachers || defaultSchoolTeachers.slice();
         } else {
           state.allTeachers = defaultSchoolTeachers.slice();
@@ -3348,6 +3628,14 @@
         arcadeMaxLevel: (state.user && state.user.arcadeMaxLevel) || state.arcadeMaxLevel || "ง่าย",
         arcadePlays: (state.user && state.user.arcadePlays) || state.arcadePlays || 0,
         arcadeLastPlayed: (state.user && state.user.arcadeLastPlayed) || "-",
+        preTestScore: state.preTestScore,
+        preTestAnswers: state.preTestAnswers,
+        preTestAt: state.preTestAt,
+        postTestScore: state.postTestScore,
+        postTestAnswers: state.postTestAnswers,
+        postTestAt: state.postTestAt,
+        surveySubmitted: state.surveySubmitted,
+        surveySubmittedAt: state.surveySubmittedAt,
         updatedAt: nowStr
       };
 
@@ -3495,6 +3783,9 @@
               if (typeof existing.arcadeHighScore === "number") state.arcadeHighScore = existing.arcadeHighScore;
               if (existing.arcadeMaxLevel) state.arcadeMaxLevel = existing.arcadeMaxLevel;
               if (typeof existing.arcadePlays === "number") state.arcadePlays = existing.arcadePlays;
+              hydrateAssessmentFromDoc(existing);
+            } else {
+              clearLocalAssessmentState();
             }
 
             // Merge any pending completion returned from Dedicated Studio so Cloud Firestore never overwrites it
@@ -3606,6 +3897,7 @@
               if (typeof myDoc.arcadeHighScore === "number") state.arcadeHighScore = myDoc.arcadeHighScore;
               if (myDoc.arcadeMaxLevel) state.arcadeMaxLevel = myDoc.arcadeMaxLevel;
               if (typeof myDoc.arcadePlays === "number") state.arcadePlays = myDoc.arcadePlays;
+              hydrateAssessmentFromDoc(myDoc);
               state.user.arcadeHighScore = state.arcadeHighScore;
               state.user.arcadeMaxLevel = state.arcadeMaxLevel;
               state.user.arcadePlays = state.arcadePlays;
@@ -3620,6 +3912,10 @@
           if (!document.getElementById("view-gallery").classList.contains("hidden")) {
             renderExhibitionWall();
           }
+          if (document.getElementById("view-assessment") && !document.getElementById("view-assessment").classList.contains("hidden")) {
+            renderAssessmentView();
+          }
+          ensureSurveysListener();
         });
 
         // 3. Real-time listeners for Online Exhibition reactions & short comments (capped for Spark Free Tier)
@@ -3796,7 +4092,7 @@
     function calculateStats() {
       const completedIds = Object.keys(state.completed).filter(k => state.completed[k]);
       const quizIds = Object.keys(state.quizSolved).filter(k => state.quizSolved[k]);
-      const xp = completedIds.length * 100 + quizIds.length * 50 + state.arcadeBonusXp;
+      const xp = completedIds.length * 100 + quizIds.length * 50 + state.arcadeBonusXp + computeAssessmentXp(state);
       const count = completedIds.length;
 
       const morningDone = cards.filter(c => c.group === "morning" && state.completed[c.id]).length;
@@ -4192,7 +4488,7 @@
         const totalDone = mDone + sDone + aDone + eDone;
         const stagesPassed = (mDone >= 1 ? 1 : 0) + (sDone >= 1 ? 1 : 0) + (aDone >= 1 ? 1 : 0);
         const qCount = Object.keys(qz).filter(k => qz[k]).length;
-        const xp = totalDone * 100 + qCount * 50 + (t.arcadeBonusXp || 0);
+        const xp = totalDone * 100 + qCount * 50 + (t.arcadeBonusXp || 0) + computeAssessmentXp(t);
 
         totalMissionsDone += totalDone;
         totalXpAll += xp;
@@ -4646,7 +4942,7 @@
         const eDone = cards.filter(c => c.group === "executive" && comp[c.id]).length;
         const total = mDone + sDone + aDone + eDone;
         const qCount = Object.keys(qz).filter(k => qz[k]).length;
-        const xp = total * 100 + qCount * 50 + (t.arcadeBonusXp || 0);
+        const xp = total * 100 + qCount * 50 + (t.arcadeBonusXp || 0) + computeAssessmentXp(t);
         const gStr = Array.isArray(t.grades) ? t.grades.join(", ") : "";
         rows.push([
           `"${String(t.uid || "").replace(/"/g, '""')}"`,
@@ -6393,6 +6689,756 @@
       }
     };
 
+    // =========================================================================
+    // PRE/POST TEST (10 ITEMS, SHUFFLED POST-TEST) & ANONYMOUS SURVEY ENGINE
+    // =========================================================================
+    const SURVEY_SANDBOX_KEY = "klongkae_surveys_sandbox_v1";
+    let surveysListenerAttached = false;
+    let prePostBarChartInstance = null;
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+      }
+      return a;
+    }
+
+    function ensureSurveysListener() {
+      if (state.isTestMode || !state.firebaseConnected || !firestoreDb) return;
+      if (!checkIsAdmin() || surveysListenerAttached) return;
+      surveysListenerAttached = true;
+      firestoreDb.collection("klongkae_surveys").limit(300).onSnapshot(snap => {
+        if (state.isTestMode) return;
+        const rows = [];
+        snap.forEach(doc => { rows.push({ id: doc.id, ...doc.data() }); });
+        state.surveysList = rows;
+        const viewEl = document.getElementById("view-assessment");
+        if (viewEl && !viewEl.classList.contains("hidden")) {
+          renderAssessmentAdminPanel();
+        }
+      }, err => {
+        console.warn("Surveys listener:", err);
+        surveysListenerAttached = false;
+      });
+    }
+
+    function loadSandboxSurveysData() {
+      if (!state.isTestMode) return;
+      try {
+        const raw = localStorage.getItem(SURVEY_SANDBOX_KEY);
+        if (raw) {
+          state.surveysList = JSON.parse(raw) || [];
+          return;
+        }
+      } catch (e) {}
+      const activeSess = state.currentSession || defaultWorkshopSessions[0];
+      const schools = Array.isArray(activeSess.schools) && activeSess.schools.length > 0 ? activeSess.schools : ["โรงเรียนบ้านคลองแค"];
+      state.surveysList = [
+        { sessionId: activeSess.id, school: schools[0], ratings: [5, 5, 4, 5, 5, 5, 5, 5], commentBest: "ตัวอย่าง: AI-Prompt Studio ดึงข้อมูลช่วงเช้าไปทำ SAR/ว.PA ได้เร็วมาก", commentImprove: "อยากมีเวลาช่วง Showcase มากขึ้น", submittedAt: new Date().toISOString() },
+        { sessionId: activeSess.id, school: schools[schools.length - 1], ratings: [5, 4, 5, 4, 5, 4, 5, 5], commentBest: "ตัวอย่าง: ชอบนิทรรศการออนไลน์ ได้ดูไอเดียเพื่อนครูต่างโรงเรียน", commentImprove: "ขอไฟล์คู่มือสรุปสั้น ๆ แนบไว้หน้าแรก", submittedAt: new Date().toISOString() }
+      ];
+      try { localStorage.setItem(SURVEY_SANDBOX_KEY, JSON.stringify(state.surveysList)); } catch (e) {}
+    }
+
+    function getCanonicalTestItems() {
+      return Array.isArray(window.ASSESSMENT_TEST_ITEMS) ? window.ASSESSMENT_TEST_ITEMS : [];
+    }
+
+    function getSurveyItems() {
+      return Array.isArray(window.SATISFACTION_SURVEY_ITEMS) ? window.SATISFACTION_SURVEY_ITEMS : [];
+    }
+
+    function renderAssessmentView() {
+      const hasUser = !!state.user;
+      const loginBanner = document.getElementById("assessment-login-banner");
+      if (loginBanner) loginBanner.classList.toggle("hidden", hasUser);
+
+      const myXp = computeAssessmentXp(state);
+      const xpPill = document.getElementById("assessment-my-xp-pill");
+      if (xpPill) xpPill.innerText = `${myXp} / 200 XP`;
+
+      const preDone = !!state.preTestAt;
+      const postDone = !!state.postTestAt;
+      const surveyDone = !!state.surveySubmitted;
+
+      // Card 1: Pre-Test
+      const badgePre = document.getElementById("badge-pre-status");
+      const scorePre = document.getElementById("score-pre-text");
+      const btnPre = document.getElementById("btn-start-pre");
+      if (preDone) {
+        if (badgePre) { badgePre.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 whitespace-nowrap"; badgePre.innerText = "✅ ส่งแล้ว"; }
+        if (scorePre) scorePre.innerText = `คะแนน: ${state.preTestScore}/10 (+50 XP)`;
+        if (btnPre) { btnPre.disabled = false; btnPre.className = "bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap"; btnPre.innerText = "ดูคะแนนก่อนเรียน"; }
+      } else {
+        if (badgePre) { badgePre.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 whitespace-nowrap"; badgePre.innerText = "พร้อมทำ"; }
+        if (scorePre) scorePre.innerText = "-";
+        if (btnPre) { btnPre.disabled = false; btnPre.className = "bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap"; btnPre.innerText = "เริ่มทำก่อนเรียน ➔"; }
+      }
+
+      // Card 2: Post-Test (Locked until Pre-Test submitted)
+      const badgePost = document.getElementById("badge-post-status");
+      const scorePost = document.getElementById("score-post-text");
+      const btnPost = document.getElementById("btn-start-post");
+      if (postDone) {
+        const diff = (state.postTestScore || 0) - (state.preTestScore || 0);
+        const diffStr = diff >= 0 ? `+${diff}` : `${diff}`;
+        if (badgePost) { badgePost.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 whitespace-nowrap"; badgePost.innerText = "✅ ส่งแล้ว"; }
+        if (scorePost) scorePost.innerText = `${state.postTestScore}/10 (${diffStr} คะแนน)`;
+        if (btnPost) { btnPost.disabled = false; btnPost.className = "bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap"; btnPost.innerText = "ดูคะแนน & เฉลย"; }
+      } else if (preDone) {
+        if (badgePost) { badgePost.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 whitespace-nowrap"; badgePost.innerText = "🔓 ปลดล็อกแล้ว"; }
+        if (scorePost) scorePost.innerText = "พร้อมสอบหลังเรียน";
+        if (btnPost) { btnPost.disabled = false; btnPost.className = "bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap"; btnPost.innerText = "เริ่มทำหลังเรียน ➔"; }
+      } else {
+        if (badgePost) { badgePost.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 whitespace-nowrap"; badgePost.innerText = "🔒 ล็อกอยู่"; }
+        if (scorePost) scorePost.innerText = "-";
+        if (btnPost) { btnPost.disabled = true; btnPost.className = "bg-slate-200 text-slate-500 text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap cursor-not-allowed"; btnPost.innerText = "🔒 ทำก่อนเรียนก่อน"; }
+      }
+
+      // Card 3: Survey
+      const badgeSurvey = document.getElementById("badge-survey-status");
+      const scoreSurvey = document.getElementById("score-survey-text");
+      const btnSurvey = document.getElementById("btn-start-survey");
+      if (surveyDone) {
+        if (badgeSurvey) { badgeSurvey.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 whitespace-nowrap"; badgeSurvey.innerText = "✅ ส่งแล้ว"; }
+        if (scoreSurvey) scoreSurvey.innerText = "ขอบคุณสำหรับคำประเมิน (+50 XP)";
+        if (btnSurvey) { btnSurvey.disabled = true; btnSurvey.className = "bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-xl whitespace-nowrap cursor-default"; btnSurvey.innerText = "ส่งแบบประเมินแล้ว"; }
+      } else {
+        if (badgeSurvey) { badgeSurvey.className = "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 whitespace-nowrap"; badgeSurvey.innerText = "ยังไม่ทำ"; }
+        if (scoreSurvey) scoreSurvey.innerText = "ไม่ระบุชื่อในรายงาน";
+        if (btnSurvey) { btnSurvey.disabled = false; btnSurvey.className = "bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition whitespace-nowrap"; btnSurvey.innerText = "ทำแบบประเมิน ➔"; }
+      }
+
+      // Re-render Admin Analytics Panel
+      const adminPanel = document.getElementById("assessment-admin-panel");
+      if (adminPanel) {
+        if (checkIsAdmin()) {
+          adminPanel.classList.remove("hidden");
+          loadSandboxSurveysData();
+          ensureSurveysListener();
+          renderAssessmentAdminPanel();
+        } else {
+          adminPanel.classList.add("hidden");
+        }
+      }
+    }
+
+    window.openAssessmentMode = function(mode) {
+      if (!state.user) {
+        showToast("🔑", "กรุณาเข้าสู่ระบบก่อน", "ล็อกอินด้วยบัญชี Gmail เพื่อบันทึกคะแนนและรับโบนัส XP");
+        const loginBtn = document.getElementById("btn-open-login");
+        if (loginBtn) loginBtn.click();
+        return;
+      }
+      if (mode === "post" && !state.preTestAt) {
+        showToast("🔒", "ยังไม่ปลดล็อกหลังเรียน", "กรุณาทำแบบทดสอบก่อนเรียน (10 ข้อ) ให้เสร็จก่อนครับ");
+        return;
+      }
+      if (mode === "survey" && state.surveySubmitted) {
+        return;
+      }
+      state.activeAssessmentMode = mode;
+      const ws = document.getElementById("assessment-workspace");
+      if (!ws) return;
+      ws.classList.remove("hidden");
+
+      if (mode === "pre") {
+        if (state.preTestAt) {
+          renderPreResultOnly(ws);
+        } else {
+          renderTestRunner(ws, "pre");
+        }
+      } else if (mode === "post") {
+        if (state.postTestAt) {
+          renderPostResultWithKey(ws);
+        } else {
+          // Fisher-Yates shuffle question order AND option order for Post-test
+          const items = getCanonicalTestItems();
+          state.postTestShuffleMap = shuffleArray(items.map((item, qIdx) => ({
+            qIdx,
+            optionOrder: shuffleArray([0, 1, 2, 3])
+          })));
+          renderTestRunner(ws, "post");
+        }
+      } else if (mode === "survey") {
+        state.surveyDraftRatings = [0, 0, 0, 0, 0, 0, 0, 0];
+        renderSurveyForm(ws);
+      }
+      ws.scrollIntoView({ behavior: "smooth", block: "start" });
+      playTone("click");
+    };
+
+    function renderPreResultOnly(ws) {
+      const score = typeof state.preTestScore === "number" ? state.preTestScore : 0;
+      ws.innerHTML = `
+        <div class="bg-sky-50 border-2 border-sky-300 rounded-3xl p-6 text-center space-y-3">
+          <div class="text-4xl">📘</div>
+          <h3 class="text-xl font-extrabold text-sky-900">บันทึกคะแนนแบบทดสอบก่อนเรียนเรียบร้อย!</h3>
+          <div class="inline-flex items-baseline gap-2 bg-white border border-sky-200 rounded-2xl px-6 py-3 shadow-2xs">
+            <span class="text-4xl font-black text-sky-700">${score}</span>
+            <span class="text-lg font-bold text-slate-500">/ 10 คะแนน</span>
+          </div>
+          <p class="text-xs sm:text-sm text-sky-900 bg-sky-100/80 border border-sky-200 rounded-xl px-4 py-2.5 max-w-xl mx-auto">
+            🔒 <strong>ไม่มีเฉลยในรอบก่อนเรียน</strong> — ระบบจะแสดงเฉลยพร้อมคำอธิบายครบทุกข้อหลังจากท่านทำ <strong>แบบทดสอบหลังเรียน</strong> เสร็จเรียบร้อยครับ
+          </p>
+          <p class="text-xs font-bold text-emerald-700">✅ ได้รับโบนัส +50 XP เข้ากระดานเกมแล้ว • ปลดล็อกขั้นที่ 2 หลังเรียนแล้ว!</p>
+          <div class="pt-2 flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onclick="openAssessmentMode('post')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition">ไปทำแบบทดสอบหลังเรียน ➔</button>
+            <button type="button" onclick="closeAssessmentWorkspace()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl transition">ซ่อนหน้าต่าง</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPostResultWithKey(ws) {
+      const pre = typeof state.preTestScore === "number" ? state.preTestScore : 0;
+      const post = typeof state.postTestScore === "number" ? state.postTestScore : 0;
+      const diff = post - pre;
+      const diffBadge = diff > 0
+        ? `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1 rounded-full text-sm font-extrabold">📈 พัฒนาขึ้น +${diff} คะแนน</span>`
+        : diff === 0
+          ? `<span class="bg-sky-100 text-sky-800 border border-sky-300 px-3 py-1 rounded-full text-sm font-extrabold">➡️ คะแนนคงที่ (0)</span>`
+          : `<span class="bg-amber-100 text-amber-800 border border-amber-300 px-3 py-1 rounded-full text-sm font-extrabold">เปลี่ยน ${diff} คะแนน</span>`;
+      const items = getCanonicalTestItems();
+      const ansArr = Array.isArray(state.postTestAnswers) ? state.postTestAnswers : [];
+      const thaiLetters = ["ก", "ข", "ค", "ง"];
+
+      const keyHtml = items.map((item, idx) => {
+        const chosen = typeof ansArr[idx] === "number" ? ansArr[idx] : -1;
+        const isCorrect = chosen === item.answerIndex;
+        const optsHtml = item.options.map((opt, oi) => {
+          const isKey = oi === item.answerIndex;
+          const isChosen = oi === chosen;
+          let cls = "bg-slate-50 border-slate-200 text-slate-600";
+          let tag = "";
+          if (isKey) {
+            cls = "bg-emerald-50 border-emerald-400 text-emerald-950 font-bold";
+            tag = `<span class="ml-auto text-[11px] bg-emerald-200 text-emerald-900 px-2 py-0.5 rounded-full whitespace-nowrap">✅ เฉลย</span>`;
+          } else if (isChosen && !isKey) {
+            cls = "bg-rose-50 border-rose-300 text-rose-900 font-semibold";
+            tag = `<span class="ml-auto text-[11px] bg-rose-200 text-rose-900 px-2 py-0.5 rounded-full whitespace-nowrap">✗ คำตอบท่าน</span>`;
+          }
+          return `<div class="border rounded-xl px-3 py-2 text-xs sm:text-sm flex items-start gap-2 ${cls}"><span class="font-bold shrink-0">${thaiLetters[oi]}.</span><span class="flex-1">${escapeHtml(opt)}</span>${tag}</div>`;
+        }).join("");
+        return `
+          <div class="bg-white border-2 ${isCorrect ? "border-emerald-300" : "border-rose-200"} rounded-2xl p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">ข้อ ${idx + 1} • ${escapeHtml(item.category)}</span>
+              <span class="text-xs font-extrabold ${isCorrect ? "text-emerald-700" : "text-rose-600"}">${isCorrect ? "✅ ตอบถูก (+1)" : "❌ ตอบผิด (0)"}</span>
+            </div>
+            <p class="font-bold text-sm text-slate-900 leading-snug">${escapeHtml(item.question)}</p>
+            <div class="space-y-1.5">${optsHtml}</div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs text-amber-950 leading-relaxed">
+              <strong>💡 คำอธิบาย:</strong> ${escapeHtml(item.explanation)}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      ws.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-sky-50 border-2 border-emerald-300 rounded-3xl p-6 text-center space-y-3">
+            <div class="text-4xl">🎉</div>
+            <h3 class="text-xl font-extrabold text-emerald-950">สรุปผลทดสอบหลังเรียน &amp; เฉลยละเอียด (10 ข้อ)</h3>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <div class="bg-white border border-sky-200 rounded-2xl px-5 py-2.5 shadow-2xs">
+                <p class="text-[11px] font-bold text-sky-700">ก่อนเรียน</p>
+                <p class="text-2xl font-black text-sky-800">${pre}/10</p>
+              </div>
+              <span class="text-2xl font-bold text-slate-400">➔</span>
+              <div class="bg-white border border-emerald-300 rounded-2xl px-5 py-2.5 shadow-2xs">
+                <p class="text-[11px] font-bold text-emerald-700">หลังเรียน</p>
+                <p class="text-3xl font-black text-emerald-700">${post}/10</p>
+              </div>
+            </div>
+            <div>${diffBadge}</div>
+            <p class="text-xs font-bold text-emerald-800">✅ ได้รับโบนัส +100 XP เข้ากระดานเกมแล้ว</p>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              ${!state.surveySubmitted ? `<button type="button" onclick="openAssessmentMode('survey')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl transition">ไปทำแบบประเมินความพึงพอใจ (+50 XP) ➔</button>` : ""}
+              <button type="button" onclick="closeAssessmentWorkspace()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold px-4 py-2.5 rounded-xl transition">ซ่อนหน้าต่าง</button>
+            </div>
+          </div>
+          <div class="space-y-3">${keyHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderTestRunner(ws, mode) {
+      const items = getCanonicalTestItems();
+      const isPost = mode === "post";
+      const displayOrder = isPost && Array.isArray(state.postTestShuffleMap)
+        ? state.postTestShuffleMap
+        : items.map((_, qIdx) => ({ qIdx, optionOrder: [0, 1, 2, 3] }));
+      const thaiLetters = ["ก", "ข", "ค", "ง"];
+
+      const questionsHtml = displayOrder.map((entry, dispIdx) => {
+        const item = items[entry.qIdx];
+        const optsHtml = entry.optionOrder.map((origOptIdx, dispOptIdx) => `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:border-sky-400 hover:bg-sky-50/40 cursor-pointer transition text-xs sm:text-sm">
+            <input type="radio" name="assess_q_${entry.qIdx}" value="${origOptIdx}" onchange="updateTestProgressCount('${mode}')" class="mt-0.5 text-sky-600 focus:ring-sky-400 shrink-0">
+            <span class="font-bold text-slate-700 shrink-0">${thaiLetters[dispOptIdx]}.</span>
+            <span class="text-slate-800 flex-1">${escapeHtml(item.options[origOptIdx])}</span>
+          </label>
+        `).join("");
+        return `
+          <div id="assess-card-${entry.qIdx}" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${isPost ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-sky-50 text-sky-800 border border-sky-200"}">
+                ข้อ ${dispIdx + 1}/10 • ${escapeHtml(item.category)}
+              </span>
+            </div>
+            <p class="font-bold text-sm text-slate-900 leading-snug">${escapeHtml(item.question)}</p>
+            <div class="space-y-1.5">${optsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      ws.innerHTML = `
+        <div class="bg-slate-50/90 border-2 ${isPost ? "border-emerald-300" : "border-sky-300"} rounded-3xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200 sticky top-0 bg-slate-50/95 backdrop-blur-sm z-10 rounded-t-2xl py-2 px-1">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold ${isPost ? "text-emerald-900" : "text-sky-900"}">
+                ${isPost ? "📗 แบบทดสอบหลังเรียน (10 ข้อ • สลับลำดับข้อและตัวเลือก)" : "📘 แบบทดสอบก่อนเรียน (10 ข้อ • แจ้งเฉพาะคะแนน)"}
+              </h3>
+              <p class="text-[11px] text-slate-600">ทำได้เพียง 1 ครั้งเท่านั้น • ตอบครบทุกข้อแล้วกดส่งคำตอบ</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="assess-progress-pill" class="text-xs font-extrabold px-3 py-1 rounded-full ${isPost ? "bg-emerald-100 text-emerald-800" : "bg-sky-100 text-sky-800"}">ตอบแล้ว 0/10 ข้อ</span>
+              <button type="button" onclick="closeAssessmentWorkspace()" class="text-xs font-bold text-slate-500 hover:text-rose-600 px-2 py-1">ยกเลิก</button>
+            </div>
+          </div>
+          <div class="space-y-3">${questionsHtml}</div>
+          <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-500">ตรวจสอบคำตอบให้ครบก่อนส่ง — ระบบจะล็อกคะแนนหลังกดยืนยัน</p>
+            <button type="button" onclick="submitAssessmentTest('${mode}')" class="${isPost ? "bg-emerald-600 hover:bg-emerald-700" : "bg-sky-600 hover:bg-sky-700"} text-white text-sm font-extrabold px-6 py-3 rounded-xl shadow-md transition">
+              ✅ ส่งคำตอบ${isPost ? "หลังเรียน (+100 XP)" : "ก่อนเรียน (+50 XP)"}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.updateTestProgressCount = function(mode) {
+      const items = getCanonicalTestItems();
+      let answered = 0;
+      items.forEach((_, idx) => {
+        if (document.querySelector(`input[name="assess_q_${idx}"]:checked`)) answered++;
+      });
+      const pill = document.getElementById("assess-progress-pill");
+      if (pill) pill.innerText = `ตอบแล้ว ${answered}/${items.length} ข้อ`;
+    };
+
+    window.submitAssessmentTest = async function(mode) {
+      if (!state.user) return;
+      const items = getCanonicalTestItems();
+      const answers = [];
+      let firstMissing = -1;
+      for (let i = 0; i < items.length; i++) {
+        const el = document.querySelector(`input[name="assess_q_${i}"]:checked`);
+        if (!el) {
+          if (firstMissing === -1) firstMissing = i;
+          answers.push(-1);
+        } else {
+          answers.push(parseInt(el.value, 10));
+        }
+      }
+      if (firstMissing !== -1) {
+        const card = document.getElementById(`assess-card-${firstMissing}`);
+        if (card) {
+          card.classList.add("ring-2", "ring-rose-400");
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => card.classList.remove("ring-2", "ring-rose-400"), 2500);
+        }
+        showToast("⚠️", "ยังตอบไม่ครบทุกข้อ", `กรุณาเลือกคำตอบให้ครบทั้ง ${items.length} ข้อก่อนกดส่ง`);
+        return;
+      }
+
+      const label = mode === "post" ? "หลังเรียน" : "ก่อนเรียน";
+      if (!confirm(`ยืนยันการส่งแบบทดสอบ${label}ครบทั้ง 10 ข้อ?\n\nหมายเหตุ: ทำได้ 1 ครั้งเท่านั้นไม่สามารถแก้ไขย้อนหลังได้`)) {
+        return;
+      }
+
+      let score = 0;
+      items.forEach((item, i) => { if (answers[i] === item.answerIndex) score++; });
+      const nowIso = new Date().toISOString();
+      const patch = {};
+      if (mode === "pre") {
+        state.preTestScore = score;
+        state.preTestAnswers = answers;
+        state.preTestAt = nowIso;
+        patch.preTestScore = score;
+        patch.preTestAnswers = answers;
+        patch.preTestAt = nowIso;
+      } else {
+        state.postTestScore = score;
+        state.postTestAnswers = answers;
+        state.postTestAt = nowIso;
+        patch.postTestScore = score;
+        patch.postTestAnswers = answers;
+        patch.postTestAt = nowIso;
+      }
+      patch.updatedAt = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
+
+      if (!state.isTestMode && state.firebaseConnected && firestoreDb && state.user) {
+        try {
+          await firestoreDb.collection("klongkae_teachers").doc(state.user.uid).set(patch, { merge: true });
+          state.dbWrites += 1;
+          const writesEl = document.getElementById("stat-writes");
+          if (writesEl) writesEl.innerText = state.dbWrites;
+        } catch (err) {
+          console.error("Assessment save error:", err);
+          showToast("⚠️", "บันทึกขึ้นระบบคลาวด์ไม่สำเร็จ", "กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง");
+          return;
+        }
+      }
+
+      syncCurrentUserIntoTeachersList();
+      persistLocalCacheOnly();
+      calculateStats();
+      renderStatsView();
+      renderReportView();
+      renderAssessmentView();
+
+      const ws = document.getElementById("assessment-workspace");
+      if (ws) {
+        if (mode === "pre") renderPreResultOnly(ws);
+        else renderPostResultWithKey(ws);
+        ws.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      playTone("success");
+      launchConfetti();
+      showToast("🎉", `ส่งแบบทดสอบ${label}สำเร็จ! (${score}/10)`, mode === "post" ? "รับโบนัส +100 XP และเปิดดูเฉลยละเอียดได้ทันที" : "รับโบนัส +50 XP และปลดล็อกทดสอบหลังเรียนแล้ว");
+    };
+
+    function renderSurveyForm(ws) {
+      const items = getSurveyItems();
+      const rowsHtml = items.map((item, idx) => {
+        const starsHtml = [1, 2, 3, 4, 5].map(val => `
+          <button type="button" data-sidx="${idx}" data-sval="${val}" onclick="selectSurveyRating(${idx}, ${val})" class="survey-pill-${idx} w-9 h-9 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-400 text-xs font-extrabold text-slate-600 transition">${val}</button>
+        `).join("");
+        return `
+          <div id="survey-row-${idx}" class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">${escapeHtml(item.group)}</span>
+              <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1">${idx + 1}. ${escapeHtml(item.text)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">${starsHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      ws.innerHTML = `
+        <div class="bg-amber-50/80 border-2 border-amber-300 rounded-3xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-amber-200">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-amber-950">⭐ แบบประเมินความพึงพอใจโครงการอบรม</h3>
+              <p class="text-[11px] text-amber-900">1 = น้อยที่สุด • 2 = น้อย • 3 = ปานกลาง • 4 = มาก • 5 = มากที่สุด • รายงานฝั่งวิทยากรไม่ระบุชื่อผู้ตอบ</p>
+            </div>
+            <button type="button" onclick="closeAssessmentWorkspace()" class="text-xs font-bold text-slate-500 hover:text-rose-600 px-2 py-1 self-start sm:self-center">ยกเลิก</button>
+          </div>
+          <div class="space-y-2.5">${rowsHtml}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">สิ่งที่ประทับใจหรือนำไปใช้ได้ทันที (ไม่บังคับ)</label>
+              <textarea id="survey-comment-best" maxlength="600" rows="3" oninput="document.getElementById('cnt-best').innerText = this.value.length + '/600'" placeholder="พิมพ์ความคิดเห็นสั้น ๆ..." class="w-full text-xs sm:text-sm p-3 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+              <p id="cnt-best" class="text-[10px] text-slate-500 text-right mt-0.5">0/600</p>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ข้อเสนอแนะเพื่อพัฒนาครั้งต่อไป (ไม่บังคับ)</label>
+              <textarea id="survey-comment-improve" maxlength="600" rows="3" oninput="document.getElementById('cnt-improve').innerText = this.value.length + '/600'" placeholder="พิมพ์ข้อเสนอแนะ..." class="w-full text-xs sm:text-sm p-3 rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+              <p id="cnt-improve" class="text-[10px] text-slate-500 text-right mt-0.5">0/600</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-amber-200">
+            <span class="text-xs text-amber-900">🛡️ ข้อมูลความเห็นจะถูกจัดเก็บแบบไม่ระบุชื่อเพื่อความเป็นส่วนตัว</span>
+            <button type="button" onclick="submitSatisfactionSurvey()" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold px-6 py-2.5 rounded-xl shadow-md transition">
+              ✅ ส่งแบบประเมินความพึงพอใจ (+50 XP)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.selectSurveyRating = function(idx, val) {
+      state.surveyDraftRatings[idx] = val;
+      document.querySelectorAll(`.survey-pill-${idx}`).forEach(btn => {
+        const bVal = parseInt(btn.dataset.sval, 10);
+        if (bVal === val) {
+          btn.className = `survey-pill-${idx} w-9 h-9 rounded-xl border-2 border-amber-500 bg-amber-500 text-white text-xs font-extrabold shadow-sm transition`;
+        } else {
+          btn.className = `survey-pill-${idx} w-9 h-9 rounded-xl border-2 border-slate-200 bg-white hover:border-amber-400 text-xs font-extrabold text-slate-600 transition`;
+        }
+      });
+      playTone("click");
+    };
+
+    window.submitSatisfactionSurvey = async function() {
+      if (!state.user) return;
+      const ratings = state.surveyDraftRatings || [];
+      const missingIdx = ratings.findIndex(v => !(v >= 1 && v <= 5));
+      if (missingIdx !== -1) {
+        const row = document.getElementById(`survey-row-${missingIdx}`);
+        if (row) {
+          row.classList.add("ring-2", "ring-rose-400");
+          row.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => row.classList.remove("ring-2", "ring-rose-400"), 2500);
+        }
+        showToast("⚠️", "กรุณาประเมินให้ครบทั้ง 8 ข้อ", `ยังไม่ได้เลือกระดับคะแนนในข้อที่ ${missingIdx + 1}`);
+        return;
+      }
+
+      const commentBest = (document.getElementById("survey-comment-best")?.value || "").trim().slice(0, 600);
+      const commentImprove = (document.getElementById("survey-comment-improve")?.value || "").trim().slice(0, 600);
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const nowIso = new Date().toISOString();
+
+      const surveyPayload = {
+        sessionId: sess.id || "KK-2569",
+        school: (state.user && state.user.school) || "",
+        ratings: ratings.slice(0, 8),
+        commentBest,
+        commentImprove,
+        submittedAt: nowIso
+      };
+
+      if (!state.isTestMode && state.firebaseConnected && firestoreDb && state.user) {
+        try {
+          const docId = `${surveyPayload.sessionId}_${state.user.uid}`;
+          await firestoreDb.collection("klongkae_surveys").doc(docId).set(surveyPayload);
+          await firestoreDb.collection("klongkae_teachers").doc(state.user.uid).set({
+            surveySubmitted: true,
+            surveySubmittedAt: nowIso,
+            updatedAt: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น."
+          }, { merge: true });
+          state.dbWrites += 2;
+          const writesEl = document.getElementById("stat-writes");
+          if (writesEl) writesEl.innerText = state.dbWrites;
+        } catch (err) {
+          console.error("Survey save error:", err);
+          showToast("⚠️", "ส่งแบบประเมินไม่สำเร็จ", "อาจเคยส่งแล้วหรืออินเทอร์เน็ตขัดข้อง กรุณาลองใหม่");
+          return;
+        }
+      } else {
+        state.surveysList.push(surveyPayload);
+        try { localStorage.setItem(SURVEY_SANDBOX_KEY, JSON.stringify(state.surveysList)); } catch (e) {}
+      }
+
+      state.surveySubmitted = true;
+      state.surveySubmittedAt = nowIso;
+      syncCurrentUserIntoTeachersList();
+      persistLocalCacheOnly();
+      calculateStats();
+      renderStatsView();
+      renderAssessmentView();
+      closeAssessmentWorkspace();
+      playTone("success");
+      launchConfetti();
+      showToast("🙏", "ขอบคุณสำหรับคำประเมินครับ!", "ได้รับโบนัส +50 XP เข้ากระดานเกมแล้ว");
+    };
+
+    window.closeAssessmentWorkspace = function() {
+      state.activeAssessmentMode = null;
+      const ws = document.getElementById("assessment-workspace");
+      if (ws) {
+        ws.classList.add("hidden");
+        ws.innerHTML = "";
+      }
+    };
+
+    function renderAssessmentAdminPanel() {
+      if (!checkIsAdmin()) return;
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const filterSelect = document.getElementById("assessment-school-filter");
+      const targetSchool = state.assessmentSchoolFilter || "all";
+      if (filterSelect) {
+        const schools = Array.isArray(sess.schools) && sess.schools.length > 0 ? sess.schools : [];
+        filterSelect.innerHTML = `
+          <option value="all">ทุกโรงเรียนในรอบนี้ (${escapeHtml(sess.venue || sess.id)})</option>
+          ${schools.map(s => `<option value="${escapeHtml(s)}" ${targetSchool === s ? "selected" : ""}>เฉพาะ: ${escapeHtml(s)}</option>`).join("")}
+        `;
+        filterSelect.value = targetSchool;
+      }
+
+      const teachers = getParticipantTeachers(sess.id, targetSchool);
+      const preRows = teachers.filter(t => typeof t.preTestScore === "number" && t.preTestAt);
+      const postRows = teachers.filter(t => typeof t.postTestScore === "number" && t.postTestAt);
+      const pairedRows = teachers.filter(t => typeof t.preTestScore === "number" && t.preTestAt && typeof t.postTestScore === "number" && t.postTestAt);
+
+      const preAvg = preRows.length ? preRows.reduce((s, t) => s + t.preTestScore, 0) / preRows.length : null;
+      const postAvg = postRows.length ? postRows.reduce((s, t) => s + t.postTestScore, 0) / postRows.length : null;
+      const gainAvg = pairedRows.length ? pairedRows.reduce((s, t) => s + (t.postTestScore - t.preTestScore), 0) / pairedRows.length : null;
+      const pairedPreAvg = pairedRows.length ? pairedRows.reduce((s, t) => s + t.preTestScore, 0) / pairedRows.length : 0;
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      setTxt("adm-kpi-pre-count", `${preRows.length}/${teachers.length} คน`);
+      setTxt("adm-kpi-pre-avg", preAvg !== null ? `เฉลี่ย ${preAvg.toFixed(2)} / 10` : "ยังไม่มีผู้ส่ง");
+      setTxt("adm-kpi-post-count", `${postRows.length}/${teachers.length} คน`);
+      setTxt("adm-kpi-post-avg", postAvg !== null ? `เฉลี่ย ${postAvg.toFixed(2)} / 10` : "ยังไม่มีผู้ส่ง");
+      setTxt("adm-kpi-gain", gainAvg !== null ? `${gainAvg >= 0 ? "+" : ""}${gainAvg.toFixed(2)}` : "-");
+      setTxt("adm-kpi-gain-pct", pairedRows.length && pairedPreAvg > 0
+        ? `เพิ่ม ${((gainAvg / pairedPreAvg) * 100).toFixed(1)}% (คู่ครบ ${pairedRows.length} คน)`
+        : pairedRows.length ? `คู่ครบ ${pairedRows.length} คน` : "รอคู่คะแนนก่อน–หลัง");
+
+      // Individual Table
+      const tbody = document.getElementById("adm-prepost-tbody");
+      if (tbody) {
+        if (teachers.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">ยังไม่มีข้อมูลผู้เข้าอบรมในกลุ่มนี้</td></tr>`;
+        } else {
+          tbody.innerHTML = teachers.map(t => {
+            const hasPre = typeof t.preTestScore === "number" && t.preTestAt;
+            const hasPost = typeof t.postTestScore === "number" && t.postTestAt;
+            const diffStr = (hasPre && hasPost)
+              ? (() => { const d = t.postTestScore - t.preTestScore; return `<span class="font-extrabold ${d > 0 ? "text-emerald-700" : d < 0 ? "text-rose-600" : "text-slate-500"}">${d > 0 ? "+" : ""}${d}</span>`; })()
+              : `<span class="text-slate-300">-</span>`;
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2 px-2.5"><p class="font-bold text-slate-800 truncate max-w-[180px]">${escapeHtml(t.name)}</p><p class="text-[10px] text-slate-400 truncate max-w-[180px]">${escapeHtml(t.school || "-")}</p></td>
+                <td class="py-2 px-2 text-center font-bold ${hasPre ? "text-sky-700" : "text-slate-300"}">${hasPre ? `${t.preTestScore}/10` : "-"}</td>
+                <td class="py-2 px-2 text-center font-bold ${hasPost ? "text-emerald-700" : "text-slate-300"}">${hasPost ? `${t.postTestScore}/10` : "-"}</td>
+                <td class="py-2 px-2 text-center">${diffStr}</td>
+                <td class="py-2 px-2 text-center">${t.surveySubmitted ? "✅" : `<span class="text-slate-300">-</span>`}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
+
+      // Pre vs Post Grouped Bar Chart
+      if (window.Chart) {
+        const cEl = document.getElementById("chart-prepost-bar");
+        if (cEl) {
+          if (prePostBarChartInstance) prePostBarChartInstance.destroy();
+          const chartLabels = pairedRows.length > 0 ? pairedRows.map(t => (t.name || "ครู").split(" ")[0]) : ["ค่าเฉลี่ยกลุ่ม"];
+          const preSeries = pairedRows.length > 0 ? pairedRows.map(t => t.preTestScore) : [preAvg || 0];
+          const postSeries = pairedRows.length > 0 ? pairedRows.map(t => t.postTestScore) : [postAvg || 0];
+          prePostBarChartInstance = new Chart(cEl.getContext("2d"), {
+            type: "bar",
+            data: {
+              labels: chartLabels,
+              datasets: [
+                { label: "ก่อนเรียน", data: preSeries, backgroundColor: "#38bdf8", borderRadius: 6 },
+                { label: "หลังเรียน", data: postSeries, backgroundColor: "#10b981", borderRadius: 6 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { beginAtZero: true, max: 10, ticks: { stepSize: 2 } } },
+              plugins: { legend: { position: "bottom" } }
+            }
+          });
+        }
+      }
+
+      // Anonymous Surveys Aggregation (Zero PII displayed!)
+      const activeSurveys = (state.surveysList || []).filter(s => {
+        if ((s.sessionId || "KK-2569") !== sess.id) return false;
+        if (targetSchool !== "all" && (s.school || "").trim() !== targetSchool.trim()) return false;
+        return Array.isArray(s.ratings) && s.ratings.length === 8;
+      });
+      const surveyItems = getSurveyItems();
+      let grandSum = 0, grandCnt = 0;
+      const surveyTbody = document.getElementById("adm-survey-tbody");
+      if (surveyTbody) {
+        surveyTbody.innerHTML = surveyItems.map((item, idx) => {
+          const vals = activeSurveys.map(s => Number(s.ratings[idx])).filter(v => v >= 1 && v <= 5);
+          const n = vals.length;
+          const mean = n ? vals.reduce((a, b) => a + b, 0) / n : 0;
+          const sd = n > 1 ? Math.sqrt(vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1)) : 0;
+          grandSum += vals.reduce((a, b) => a + b, 0);
+          grandCnt += n;
+          const dist = [5, 4, 3, 2, 1].map(k => vals.filter(v => v === k).length).join(" / ");
+          return `
+            <tr class="hover:bg-amber-50/40">
+              <td class="py-2 px-2.5 font-mono font-bold text-slate-600">${escapeHtml(item.id)}</td>
+              <td class="py-2 px-2.5 text-slate-800">${escapeHtml(item.text)}</td>
+              <td class="py-2 px-2 text-center font-extrabold text-amber-700">${n ? mean.toFixed(2) : "-"}</td>
+              <td class="py-2 px-2 text-center text-slate-600">${n > 1 ? sd.toFixed(2) : "-"}</td>
+              <td class="py-2 px-2 text-center font-mono text-[11px] text-slate-600 whitespace-nowrap">${dist}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+      setTxt("adm-kpi-survey-avg", grandCnt ? `${(grandSum / grandCnt).toFixed(2)} / 5.00` : "-");
+      setTxt("adm-kpi-survey-count", `${activeSurveys.length} ชุดคำตอบ (ไม่ระบุชื่อ)`);
+
+      const bestBox = document.getElementById("adm-survey-comments-best");
+      const impBox = document.getElementById("adm-survey-comments-improve");
+      if (bestBox) {
+        const list = activeSurveys.map(s => (s.commentBest || "").trim()).filter(Boolean);
+        bestBox.innerHTML = list.length ? list.map(c => `<div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">• ${escapeHtml(c)}</div>`).join("") : `<p class="text-slate-400 italic">ยังไม่มีความคิดเห็น</p>`;
+      }
+      if (impBox) {
+        const list = activeSurveys.map(s => (s.commentImprove || "").trim()).filter(Boolean);
+        impBox.innerHTML = list.length ? list.map(c => `<div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">• ${escapeHtml(c)}</div>`).join("") : `<p class="text-slate-400 italic">ยังไม่มีข้อเสนอแนะ</p>`;
+      }
+    }
+
+    window.exportAssessmentCsv = function() {
+      if (!checkIsAdmin()) return;
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const targetSchool = state.assessmentSchoolFilter || "all";
+      const teachers = getParticipantTeachers(sess.id, targetSchool);
+      const rows = [
+        ["ชื่อ-นามสกุล", "บัญชี Gmail", "โรงเรียน/หน่วยงาน", "ก่อนเรียน (10)", "หลังเรียน (10)", "ผลต่าง (Δ)", "ส่งแบบประเมินความพึงพอใจ"]
+      ];
+      teachers.forEach(t => {
+        const hasPre = typeof t.preTestScore === "number" && t.preTestAt;
+        const hasPost = typeof t.postTestScore === "number" && t.postTestAt;
+        rows.push([
+          `"${String(t.name || "").replace(/"/g, '""')}"`,
+          `"${String(t.email || "").replace(/"/g, '""')}"`,
+          `"${String(t.school || "").replace(/"/g, '""')}"`,
+          hasPre ? t.preTestScore : "",
+          hasPost ? t.postTestScore : "",
+          (hasPre && hasPost) ? (t.postTestScore - t.preTestScore) : "",
+          t.surveySubmitted ? "ส่งแล้ว" : "ยังไม่ส่ง"
+        ]);
+      });
+
+      const activeSurveys = (state.surveysList || []).filter(s => {
+        if ((s.sessionId || "KK-2569") !== sess.id) return false;
+        if (targetSchool !== "all" && (s.school || "").trim() !== targetSchool.trim()) return false;
+        return Array.isArray(s.ratings) && s.ratings.length === 8;
+      });
+      rows.push([]);
+      rows.push(["สรุปผลความพึงพอใจแบบไม่ระบุชื่อ (N=" + activeSurveys.length + ")", "เฉลี่ย (x̄)", "SD", "5", "4", "3", "2", "1"]);
+      getSurveyItems().forEach((item, idx) => {
+        const vals = activeSurveys.map(s => Number(s.ratings[idx])).filter(v => v >= 1 && v <= 5);
+        const n = vals.length;
+        const mean = n ? vals.reduce((a, b) => a + b, 0) / n : 0;
+        const sd = n > 1 ? Math.sqrt(vals.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1)) : 0;
+        rows.push([
+          `"${item.id} ${item.text.replace(/"/g, '""')}"`,
+          n ? mean.toFixed(2) : "-",
+          n > 1 ? sd.toFixed(2) : "-",
+          vals.filter(v => v === 5).length,
+          vals.filter(v => v === 4).length,
+          vals.filter(v => v === 3).length,
+          vals.filter(v => v === 2).length,
+          vals.filter(v => v === 1).length
+        ]);
+      });
+
+      const csvContent = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `assessment_report_${sess.id || "session"}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      playTone("success");
+      showToast("📊", "ดาวน์โหลด CSV ผลทดสอบ & ประเมินแล้ว!", "เปิดด้วย Microsoft Excel ได้ทันที");
+    };
+
     // View Switching
     function switchTab(tabName) {
       playTone("click");
@@ -6402,7 +7448,8 @@
         report: document.getElementById("view-report"),
         arcade: document.getElementById("view-arcade"),
         badges: document.getElementById("view-badges"),
-        gallery: document.getElementById("view-gallery")
+        gallery: document.getElementById("view-gallery"),
+        assessment: document.getElementById("view-assessment")
       };
       const tabs = {
         board: document.getElementById("tab-board"),
@@ -6410,7 +7457,8 @@
         report: document.getElementById("tab-report"),
         arcade: document.getElementById("tab-arcade"),
         badges: document.getElementById("tab-badges"),
-        gallery: document.getElementById("tab-gallery")
+        gallery: document.getElementById("tab-gallery"),
+        assessment: document.getElementById("tab-assessment")
       };
       const filtersBar = document.getElementById("board-filters");
 
@@ -6420,12 +7468,16 @@
           views[k].classList.remove("hidden");
           tabs[k].className = k === "gallery"
             ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm"
-            : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-sky-600 text-white shadow-sm";
+            : k === "assessment"
+              ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm"
+              : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-sky-600 text-white shadow-sm";
         } else {
           views[k].classList.add("hidden");
           tabs[k].className = k === "gallery"
             ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-pink-50 text-slate-700 border border-slate-300"
-            : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-300";
+            : k === "assessment"
+              ? "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-indigo-50 text-slate-700 border border-slate-300"
+              : "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white hover:bg-sky-50 text-slate-700 border border-slate-300";
         }
       });
 
@@ -6442,6 +7494,8 @@
       } else if (tabName === "gallery") {
         loadSandboxExhibitionData();
         renderExhibitionWall();
+      } else if (tabName === "assessment") {
+        renderAssessmentView();
       } else if (tabName === "arcade") {
         resizeArcadeCanvas();
         updateArcadeHud();
@@ -6553,6 +7607,7 @@
       try {
         const bootView = new URLSearchParams(window.location.search).get("view");
         if (bootView === "gallery") switchTab("gallery");
+        else if (bootView === "assessment") switchTab("assessment");
       } catch (e) {}
 
       // Test Mode (Sandbox) Controls
@@ -6573,6 +7628,15 @@
       document.getElementById("tab-badges").addEventListener("click", () => switchTab("badges"));
       const tabGalleryBtn = document.getElementById("tab-gallery");
       if (tabGalleryBtn) tabGalleryBtn.addEventListener("click", () => switchTab("gallery"));
+      const tabAssessmentBtn = document.getElementById("tab-assessment");
+      if (tabAssessmentBtn) tabAssessmentBtn.addEventListener("click", () => switchTab("assessment"));
+      const assessFilterEl = document.getElementById("assessment-school-filter");
+      if (assessFilterEl) {
+        assessFilterEl.addEventListener("change", () => {
+          state.assessmentSchoolFilter = assessFilterEl.value;
+          renderAssessmentAdminPanel();
+        });
+      }
 
       // Exhibition Wall Controls
       document.querySelectorAll(".gallery-filter-btn").forEach(btn => {
@@ -6843,6 +7907,7 @@
                 state.arcadeHighScore = typeof existing.arcadeHighScore === "number" ? existing.arcadeHighScore : 0;
                 state.arcadeMaxLevel = existing.arcadeMaxLevel || "ง่าย";
                 state.arcadePlays = typeof existing.arcadePlays === "number" ? existing.arcadePlays : 0;
+                hydrateAssessmentFromDoc(existing);
               } else {
                 state.completed = {};
                 state.quizSolved = {};
@@ -6851,6 +7916,7 @@
                 state.arcadeHighScore = 0;
                 state.arcadeMaxLevel = "ง่าย";
                 state.arcadePlays = 0;
+                clearLocalAssessmentState();
               }
 
               saveState();
@@ -6932,6 +7998,9 @@
         state.arcadeHighScore = 0;
         state.arcadeMaxLevel = "ง่าย";
         state.arcadePlays = 0;
+        clearLocalAssessmentState();
+        surveysListenerAttached = false;
+        state.surveysList = [];
         saveState();
         updateAuthUi();
         syncCurrentUserIntoTeachersList();
@@ -7464,7 +8533,7 @@
 
       document.getElementById("btn-reset-progress").addEventListener("click", () => {
         const doneCnt = cards.filter(c => state.completed[c.id]).length;
-        if (!confirm(`⚠️ ยืนยันการรีเซ็ตความคืบหน้าส่วนตัวของคุณ?\n\nภารกิจที่พิชิตแล้ว (${doneCnt} ข้อ), บันทึกผล/ลิงก์ และคะแนนโบนัสจะถูกล้างเป็น 0 ทั้งหมด`)) {
+        if (!confirm(`⚠️ ยืนยันการรีเซ็ตความคืบหน้ากระดานภารกิจของคุณ?\n\nภารกิจที่พิชิตแล้ว (${doneCnt} ข้อ), บันทึกผล/ลิงก์ และโบนัสมินิเกมจะถูกล้างเป็น 0\n(ไม่รวมคะแนนทดสอบก่อน–หลังเรียนและแบบประเมินความพึงพอใจ)`)) {
           return;
         }
         state.completed = {};

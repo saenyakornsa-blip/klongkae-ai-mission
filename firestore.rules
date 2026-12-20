@@ -33,6 +33,14 @@ service cloud.firestore {
     //   - updatedAt: string (<= 128 chars) or timestamp (optional)
     //   - sessionId: string (optional, <= 64 chars)
     //   - sessionDate: string (optional, <= 64 chars)
+    //   - preTestScore: int (optional, 0..10, immutable for owner once preTestAt != "")
+    //   - preTestAnswers: list (optional, max 10 answer items, immutable for owner once preTestAt != "")
+    //   - preTestAt: string (optional, <= 64 chars, immutable for owner once non-empty)
+    //   - postTestScore: int (optional, 0..10, immutable for owner once postTestAt != "")
+    //   - postTestAnswers: list (optional, max 10 answer items, immutable for owner once postTestAt != "")
+    //   - postTestAt: string (optional, <= 64 chars, requires non-empty preTestAt for owner, immutable once non-empty)
+    //   - surveySubmitted: bool (optional, immutable for owner once true)
+    //   - surveySubmittedAt: string (optional, <= 64 chars, immutable for owner once surveySubmitted == true)
     //   - accountStatus: string (optional, 'active' | 'suspended', ADMIN-ONLY)
     //   - accountRole: string (optional, 'teacher' | 'admin', ADMIN-ONLY)
     //
@@ -73,6 +81,15 @@ service cloud.firestore {
     //   - authorAvatarData: string (optional, empty or base64 data:image/(jpeg|jpg|png|webp), <= 60000 chars)
     //   - text: string (required, 1..300 chars)
     //   - createdAt: string (<= 64 chars) or timestamp (optional)
+    //
+    // Collection: klongkae_surveys
+    // Document ID: {sessionId}_{uid} (deterministic per session per user; no uid/name/email fields stored; admin-only read/delete; updates denied)
+    //   - sessionId: string (required, 1..64 chars)
+    //   - school: string (optional, <= 300 chars)
+    //   - ratings: list (required, exactly 8 ints each 1..5)
+    //   - commentBest: string (optional, <= 600 chars)
+    //   - commentImprove: string (optional, <= 600 chars)
+    //   - submittedAt: string (required, 1..64 chars)
     //
     // ===============================================================
 
@@ -145,6 +162,75 @@ service cloud.firestore {
         && (val == "" || val.matches("^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$"));
     }
 
+    function isValidAnswerItem(item) {
+      return item == null
+        || (item is int && item >= -1 && item <= 100)
+        || (item is string && item.size() <= 64)
+        || item is bool;
+    }
+
+    function isValidAnswerList(arr) {
+      return arr is list
+        && arr.size() <= 10
+        && (arr.size() < 1 || isValidAnswerItem(arr[0]))
+        && (arr.size() < 2 || isValidAnswerItem(arr[1]))
+        && (arr.size() < 3 || isValidAnswerItem(arr[2]))
+        && (arr.size() < 4 || isValidAnswerItem(arr[3]))
+        && (arr.size() < 5 || isValidAnswerItem(arr[4]))
+        && (arr.size() < 6 || isValidAnswerItem(arr[5]))
+        && (arr.size() < 7 || isValidAnswerItem(arr[6]))
+        && (arr.size() < 8 || isValidAnswerItem(arr[7]))
+        && (arr.size() < 9 || isValidAnswerItem(arr[8]))
+        && (arr.size() < 10 || isValidAnswerItem(arr[9]));
+    }
+
+    function hasCompletedPreTest(data) {
+      return 'preTestAt' in data
+        && data.preTestAt is string
+        && data.preTestAt != "";
+    }
+
+    function hasCompletedPostTest(data) {
+      return 'postTestAt' in data
+        && data.postTestAt is string
+        && data.postTestAt != "";
+    }
+
+    function hasSubmittedSurvey(data) {
+      return 'surveySubmitted' in data
+        && data.surveySubmitted == true;
+    }
+
+    function isPostTestOrderValid(data) {
+      return !hasCompletedPostTest(data) || hasCompletedPreTest(data);
+    }
+
+    function ownerAssessmentImmutabilityValid() {
+      return (!hasCompletedPreTest(resource.data)
+              || areImmutableFieldsUnchanged(['preTestScore', 'preTestAnswers', 'preTestAt']))
+        && (!hasCompletedPostTest(resource.data)
+              || areImmutableFieldsUnchanged(['postTestScore', 'postTestAnswers', 'postTestAt']))
+        && (!hasSubmittedSurvey(resource.data)
+              || areImmutableFieldsUnchanged(['surveySubmitted', 'surveySubmittedAt']));
+    }
+
+    function isValidRating(val) {
+      return val is int && val >= 1 && val <= 5;
+    }
+
+    function isValidSurveyRatings(ratings) {
+      return ratings is list
+        && ratings.size() == 8
+        && isValidRating(ratings[0])
+        && isValidRating(ratings[1])
+        && isValidRating(ratings[2])
+        && isValidRating(ratings[3])
+        && isValidRating(ratings[4])
+        && isValidRating(ratings[5])
+        && isValidRating(ratings[6])
+        && isValidRating(ratings[7]);
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
@@ -179,6 +265,9 @@ service cloud.firestore {
           'completed', 'quizSolved', 'notes',
           'arcadeBonusXp', 'arcadeHighScore', 'arcadeMaxLevel', 'arcadePlays', 'arcadeLastPlayed',
           'updatedAt', 'sessionId', 'sessionDate',
+          'preTestScore', 'preTestAnswers', 'preTestAt',
+          'postTestScore', 'postTestAnswers', 'postTestAt',
+          'surveySubmitted', 'surveySubmittedAt',
           'accountStatus', 'accountRole'
         ])
         && (!('uid' in data) || (data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128))
@@ -200,6 +289,14 @@ service cloud.firestore {
         && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 128) || data.updatedAt is timestamp)
         && (!('sessionId' in data) || (data.sessionId is string && data.sessionId.size() <= 64))
         && (!('sessionDate' in data) || (data.sessionDate is string && data.sessionDate.size() <= 64))
+        && (!('preTestScore' in data) || (data.preTestScore is int && data.preTestScore >= 0 && data.preTestScore <= 10))
+        && (!('preTestAnswers' in data) || isValidAnswerList(data.preTestAnswers))
+        && (!('preTestAt' in data) || (data.preTestAt is string && data.preTestAt.size() <= 64))
+        && (!('postTestScore' in data) || (data.postTestScore is int && data.postTestScore >= 0 && data.postTestScore <= 10))
+        && (!('postTestAnswers' in data) || isValidAnswerList(data.postTestAnswers))
+        && (!('postTestAt' in data) || (data.postTestAt is string && data.postTestAt.size() <= 64))
+        && (!('surveySubmitted' in data) || data.surveySubmitted is bool)
+        && (!('surveySubmittedAt' in data) || (data.surveySubmittedAt is string && data.surveySubmittedAt.size() <= 64))
         && (!('accountStatus' in data) || data.accountStatus in ['active', 'suspended'])
         && (!('accountRole' in data) || data.accountRole in ['teacher', 'admin']);
     }
@@ -243,6 +340,19 @@ service cloud.firestore {
         && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64) || data.createdAt is timestamp);
     }
 
+    function isValidSurvey(data) {
+      return hasOnlyAllowedFields([
+          'sessionId', 'school', 'ratings', 'commentBest', 'commentImprove', 'submittedAt'
+        ])
+        && hasRequiredFields(['sessionId', 'ratings', 'submittedAt'])
+        && data.sessionId is string && data.sessionId.size() >= 1 && data.sessionId.size() <= 64
+        && (!('school' in data) || (data.school is string && data.school.size() <= 300))
+        && isValidSurveyRatings(data.ratings)
+        && (!('commentBest' in data) || (data.commentBest is string && data.commentBest.size() <= 600))
+        && (!('commentImprove' in data) || (data.commentImprove is string && data.commentImprove.size() <= 600))
+        && data.submittedAt is string && data.submittedAt.size() >= 1 && data.submittedAt.size() <= 64;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -268,7 +378,8 @@ service cloud.firestore {
             && hasRequiredFields(['name'])
             && uidUnchanged(teacherId)
             && !('accountStatus' in request.resource.data)
-            && !('accountRole' in request.resource.data))
+            && !('accountRole' in request.resource.data)
+            && isPostTestOrderValid(request.resource.data))
           || isAdmin()
         );
 
@@ -277,7 +388,9 @@ service cloud.firestore {
         && (
           (isOwner(teacherId)
             && uidNotModified(teacherId)
-            && areImmutableFieldsUnchanged(['accountStatus', 'accountRole']))
+            && areImmutableFieldsUnchanged(['accountStatus', 'accountRole'])
+            && ownerAssessmentImmutabilityValid()
+            && isPostTestOrderValid(request.resource.data))
           || isAdmin()
         );
 
@@ -331,7 +444,23 @@ service cloud.firestore {
         && (resource.data.uid == request.auth.uid || isAdmin());
     }
 
-    // 6. Explicit Default Deny for all other collections and subcollections
+    // 6. Anonymous Satisfaction Survey Responses
+    //    No uid/name/email fields permitted; deterministic doc ID {sessionId}_{uid}
+    //    enforces one submission per session per user. Admin-only read/delete; immutable.
+    match /klongkae_surveys/{surveyDocId} {
+      allow read: if isAdmin();
+
+      allow create: if isAuthenticated()
+        && isValidSurvey(request.resource.data)
+        && surveyDocId.size() <= 200
+        && surveyDocId == request.resource.data.sessionId + '_' + request.auth.uid;
+
+      allow update: if false;
+
+      allow delete: if isAdmin();
+    }
+
+    // 7. Explicit Default Deny for all other collections and subcollections
     match /{document=**} {
       allow read, write: if false;
     }
