@@ -1788,12 +1788,23 @@
         วันที่ 21 ธันวาคม 2569
       </p>
 
+      <!-- Big Short URL Banner for Laptop Users (Shown when session has a short URL) -->
+      <div id="projector-short-url-box" class="my-4 bg-gradient-to-r from-sky-50 via-emerald-50 to-teal-50 border-2 border-emerald-400 rounded-2xl p-4 shadow-sm max-w-xl mx-auto">
+        <p class="text-xs font-extrabold text-emerald-800 uppercase tracking-wide">💻 สำหรับคุณครูที่ใช้โน้ตบุ๊ก — พิมพ์ลิงก์สั้นนี้ใน Chrome / Edge</p>
+        <p id="projector-short-url-text" class="text-3xl sm:text-4xl font-mono font-black text-sky-700 tracking-wide my-1.5 select-all break-all">
+          tinyurl.com/kk-2569
+        </p>
+        <button id="btn-projector-copy-short" type="button" onclick="copyProjectorShortUrl()" class="mt-1 inline-flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-1.5 rounded-xl shadow-2xs transition">
+          <span>📋</span><span>คัดลอกลิงก์สั้นส่งเข้า LINE</span>
+        </button>
+      </div>
+
       <!-- Big QR Code Image -->
-      <div class="my-5 flex flex-col items-center justify-center">
+      <div class="my-4 flex flex-col items-center justify-center">
         <div class="p-3 bg-white border-2 border-slate-200 rounded-2xl shadow-md inline-block">
-          <img id="projector-qr-img" src="" alt="QR Code" class="w-64 h-64 sm:w-72 sm:h-72 object-contain rounded-xl">
+          <img id="projector-qr-img" src="" alt="QR Code" class="w-56 h-56 sm:w-64 sm:h-64 object-contain rounded-xl">
         </div>
-        <p class="text-xs text-slate-600 mt-2 font-medium">📷 สแกนด้วย <strong>กล้องมือถือ</strong> หรือเปิดผ่าน <strong>Chrome / Safari</strong></p>
+        <p class="text-xs text-slate-600 mt-2 font-medium">📷 มือถือ: สแกนด้วย <strong>กล้องมือถือ</strong> หรือเปิดผ่าน <strong>Chrome / Safari</strong></p>
         <p class="text-[11px] text-amber-700 font-bold mt-0.5">*หากสแกนผ่าน LINE ให้กดเมนูมุมจอแล้วเลือก "เปิดในเบราว์เซอร์" ก่อนล็อกอิน Google</p>
       </div>
 
@@ -3195,6 +3206,29 @@
     };
 
     // Open QR Projector Modal
+    const ROOM_SHORT_URLS = {
+      "KK-2569": "https://tinyurl.com/kk-2569"
+    };
+    let activeProjectorShortUrl = "";
+
+    window.copyProjectorShortUrl = function() {
+      const target = activeProjectorShortUrl || "https://tinyurl.com/kk-2569";
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(target);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = target;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        playTone("success");
+        showToast("📋", "คัดลอกลิงก์สั้นแล้ว!", `${target} พร้อมส่งเข้ากลุ่ม LINE`);
+      } catch (e) {}
+    };
+
     window.openQrProjectorModal = function(sessionId) {
       const targetId = sessionId || (state.currentSession ? state.currentSession.id : "KK-2569");
       const sess = state.workshops.find(w => w.id === targetId) || state.currentSession;
@@ -3208,9 +3242,22 @@
       const codeEl = document.getElementById("projector-room-code");
       const urlEl = document.getElementById("projector-direct-url");
       const imgEl = document.getElementById("projector-qr-img");
+      const shortBox = document.getElementById("projector-short-url-box");
+      const shortTxt = document.getElementById("projector-short-url-text");
 
       const origin = window.location.origin + window.location.pathname;
       const directUrl = `${origin}?room=${sess.id}`;
+      const shortUrl = ROOM_SHORT_URLS[(sess.id || "").toUpperCase()] || "";
+      activeProjectorShortUrl = shortUrl;
+
+      if (shortBox && shortTxt) {
+        if (shortUrl) {
+          shortTxt.innerText = shortUrl.replace(/^https?:\/\//i, "");
+          shortBox.classList.remove("hidden");
+        } else {
+          shortBox.classList.add("hidden");
+        }
+      }
 
       if (venueEl) venueEl.innerText = sess.venue || sess.title;
       if (dateEl) dateEl.innerText = `วันที่ ${formatThaiDate(sess.date, false)} (พ.ศ. ${sess.yearBE || 2569})`;
