@@ -2389,6 +2389,12 @@
 
     const SUPER_ADMIN_EMAIL = "saenyakorn.sa@gmail.com";
     const ADMIN_EMAIL = SUPER_ADMIN_EMAIL; // Backward compatibility alias
+    const CORE_ADMIN_EMAILS = [
+      "saenyakorn.sa@gmail.com",
+      "saenyakorn.s@sueksa.go.th",
+      "shiraneekorat@gmail.com",
+      "ksiranee9@gmail.com"
+    ];
 
     // Helper: Format Gregorian Date string YYYY-MM-DD into Thai Buddhist Era Date
     function formatThaiDate(dateStr, isShort = false) {
@@ -2434,10 +2440,19 @@
 
     // Helper: Collect all authorized Admin & Co-Admin emails
     function getAllAdminEmails() {
-      const emails = new Set([SUPER_ADMIN_EMAIL.toLowerCase()]);
+      const emails = new Set(CORE_ADMIN_EMAILS.map(e => e.toLowerCase()));
       if (state.currentSession && Array.isArray(state.currentSession.coAdmins)) {
         state.currentSession.coAdmins.forEach(e => {
           if (e && e.trim()) emails.add(e.trim().toLowerCase());
+        });
+      }
+      if (Array.isArray(state.workshops)) {
+        state.workshops.forEach(w => {
+          if (w && Array.isArray(w.coAdmins)) {
+            w.coAdmins.forEach(e => {
+              if (e && e.trim()) emails.add(e.trim().toLowerCase());
+            });
+          }
         });
       }
       if (Array.isArray(state.globalCoAdmins)) {
@@ -3030,6 +3045,65 @@
       } catch (err) {
         console.error("Error toggling suspend status:", err);
         showToast("⚠️", "เกิดข้อผิดพลาด", err.message || "ไม่สามารถดำเนินการได้");
+      }
+    };
+
+    // 3b. Toggle Admin/Facilitator role (Excludes account from ALL statistics, leaderboards, reports, and exhibition)
+    window.toggleUserAdminRole = async function(uid, name, isCurrentlyAdmin) {
+      if (!checkIsAdmin()) {
+        showToast("⚠️", "ไม่มีสิทธิ์ดำเนินการ", "เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถเปลี่ยนบทบาทผู้ใช้ได้");
+        return;
+      }
+      if (!uid) return;
+      const idx = state.allTeachers.findIndex(t => t.uid === uid);
+      const target = idx >= 0 ? state.allTeachers[idx] : null;
+      const targetEmail = ((target && target.email) || "").trim().toLowerCase();
+      if (state.user && state.user.uid === uid) {
+        showToast("🛡️", "ระบบความปลอดภัย", "ไม่สามารถถอดสิทธิ์บัญชีที่คุณกำลังใช้งานอยู่ได้");
+        return;
+      }
+      if (isCurrentlyAdmin && CORE_ADMIN_EMAILS.includes(targetEmail)) {
+        showToast("🛡️", "ระบบความปลอดภัย", "ไม่สามารถถอดสิทธิ์บัญชีผู้ดูแลหลักของระบบได้");
+        return;
+      }
+
+      const newRole = isCurrentlyAdmin ? "teacher" : "admin";
+      const confirmMsg = isCurrentlyAdmin
+        ? `ยืนยันคืนสิทธิ์ "${name}" เป็นผู้เข้าอบรมปกติหรือไม่?\n\nระบบจะกลับมานับรวมบัญชีนี้ในทุกสถิติ รายงาน และนิทรรศการ`
+        : `ยืนยันตั้ง "${name}" เป็นผู้ดูแล / วิทยากร (Admin) หรือไม่?\n\n✅ บัญชีนี้จะถูกแยกออกจากทุกค่าสถิติ แดชบอร์ด รายงาน เหรียญตรา แบบทดสอบ และนิทรรศการทันที (ไม่ลบข้อมูลบัญชี)`;
+      if (!confirm(confirmMsg)) return;
+
+      try {
+        if (!state.isTestMode && state.firebaseConnected && firestoreDb) {
+          await firestoreDb.collection("klongkae_teachers").doc(uid).set({
+            accountRole: newRole
+          }, { merge: true });
+          state.dbWrites += 1;
+          const writesEl = document.getElementById("stat-writes");
+          if (writesEl) writesEl.innerText = state.dbWrites;
+        }
+
+        if (idx >= 0) {
+          state.allTeachers[idx] = { ...state.allTeachers[idx], accountRole: newRole };
+        }
+
+        persistLocalCacheOnly();
+        updateSessionHeaderBadges();
+        renderStatsView();
+        renderReportView();
+        renderBadgesView();
+        renderExhibitionWall();
+        renderAssessmentView();
+        renderUserManagementTable();
+        playTone("click");
+        showToast(
+          newRole === "admin" ? "🛡️" : "↩️",
+          newRole === "admin" ? "ตั้งเป็น Admin / ไม่นับสถิติแล้ว" : "คืนสิทธิ์เป็นผู้เข้าอบรมแล้ว",
+          `อัปเดตบทบาทของ ${name} เรียบร้อยแล้ว`
+        );
+      } catch (err) {
+        console.error("Error toggling admin role:", err);
+        showToast("⚠️", "เปลี่ยนบทบาทไม่สำเร็จ", err.message || "กรุณาลองอีกครั้ง");
       }
     };
 
@@ -3801,7 +3875,9 @@
 
       tbody.innerHTML = filtered.map((t) => {
         const isSelf = state.user && (state.user.uid === t.uid || state.user.email === t.email);
-        const isUserAdmin = checkIsAdmin(t.email) || t.accountRole === "admin";
+        const emailLower = (t.email || "").trim().toLowerCase();
+        const isCoreAdmin = CORE_ADMIN_EMAILS.includes(emailLower);
+        const isUserAdmin = !isParticipantTeacher(t);
         const isSuspended = t.accountStatus === "suspended";
         const missionsDone = Object.keys(t.completed || {}).filter(k => t.completed[k]).length;
         const quizDone = Object.keys(t.quizSolved || {}).filter(k => t.quizSolved[k]).length;
@@ -3826,6 +3902,14 @@
         `;
 
         const escapedName = (t.name || "").replace(/'/g, "\\'");
+        const safeUidAttr = escapeHtml(t.uid || "");
+        const safeNameAttr = escapeHtml(t.name || "");
+
+        const roleToggleBtn = (!isSelf && !isCoreAdmin) ? (
+          isUserAdmin
+            ? `<button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="toggleUserAdminRole(this.dataset.uid, this.dataset.name, true)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="คืนสิทธิ์เป็นผู้เข้าอบรมปกติ (นับรวมสถิติ)"><span>↩️</span><span>ถอด Admin</span></button>`
+            : `<button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="toggleUserAdminRole(this.dataset.uid, this.dataset.name, false)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="ตั้งเป็นผู้ดูแล/วิทยากร (ไม่นับรวมในทุกสถิติ)"><span>🛡️</span><span>เป็น Admin</span></button>`
+        ) : "";
 
         return `
           <tr class="hover:bg-slate-50 transition ${isSuspended ? 'bg-amber-50/30' : ''} ${isSelf ? 'bg-indigo-50/30' : ''}">
@@ -3868,6 +3952,7 @@
                 <button type="button" onclick="resetTeacherProgress('${t.uid}', '${escapedName}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="รีเซ็ตคะแนนและภารกิจเป็น 0">
                   <span>🔄</span><span>รีเซ็ต</span>
                 </button>
+                ${roleToggleBtn}
                 ${!isSelf && !isUserAdmin ? `
                   <button type="button" onclick="toggleSuspendUser('${t.uid}', '${escapedName}', ${isSuspended})" class="${isSuspended ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200'} border text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="${isSuspended ? 'ปลดการพักการใช้งาน' : 'พักการใช้งานชั่วคราว'}">
                     <span>${isSuspended ? '▶️' : '⏸️'}</span><span>${isSuspended ? 'ปลดพัก' : 'พัก'}</span>
@@ -3875,9 +3960,9 @@
                   <button type="button" onclick="deleteTeacherRecord('${t.uid}', '${escapedName}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="ลบบัญชีและสถิติถาวร">
                     <span>🗑️</span><span>ลบ</span>
                   </button>
-                ` : `
-                  <span class="text-[10px] text-slate-400 font-bold px-2 py-1 bg-slate-100 rounded-lg">🛡️ ผู้ดูแล</span>
-                `}
+                ` : (isSelf || isCoreAdmin) ? `
+                  <span class="text-[10px] text-slate-400 font-bold px-2 py-1 bg-slate-100 rounded-lg">🛡️ ผู้ดูแลหลัก</span>
+                ` : ''}
               </div>
             </td>
           </tr>
@@ -4012,7 +4097,7 @@
       const currentRole = state.user ? state.user.role : "ครูผู้เข้าร่วมอบรม";
 
       const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
-      const isCurrAdmin = checkIsAdmin(currentEmail);
+      const isCurrAdmin = checkIsAdmin(currentEmail) || (state.user && state.user.accountRole === "admin");
       const entry = {
         uid: currentUid,
         name: currentName,
@@ -6654,8 +6739,9 @@
       const activeSessionId = sess.id || "KK-2569";
       const items = [];
 
-      // Collect completed or noted works from all teachers in active session (include Admins if they submitted a showcase link!)
+      // Strictly exclude Admin/Facilitator accounts from all exhibition items and counts
       state.allTeachers.forEach(t => {
+        if (!isParticipantTeacher(t)) return;
         const tSession = t.sessionId || "KK-2569";
         if (tSession !== activeSessionId) return;
         const notes = t.notes || {};
