@@ -42,6 +42,11 @@ service cloud.firestore {
     //   - postTestAt: string (optional, <= 64 chars, requires non-empty preTestAt for owner, immutable once non-empty)
     //   - surveySubmitted: bool (optional, immutable for owner once true)
     //   - surveySubmittedAt: string (optional, <= 64 chars, immutable for owner once surveySubmitted == true)
+    //   - loginCount: number (optional, 0..100000)
+    //   - firstSeenAt: string (optional, <= 64 chars)
+    //   - lastActiveAt: string (optional, <= 64 chars)
+    //   - tabVisits: map (optional, max 20 entries)
+    //   - activityLog: list (optional, max 40 entries)
     //   - accountStatus: string (optional, 'active' | 'suspended', ADMIN-ONLY)
     //   - accountRole: string (optional, 'teacher' | 'admin', ADMIN-ONLY)
     //
@@ -92,6 +97,17 @@ service cloud.firestore {
     //   - commentBest: string (optional, <= 600 chars)
     //   - commentImprove: string (optional, <= 600 chars)
     //   - submittedAt: string (required, 1..64 chars)
+    //
+    // Collection: klongkae_guest_visits
+    // Document ID: {sessionId}_{YYYY-MM-DD} (anonymous public guest daily counters; admin-only read/delete; monotonic +0/+1 public create/update)
+    //   - sessionId: string (required, 1..64 chars, immutable, matches visitId prefix)
+    //   - date: string (required, 10 chars YYYY-MM-DD, immutable, matches visitId suffix)
+    //   - totalVisits: number (required on create: 0 or 1; monotonic +0/+1 on update)
+    //   - galleryVisits: number (optional, init 0 or 1; monotonic +0/+1 on update)
+    //   - statsVisits: number (optional, init 0 or 1; monotonic +0/+1 on update)
+    //   - reportVisits: number (optional, init 0 or 1; monotonic +0/+1 on update)
+    //   - badgesVisits: number (optional, init 0 or 1; monotonic +0/+1 on update)
+    //   - lastVisitAt: string (required, <= 64 chars)
     //
     // ===============================================================
 
@@ -252,6 +268,18 @@ service cloud.firestore {
         && (!('updatedBy' in ann) || (ann.updatedBy is string && ann.updatedBy.size() <= 120));
     }
 
+    function isValidOptionalCounterInit(data, field) {
+      return !(field in data)
+        || (data[field] is number && (data[field] == 0 || data[field] == 1));
+    }
+
+    function isMonotonicStep(oldData, newData, field) {
+      return !(field in newData)
+        || (newData[field] is number
+            && (newData[field] == oldData.get(field, 0)
+                || newData[field] == oldData.get(field, 0) + 1));
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
@@ -291,6 +319,7 @@ service cloud.firestore {
           'preTestScore', 'preTestAnswers', 'preTestAt',
           'postTestScore', 'postTestAnswers', 'postTestAt',
           'surveySubmitted', 'surveySubmittedAt',
+          'loginCount', 'firstSeenAt', 'lastActiveAt', 'tabVisits', 'activityLog',
           'accountStatus', 'accountRole'
         ])
         && (!('uid' in data) || (data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128))
@@ -320,6 +349,11 @@ service cloud.firestore {
         && (!('postTestAt' in data) || (data.postTestAt is string && data.postTestAt.size() <= 64))
         && (!('surveySubmitted' in data) || data.surveySubmitted is bool)
         && (!('surveySubmittedAt' in data) || (data.surveySubmittedAt is string && data.surveySubmittedAt.size() <= 64))
+        && (!('loginCount' in data) || (data.loginCount is number && data.loginCount >= 0 && data.loginCount <= 100000))
+        && (!('firstSeenAt' in data) || (data.firstSeenAt is string && data.firstSeenAt.size() <= 64))
+        && (!('lastActiveAt' in data) || (data.lastActiveAt is string && data.lastActiveAt.size() <= 64))
+        && (!('tabVisits' in data) || (data.tabVisits is map && data.tabVisits.size() <= 20))
+        && (!('activityLog' in data) || (data.activityLog is list && data.activityLog.size() <= 40))
         && (!('accountStatus' in data) || data.accountStatus in ['active', 'suspended'])
         && (!('accountRole' in data) || data.accountRole in ['teacher', 'admin']);
     }
@@ -374,6 +408,40 @@ service cloud.firestore {
         && (!('commentBest' in data) || (data.commentBest is string && data.commentBest.size() <= 600))
         && (!('commentImprove' in data) || (data.commentImprove is string && data.commentImprove.size() <= 600))
         && data.submittedAt is string && data.submittedAt.size() >= 1 && data.submittedAt.size() <= 64;
+    }
+
+    function isValidGuestVisitCreate(visitId, data) {
+      return visitId.matches('^[A-Za-z0-9_-]{1,64}_[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && hasOnlyAllowedFields([
+          'sessionId', 'date', 'totalVisits', 'galleryVisits',
+          'statsVisits', 'reportVisits', 'badgesVisits', 'lastVisitAt'
+        ])
+        && hasRequiredFields(['sessionId', 'date', 'totalVisits', 'lastVisitAt'])
+        && data.sessionId is string && data.sessionId.size() >= 1 && data.sessionId.size() <= 64
+        && data.date is string && data.date.size() == 10
+        && data.sessionId + '_' + data.date == visitId
+        && data.lastVisitAt is string && data.lastVisitAt.size() <= 64
+        && data.totalVisits is number && (data.totalVisits == 0 || data.totalVisits == 1)
+        && isValidOptionalCounterInit(data, 'galleryVisits')
+        && isValidOptionalCounterInit(data, 'statsVisits')
+        && isValidOptionalCounterInit(data, 'reportVisits')
+        && isValidOptionalCounterInit(data, 'badgesVisits');
+    }
+
+    function isValidGuestVisitIncrement(visitId, oldData, newData) {
+      return visitId.matches('^[A-Za-z0-9_-]{1,64}_[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && hasOnlyAllowedFields([
+          'sessionId', 'date', 'totalVisits', 'galleryVisits',
+          'statsVisits', 'reportVisits', 'badgesVisits', 'lastVisitAt'
+        ])
+        && newData.sessionId == oldData.sessionId
+        && newData.date == oldData.date
+        && newData.lastVisitAt is string && newData.lastVisitAt.size() <= 64
+        && isMonotonicStep(oldData, newData, 'totalVisits')
+        && isMonotonicStep(oldData, newData, 'galleryVisits')
+        && isMonotonicStep(oldData, newData, 'statsVisits')
+        && isMonotonicStep(oldData, newData, 'reportVisits')
+        && isMonotonicStep(oldData, newData, 'badgesVisits');
     }
 
     // ===============================================================
@@ -484,7 +552,16 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // 7. Explicit Default Deny for all other collections and subcollections
+    // 7. Anonymous Public Guest Daily Visit Counters
+    //    Admin-only read/delete; public create/update limited to monotonic +0/+1 increments.
+    match /klongkae_guest_visits/{visitId} {
+      allow read: if isAdmin();
+      allow delete: if isAdmin();
+      allow create: if isAdmin() || isValidGuestVisitCreate(visitId, request.resource.data);
+      allow update: if isAdmin() || isValidGuestVisitIncrement(visitId, resource.data, request.resource.data);
+    }
+
+    // 8. Explicit Default Deny for all other collections and subcollections
     match /{document=**} {
       allow read, write: if false;
     }

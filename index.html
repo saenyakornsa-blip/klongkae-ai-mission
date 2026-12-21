@@ -202,6 +202,11 @@
           <span class="hidden md:inline">ประกาศ</span>
         </button>
 
+        <button id="btn-open-activity-hub" type="button" class="hidden bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-300 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-2xs" title="ติดตามสถิติผู้เข้าใช้งาน ผู้ชมทั่วไป และประวัติกิจกรรม (เฉพาะ Admin)">
+          <span>📡</span>
+          <span class="hidden md:inline">ติดตามการใช้งาน</span>
+        </button>
+
         <button id="btn-open-user-management" type="button" class="hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-2xs" title="ระบบบริหารจัดการบัญชีผู้ใช้ (เฉพาะ Admin)">
           <span>👥</span>
           <span class="hidden md:inline">จัดการผู้ใช้</span>
@@ -1928,6 +1933,107 @@
     </div>
   </div>
 
+  <!-- Modal: Admin Activity Hub & Public Guest Traffic Analytics (Admin Only) -->
+  <div id="activity-hub-modal" onclick="if(event.target===this) closeActivityHubModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="relative bg-white w-full max-w-5xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+      <button type="button" onclick="closeActivityHubModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-lg font-bold flex items-center justify-center transition">&times;</button>
+
+      <div class="flex items-center gap-3 border-b border-slate-200 pb-3 mb-4 pr-8">
+        <div class="w-10 h-10 rounded-2xl bg-cyan-100 text-cyan-700 flex items-center justify-center text-xl shrink-0">📡</div>
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2 flex-wrap">
+            <span>ศูนย์ติดตามการใช้งาน &amp; กิจกรรมผู้เข้าอบรม / ผู้ชมทั่วไป</span>
+            <span class="text-[11px] bg-cyan-100 text-cyan-800 px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap">Admin Only • PDPA Safe</span>
+          </h3>
+          <p class="text-xs text-slate-500">แสดงเฉพาะผู้ดูแลระบบเท่านั้น • ประหยัดโควตา Free Tier (รวมยอดเขียนทุก 25 วิ / อ่านสถิติ Guest เฉพาะตอนเปิดหน้าต่างนี้)</p>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+        <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3">
+          <p class="text-[11px] font-bold text-sky-800">👨‍🏫 ผู้เข้าอบรมที่ใช้งานแล้ว</p>
+          <p id="act-kpi-users" class="text-xl font-extrabold text-sky-900 mt-0.5">0 คน</p>
+          <p id="act-kpi-logins" class="text-[10px] text-sky-700 mt-0.5">เข้าใช้งานสะสม 0 ครั้ง</p>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+          <p class="text-[11px] font-bold text-emerald-800">👁️ ผู้ชมทั่วไป (วันนี้)</p>
+          <p id="act-kpi-guest-today" class="text-xl font-extrabold text-emerald-900 mt-0.5">0 ครั้ง</p>
+          <p class="text-[10px] text-emerald-700 mt-0.5">Guest ไม่ล็อกอิน</p>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3">
+          <p class="text-[11px] font-bold text-indigo-800">🌐 ผู้ชมทั่วไป (สะสม)</p>
+          <p id="act-kpi-guest-total" class="text-xl font-extrabold text-indigo-900 mt-0.5">0 ครั้ง</p>
+          <p id="act-kpi-guest-sub" class="text-[10px] text-indigo-700 mt-0.5 truncate">นิทรรศการ 0 • สถิติ 0</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+          <p class="text-[11px] font-bold text-amber-800">🕒 กิจกรรมที่บันทึกไว้</p>
+          <p id="act-kpi-events" class="text-xl font-extrabold text-amber-900 mt-0.5">0 รายการ</p>
+          <p class="text-[10px] text-amber-700 mt-0.5">สูงสุด 40 ล่าสุด / คน</p>
+        </div>
+      </div>
+
+      <!-- Sub-Tabs & Controls -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 gap-1">
+          <button id="btn-act-tab-feed" type="button" onclick="switchActivityHubTab('feed')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-cyan-800 shadow-2xs transition">📡 กิจกรรมผู้เข้าอบรมล่าสุด</button>
+          <button id="btn-act-tab-guest" type="button" onclick="switchActivityHubTab('guest')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">👁️ สถิติผู้ชมทั่วไป (รายวัน)</button>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="refreshActivityHubData()" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">🔄 รีเฟรช</button>
+          <button id="btn-export-act-csv" type="button" onclick="exportActivityHubCsv()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-2xs transition">📥 ส่งออก CSV</button>
+        </div>
+      </div>
+
+      <!-- Tab Panel 1: Live Activity Feed -->
+      <div id="act-panel-feed" class="flex-1 overflow-hidden flex flex-col gap-2.5 min-h-[260px]">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="act-filter-school" onchange="state.activityFeedSchoolFilter=this.value; renderActivityHubView();" class="text-xs font-semibold bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-slate-700">
+            <option value="all">ทุกโรงเรียนในรอบนี้</option>
+          </select>
+          <select id="act-filter-type" onchange="state.activityFeedTypeFilter=this.value; renderActivityHubView();" class="text-xs font-semibold bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-slate-700">
+            <option value="all">ทุกประเภทกิจกรรม</option>
+            <option value="login">🔑 เข้าสู่ระบบ</option>
+            <option value="mission">✅ ภารกิจ</option>
+            <option value="arcade">🎮 มินิเกม</option>
+            <option value="pretest">📘 ทดสอบก่อนเรียน</option>
+            <option value="posttest">📗 ทดสอบหลังเรียน</option>
+            <option value="survey">⭐ ประเมินความพึงพอใจ</option>
+            <option value="exhibition">🖼️ นิทรรศการ</option>
+            <option value="tab">📂 เปิดเมนู</option>
+          </select>
+        </div>
+        <div id="act-feed-list" class="flex-1 overflow-y-auto border border-slate-200 rounded-2xl divide-y divide-slate-100 bg-slate-50/40"></div>
+      </div>
+
+      <!-- Tab Panel 2: Anonymous Public Guest Traffic -->
+      <div id="act-panel-guest" class="hidden flex-1 overflow-auto border border-slate-200 rounded-2xl min-h-[260px]">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="bg-slate-50 text-slate-700 sticky top-0 border-b border-slate-200 whitespace-nowrap">
+            <tr>
+              <th class="py-2.5 px-3 font-bold">วันที่</th>
+              <th class="py-2.5 px-2 font-bold text-center">เข้าชมรวม</th>
+              <th class="py-2.5 px-2 font-bold text-center">🖼️ นิทรรศการ</th>
+              <th class="py-2.5 px-2 font-bold text-center">📊 สถิติ</th>
+              <th class="py-2.5 px-2 font-bold text-center">📑 รายงานผล</th>
+              <th class="py-2.5 px-2 font-bold text-center">🏅 เหรียญตรา</th>
+              <th class="py-2.5 px-3 font-bold text-right">เข้าชมล่าสุด</th>
+            </tr>
+          </thead>
+          <tbody id="act-guest-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Per-User Activity Timeline (Admin Only) -->
+  <div id="user-activity-modal" onclick="if(event.target===this) closeUserActivityModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="relative bg-white w-full max-w-3xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+      <button type="button" onclick="closeUserActivityModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-lg font-bold flex items-center justify-center transition">&times;</button>
+      <div id="user-activity-body" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
+    </div>
+  </div>
+
   <!-- Modal: Session Management & Calendar Hub (เฉพาะ Admin) -->
   <div id="session-management-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="relative bg-white w-full max-w-5xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
@@ -2680,6 +2786,9 @@
       const annBtn = document.getElementById("btn-open-announcement-editor");
       if (annBtn) annBtn.classList.toggle("hidden", !isAdmin);
 
+      const actHubBtn = document.getElementById("btn-open-activity-hub");
+      if (actHubBtn) actHubBtn.classList.toggle("hidden", !isAdmin);
+
       const statsSessionHubBtn = document.getElementById("btn-stats-session-hub");
       if (statsSessionHubBtn) statsSessionHubBtn.classList.toggle("hidden", !isAdmin);
 
@@ -2752,6 +2861,17 @@
       adminEditingMissionsUid: null,
       siteAnnouncement: null,
       announcementBannerDismissedAt: "",
+      // Admin-only Per-User Telemetry & Guest Traffic Analytics
+      loginCount: 0,
+      firstSeenAt: "",
+      lastActiveAt: "",
+      tabVisits: {},
+      activityLog: [],
+      guestVisitsList: [],
+      activityHubTab: "feed",
+      activityFeedTypeFilter: "all",
+      activityFeedSchoolFilter: "all",
+      viewingActivityUid: null,
       exhibitionReactions: {},
       exhibitionComments: [],
       gallerySchoolFilter: "all",
@@ -4152,6 +4272,9 @@
                 <button type="button" data-uid="${safeUidAttr}" onclick="openAdminMissionsModal(this.dataset.uid)" class="w-7 h-7 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขสถานะภารกิจ 18 ข้อ / ลิงก์ผลงาน (Admin)">
                   📋
                 </button>
+                <button type="button" data-uid="${safeUidAttr}" onclick="openUserActivityModal(this.dataset.uid)" class="w-7 h-7 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="ดูสถิติและประวัติกิจกรรมรายบุคคล (Admin)">
+                  🕒
+                </button>
                 <button type="button" onclick="openProfileModal('${t.uid}')" class="w-7 h-7 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขข้อมูลโพรไฟล์">
                   ✏️
                 </button>
@@ -4202,6 +4325,7 @@
           state.arcadeMaxLevel = parsed.arcadeMaxLevel || (parsed.user && parsed.user.arcadeMaxLevel) || "ง่าย";
           state.arcadePlays = parsed.arcadePlays || (parsed.user && parsed.user.arcadePlays) || 0;
           hydrateAssessmentFromDoc(parsed);
+          hydrateTelemetryFromDoc(parsed);
           state.allTeachers = parsed.allTeachers || defaultSchoolTeachers.slice();
         } else {
           state.allTeachers = defaultSchoolTeachers.slice();
@@ -4287,6 +4411,11 @@
           arcadeMaxLevel: (state.user && state.user.arcadeMaxLevel) || state.arcadeMaxLevel || "ง่าย",
           arcadePlays: (state.user && state.user.arcadePlays) || state.arcadePlays || 0,
           arcadeLastPlayed: (state.user && state.user.arcadeLastPlayed) || new Date().toLocaleString("th-TH"),
+          loginCount: Math.max(0, Number(state.loginCount || 0)),
+          firstSeenAt: String(state.firstSeenAt || "").slice(0, 64),
+          lastActiveAt: String(state.lastActiveAt || "").slice(0, 64),
+          tabVisits: (state.tabVisits && typeof state.tabVisits === "object") ? state.tabVisits : {},
+          activityLog: Array.isArray(state.activityLog) ? state.activityLog.slice(0, 40) : [],
           updatedAt: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น."
         }, { merge: true }).then(() => {
           state.dbWrites += 1;
@@ -4340,6 +4469,11 @@
         postTestAt: state.postTestAt,
         surveySubmitted: state.surveySubmitted,
         surveySubmittedAt: state.surveySubmittedAt,
+        loginCount: Math.max(0, Number(state.loginCount || 0)),
+        firstSeenAt: String(state.firstSeenAt || ""),
+        lastActiveAt: String(state.lastActiveAt || ""),
+        tabVisits: (state.tabVisits && typeof state.tabVisits === "object") ? { ...state.tabVisits } : {},
+        activityLog: Array.isArray(state.activityLog) ? state.activityLog.slice(0, 40) : [],
         updatedAt: nowStr
       };
 
@@ -4496,9 +4630,24 @@
               if (existing.arcadeMaxLevel) state.arcadeMaxLevel = existing.arcadeMaxLevel;
               if (typeof existing.arcadePlays === "number") state.arcadePlays = existing.arcadePlays;
               hydrateAssessmentFromDoc(existing);
+              hydrateTelemetryFromDoc(existing);
             } else {
               clearLocalAssessmentState();
+              resetLocalTelemetryState();
             }
+
+            // Count login once per browser tab/session per UID
+            let countedNewLogin = false;
+            try {
+              const loginSessionKey = `klongkae_login_counted_${u.uid}`;
+              if (!sessionStorage.getItem(loginSessionKey)) {
+                sessionStorage.setItem(loginSessionKey, "1");
+                state.loginCount = Math.max(0, Number(state.loginCount || 0)) + 1;
+                if (!state.firstSeenAt) state.firstSeenAt = new Date().toISOString();
+                recordUserActivity("login", `เข้าสู่ระบบห้อง ${state.user.sessionId || "KK-2569"}`, "memory");
+                countedNewLogin = true;
+              }
+            } catch (e) {}
 
             // Merge any pending completion returned from Dedicated Studio so Cloud Firestore never overwrites it
             let hasPendingStudio = false;
@@ -4511,9 +4660,12 @@
               hasPendingStudio = true;
             }
 
-            // If brand new user in Firestore or pending Studio completion, write record; otherwise cache to localStorage
+            // If brand new user in Firestore or pending Studio completion, write record; otherwise flush telemetry if new login
             if (!firestoreDoc || hasPendingStudio) {
               saveState();
+            } else if (countedNewLogin) {
+              persistLocalCacheOnly();
+              flushTelemetryOnlyToCloud();
             } else {
               persistLocalCacheOnly();
             }
@@ -4588,6 +4740,9 @@
             renderStatsView();
             renderReportView();
             renderBadgesView();
+            if (!state.user && !state.isTestMode) {
+              trackPublicGuestVisit(state.activeTab || "gallery");
+            }
           }
         });
 
@@ -4636,6 +4791,7 @@
               if (myDoc.arcadeMaxLevel) state.arcadeMaxLevel = myDoc.arcadeMaxLevel;
               if (typeof myDoc.arcadePlays === "number") state.arcadePlays = myDoc.arcadePlays;
               hydrateAssessmentFromDoc(myDoc);
+              hydrateTelemetryFromDoc(myDoc);
               state.user.arcadeHighScore = state.arcadeHighScore;
               state.user.arcadeMaxLevel = state.arcadeMaxLevel;
               state.user.arcadePlays = state.arcadePlays;
@@ -5130,11 +5286,13 @@
 
       if (state.completed[id]) {
         playTone("success");
+        recordUserActivity("mission", `อัปเดตบันทึกภารกิจ #${c ? (c.code || id) : id}`, "memory");
         showToast("💾", `อัปเดตบันทึกภารกิจ #${c ? (c.code || id) : id} สำเร็จ!`, "ข้อมูลถูกบันทึกเข้าใบรายงานผลแล้ว");
       } else {
         state.completed[id] = true;
         playTone("success");
         launchConfetti();
+        recordUserActivity("mission", `พิชิตภารกิจ #${c ? (c.code || id) : id} (${c ? c.badge : ""})`, "memory");
         showToast("🎉", `พิชิตภารกิจ #${c ? (c.code || id) : id} สำเร็จ! (+100 XP)`, c ? c.title : "");
       }
       saveState();
@@ -5191,6 +5349,7 @@
         }
         try { localStorage.removeItem(retKey); } catch (e) {}
 
+        recordUserActivity("mission", `พิชิตภารกิจ #${c ? (c.code || targetId) : targetId} จาก AI-Prompt Studio`, "memory");
         const canWriteCloudNow = state.isTestMode || !state.firebaseConnected || (firebaseAuth && firebaseAuth.currentUser);
         if (canWriteCloudNow) {
           saveState();
@@ -5336,6 +5495,9 @@
               <div class="inline-flex items-center gap-1">
                 <button type="button" data-uid="${safeUidAttr}" onclick="openAdminMissionsModal(this.dataset.uid)" class="w-7 h-7 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขสถานะภารกิจ 18 ข้อ / ลิงก์ผลงาน (Admin)">
                   📋
+                </button>
+                <button type="button" data-uid="${safeUidAttr}" onclick="openUserActivityModal(this.dataset.uid)" class="w-7 h-7 bg-cyan-50 hover:bg-cyan-100 text-cyan-700 border border-cyan-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="ดูสถิติและประวัติกิจกรรมรายบุคคล (Admin)">
+                  🕒
                 </button>
                 <button type="button" data-uid="${safeUidAttr}" onclick="openProfileModal(this.dataset.uid)" class="w-7 h-7 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขข้อมูลโพรไฟล์">
                   ✏️
@@ -7070,6 +7232,7 @@
         state.user.arcadeLastPlayed = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
       }
 
+      recordUserActivity("arcade", `เล่น ${gameName || gameKey || "มินิเกม"} ได้ ${finalScore.toLocaleString()} แต้ม (${lvlName})`, "memory");
       saveState();
       syncCurrentUserIntoTeachersList();
       calculateStats();
@@ -7992,6 +8155,7 @@
       if (state.firebaseConnected && firestoreDb && firebaseAuth && firebaseAuth.currentUser) {
         try {
           await firestoreDb.collection("klongkae_exhibition_reactions").doc(reactionId).set(docData, { merge: true });
+          recordUserActivity("exhibition", `${nextLiked ? "กดถูกใจ" : "อัปเดต"} / ให้ ${docData.stars} ดาว ผลงาน #${missionId}`, "debounced");
         } catch (err) {
           console.warn("Could not save reaction:", err);
           showToast("⚠️", "บันทึกไม่สำเร็จ", "กรุณาล็อกอินด้วยปุ่ม Google (Firebase Auth) เพื่อซิงก์คะแนน");
@@ -8054,6 +8218,7 @@
       if (state.firebaseConnected && firestoreDb && firebaseAuth && firebaseAuth.currentUser) {
         try {
           await firestoreDb.collection("klongkae_exhibition_comments").add(commentDoc);
+          recordUserActivity("exhibition", `คอมเมนต์ผลงาน #${missionId}: ${text.slice(0, 50)}`, "debounced");
           playTone("success");
           showToast("💬", "ส่งคอมเมนต์ชื่นชมสำเร็จ!", text);
         } catch (err) {
@@ -8725,6 +8890,7 @@
         }
         playTone("success");
         launchConfetti();
+        recordUserActivity(mode === "post" ? "posttest" : "pretest", `ส่งแบบทดสอบ${label} ได้ ${score}/10 คะแนน`, "debounced");
         showToast("🎉", `ส่งแบบทดสอบ${label}สำเร็จ! (${score}/10)`, mode === "post" ? "รับโบนัส +100 XP และเปิดดูเฉลยละเอียดได้ทันที" : "รับโบนัส +50 XP และปลดล็อกทดสอบหลังเรียนแล้ว");
       } finally {
         assessmentSubmitting = false;
@@ -8894,6 +9060,7 @@
         closeAssessmentWorkspace();
         playTone("success");
         launchConfetti();
+        recordUserActivity("survey", "ส่งแบบประเมินความพึงพอใจเรียบร้อยแล้ว", "debounced");
         showToast("🙏", "ขอบคุณสำหรับคำประเมินครับ!", "ได้รับโบนัส +50 XP เข้ากระดานเกมแล้ว");
       } finally {
         surveySubmitting = false;
@@ -9228,6 +9395,21 @@
 
       if (typeof window.updateTabButtonStyles === "function") {
         window.updateTabButtonStyles(tabName);
+      }
+
+      // Track tab visit for both logged-in users (debounced) and public guests (deduplicated/day)
+      if (!state.isTestMode) {
+        if (state.user) {
+          if (!state.tabVisits || typeof state.tabVisits !== "object") state.tabVisits = {};
+          if (tabName !== lastTrackedTabName) {
+            lastTrackedTabName = tabName;
+            state.tabVisits[tabName] = Math.max(0, Number(state.tabVisits[tabName] || 0)) + 1;
+            const tabLabel = (TELEMETRY_TAB_LABELS && TELEMETRY_TAB_LABELS[tabName]) || tabName;
+            recordUserActivity("tab", `เปิดเมนู ${tabLabel}`, "debounced");
+          }
+        } else if (state.firebaseConnected && firestoreDb) {
+          trackPublicGuestVisit(tabName);
+        }
       }
 
       if (tabName === "board") {
@@ -9745,6 +9927,483 @@
       }
     };
 
+    // =========================================================================
+    // ADMIN-ONLY USER ACTIVITY TELEMETRY & PUBLIC GUEST TRAFFIC TRACKING
+    // =========================================================================
+    let activityFlushTimer = null;
+    let lastTrackedTabName = "";
+    const TELEMETRY_TAB_LABELS = {
+      board: "กระดาน 18 ภารกิจ",
+      stats: "1. ระบบเก็บสถิติ",
+      report: "2. ระบบรายงานผล",
+      arcade: "มินิเกม Arcade Hub",
+      badges: "สมุดเหรียญตรา & สรุปผล",
+      gallery: "นิทรรศการผลงาน",
+      assessment: "ทดสอบ & ประเมินผล"
+    };
+    const ACTIVITY_TYPE_META = {
+      login: { icon: "🔑", label: "เข้าสู่ระบบ", cls: "bg-sky-100 text-sky-800 border-sky-200" },
+      mission: { icon: "✅", label: "ภารกิจ", cls: "bg-emerald-100 text-emerald-800 border-emerald-200" },
+      arcade: { icon: "🎮", label: "มินิเกม", cls: "bg-teal-100 text-teal-800 border-teal-200" },
+      pretest: { icon: "📘", label: "ก่อนเรียน", cls: "bg-blue-100 text-blue-800 border-blue-200" },
+      posttest: { icon: "📗", label: "หลังเรียน", cls: "bg-green-100 text-green-800 border-green-200" },
+      survey: { icon: "⭐", label: "ประเมินฯ", cls: "bg-amber-100 text-amber-800 border-amber-200" },
+      exhibition: { icon: "🖼️", label: "นิทรรศการ", cls: "bg-pink-100 text-pink-800 border-pink-200" },
+      tab: { icon: "📂", label: "เปิดเมนู", cls: "bg-slate-100 text-slate-700 border-slate-200" }
+    };
+
+    function resetLocalTelemetryState() {
+      state.loginCount = 0;
+      state.firstSeenAt = "";
+      state.lastActiveAt = "";
+      state.tabVisits = {};
+      state.activityLog = [];
+      lastTrackedTabName = "";
+    }
+
+    function hydrateTelemetryFromDoc(doc) {
+      if (!doc || typeof doc !== "object") return;
+      if (typeof doc.loginCount === "number") state.loginCount = Math.max(state.loginCount || 0, doc.loginCount);
+      if (doc.firstSeenAt && !state.firstSeenAt) state.firstSeenAt = String(doc.firstSeenAt);
+      if (doc.lastActiveAt && (!state.lastActiveAt || String(doc.lastActiveAt) > String(state.lastActiveAt))) {
+        state.lastActiveAt = String(doc.lastActiveAt);
+      }
+      if (doc.tabVisits && typeof doc.tabVisits === "object") {
+        const mergedTabs = { ...(state.tabVisits || {}) };
+        Object.keys(doc.tabVisits).forEach(k => {
+          mergedTabs[k] = Math.max(Number(mergedTabs[k] || 0), Number(doc.tabVisits[k] || 0));
+        });
+        state.tabVisits = mergedTabs;
+      }
+      if (Array.isArray(doc.activityLog) && doc.activityLog.length > 0) {
+        const seen = new Set();
+        const combined = [...(Array.isArray(state.activityLog) ? state.activityLog : []), ...doc.activityLog]
+          .filter(ev => ev && ev.at && ev.type)
+          .sort((a, b) => String(b.at).localeCompare(String(a.at)))
+          .filter(ev => {
+            const key = `${ev.at}_${ev.type}_${ev.detail || ""}`;
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          })
+          .slice(0, 40);
+        state.activityLog = combined;
+      }
+    }
+
+    function formatThaiDateTimeShort(isoStr) {
+      if (!isoStr) return "-";
+      try {
+        return new Date(isoStr).toLocaleString("th-TH", {
+          day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit"
+        }) + " น.";
+      } catch (e) {
+        return String(isoStr);
+      }
+    }
+
+    function flushTelemetryOnlyToCloud() {
+      if (state.isTestMode || !state.firebaseConnected || !firestoreDb || !state.user) return;
+      const authUser = firebaseAuth && firebaseAuth.currentUser;
+      if (!authUser) return;
+      firestoreDb.collection("klongkae_teachers").doc(authUser.uid).set({
+        loginCount: Math.max(0, Number(state.loginCount || 0)),
+        firstSeenAt: String(state.firstSeenAt || "").slice(0, 64),
+        lastActiveAt: String(state.lastActiveAt || "").slice(0, 64),
+        tabVisits: (state.tabVisits && typeof state.tabVisits === "object") ? state.tabVisits : {},
+        activityLog: Array.isArray(state.activityLog) ? state.activityLog.slice(0, 40) : []
+      }, { merge: true }).then(() => {
+        state.dbWrites += 1;
+        const writesEl = document.getElementById("stat-writes");
+        if (writesEl) writesEl.innerText = state.dbWrites;
+      }).catch(err => console.warn("Telemetry flush skipped:", err));
+    }
+
+    function recordUserActivity(type, detail, flushMode) {
+      if (!state.user || state.isTestMode) return;
+      const nowIso = new Date().toISOString();
+      if (!state.firstSeenAt) state.firstSeenAt = nowIso;
+      state.lastActiveAt = nowIso;
+      if (!Array.isArray(state.activityLog)) state.activityLog = [];
+      state.activityLog.unshift({
+        at: nowIso,
+        type: String(type || "tab").slice(0, 32),
+        detail: String(detail || "").slice(0, 140)
+      });
+      if (state.activityLog.length > 40) state.activityLog = state.activityLog.slice(0, 40);
+      syncCurrentUserIntoTeachersList();
+      persistLocalCacheOnly();
+
+      if (flushMode === "immediate") {
+        if (activityFlushTimer) { clearTimeout(activityFlushTimer); activityFlushTimer = null; }
+        flushTelemetryOnlyToCloud();
+      } else if (flushMode === "debounced") {
+        if (activityFlushTimer) clearTimeout(activityFlushTimer);
+        activityFlushTimer = setTimeout(() => {
+          activityFlushTimer = null;
+          flushTelemetryOnlyToCloud();
+        }, 25000);
+      }
+    }
+
+    // Track anonymous public guest visits (strictly monotonic +1 per browser session per day/tab)
+    function trackPublicGuestVisit(tabName) {
+      if (state.user || state.isTestMode || !state.firebaseConnected || !firestoreDb) return;
+      const publicFieldMap = {
+        gallery: "galleryVisits",
+        stats: "statsVisits",
+        report: "reportVisits",
+        badges: "badgesVisits"
+      };
+      const sessId = String((state.currentSession && state.currentSession.id) || "KK-2569").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64) || "KK-2569";
+      const d = new Date();
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const docId = `${sessId}_${dateStr}`;
+      const fieldName = publicFieldMap[tabName] || null;
+      const sessionKey = `klongkae_guest_sess_${docId}`;
+      const tabKey = fieldName ? `klongkae_guest_tab_${docId}_${fieldName}` : "";
+
+      let needTotal = false;
+      let needTab = false;
+      try {
+        if (!sessionStorage.getItem(sessionKey)) {
+          needTotal = true;
+          sessionStorage.setItem(sessionKey, "1");
+        }
+        if (fieldName && !sessionStorage.getItem(tabKey)) {
+          needTab = true;
+          sessionStorage.setItem(tabKey, "1");
+        }
+      } catch (e) {
+        return;
+      }
+      if (!needTotal && !needTab) return;
+
+      const inc = firebase.firestore.FieldValue.increment(1);
+      const ref = firestoreDb.collection("klongkae_guest_visits").doc(docId);
+      const payload = {
+        sessionId: sessId,
+        date: dateStr,
+        lastVisitAt: d.toISOString()
+      };
+      if (needTotal) payload.totalVisits = inc;
+      if (needTab && fieldName) payload[fieldName] = inc;
+
+      // Write-only monotonic increment (NO ref.get() — read is strictly Admin-only!)
+      const initDoc = {
+        sessionId: sessId,
+        date: dateStr,
+        totalVisits: needTotal ? 1 : 0,
+        galleryVisits: (needTab && fieldName === "galleryVisits") ? 1 : 0,
+        statsVisits: (needTab && fieldName === "statsVisits") ? 1 : 0,
+        reportVisits: (needTab && fieldName === "reportVisits") ? 1 : 0,
+        badgesVisits: (needTab && fieldName === "badgesVisits") ? 1 : 0,
+        lastVisitAt: d.toISOString()
+      };
+      ref.update(payload).catch(err => {
+        if (err && (err.code === "not-found" || String(err.message || "").includes("No document to update"))) {
+          return ref.set(initDoc).catch(() => {});
+        }
+      });
+    }
+
+    async function fetchGuestVisitsFromCloud() {
+      if (!checkIsAdmin()) return;
+      if (state.isTestMode || !state.firebaseConnected || !firestoreDb) return;
+      try {
+        const snap = await firestoreDb.collection("klongkae_guest_visits").limit(90).get();
+        state.dbReads += 1;
+        const readsEl = document.getElementById("stat-reads");
+        if (readsEl) readsEl.innerText = state.dbReads;
+        const rows = [];
+        snap.forEach(doc => rows.push({ id: doc.id, ...doc.data() }));
+        rows.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+        state.guestVisitsList = rows;
+      } catch (err) {
+        console.warn("Could not load guest visits:", err);
+      }
+    }
+
+    window.openActivityHubModal = async function () {
+      if (!checkIsAdmin()) {
+        showToast("⚠️", "ไม่มีสิทธิ์เข้าถึง", "เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่ดูประวัติการใช้งานได้");
+        return;
+      }
+      const modal = document.getElementById("activity-hub-modal");
+      if (modal) modal.classList.remove("hidden");
+      renderActivityHubView();
+      await fetchGuestVisitsFromCloud();
+      renderActivityHubView();
+    };
+
+    window.closeActivityHubModal = function () {
+      const modal = document.getElementById("activity-hub-modal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    window.refreshActivityHubData = async function () {
+      if (!checkIsAdmin()) return;
+      await fetchGuestVisitsFromCloud();
+      renderActivityHubView();
+      showToast("🔄", "อัปเดตข้อมูลล่าสุดแล้ว", "รีเฟรชกิจกรรมผู้เข้าอบรมและยอดผู้ชมทั่วไปเรียบร้อย");
+    };
+
+    window.switchActivityHubTab = function (tab) {
+      state.activityHubTab = tab === "guest" ? "guest" : "feed";
+      const fBtn = document.getElementById("btn-act-tab-feed");
+      const gBtn = document.getElementById("btn-act-tab-guest");
+      const fPanel = document.getElementById("act-panel-feed");
+      const gPanel = document.getElementById("act-panel-guest");
+      if (state.activityHubTab === "guest") {
+        if (fBtn) fBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+        if (gBtn) gBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-cyan-800 shadow-2xs transition";
+        if (fPanel) fPanel.classList.add("hidden");
+        if (gPanel) gPanel.classList.remove("hidden");
+      } else {
+        if (fBtn) fBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-cyan-800 shadow-2xs transition";
+        if (gBtn) gBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition";
+        if (fPanel) fPanel.classList.remove("hidden");
+        if (gPanel) gPanel.classList.add("hidden");
+      }
+      renderActivityHubView();
+    };
+
+    function collectFilteredActivityEvents() {
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const teachers = getParticipantTeachers(sess.id, state.activityFeedSchoolFilter || "all");
+      const typeFilter = state.activityFeedTypeFilter || "all";
+      const events = [];
+      teachers.forEach(t => {
+        const log = Array.isArray(t.activityLog) ? t.activityLog : [];
+        log.forEach(ev => {
+          if (!ev || !ev.at) return;
+          if (typeFilter !== "all" && ev.type !== typeFilter) return;
+          events.push({
+            at: ev.at,
+            type: ev.type || "tab",
+            detail: ev.detail || "",
+            uid: t.uid || "",
+            name: t.name || "คุณครู",
+            school: t.school || "-"
+          });
+        });
+      });
+      events.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+      return events;
+    }
+
+    function renderActivityHubView() {
+      if (!checkIsAdmin()) return;
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      const allParticipants = getParticipantTeachers(sess.id, "all");
+      const activeUsers = allParticipants.filter(t => (t.loginCount || 0) > 0 || (Array.isArray(t.activityLog) && t.activityLog.length > 0)).length;
+      const totalLogins = allParticipants.reduce((s, t) => s + Number(t.loginCount || 0), 0);
+      const totalEvents = allParticipants.reduce((s, t) => s + (Array.isArray(t.activityLog) ? t.activityLog.length : 0), 0);
+
+      const d = new Date();
+      const todayStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      const sessionGuests = (state.guestVisitsList || []).filter(g => g.sessionId === sess.id);
+      const todayRow = sessionGuests.find(g => g.date === todayStr);
+      const guestToday = todayRow ? Number(todayRow.totalVisits || 0) : 0;
+      const guestTotal = sessionGuests.reduce((s, g) => s + Number(g.totalVisits || 0), 0);
+      const guestGallery = sessionGuests.reduce((s, g) => s + Number(g.galleryVisits || 0), 0);
+      const guestStats = sessionGuests.reduce((s, g) => s + Number(g.statsVisits || 0), 0);
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      setTxt("act-kpi-users", `${activeUsers}/${allParticipants.length} คน`);
+      setTxt("act-kpi-logins", `เข้าใช้งานสะสม ${totalLogins.toLocaleString()} ครั้ง`);
+      setTxt("act-kpi-guest-today", `${guestToday.toLocaleString()} ครั้ง`);
+      setTxt("act-kpi-guest-total", `${guestTotal.toLocaleString()} ครั้ง`);
+      setTxt("act-kpi-guest-sub", `นิทรรศการ ${guestGallery} • สถิติ ${guestStats}`);
+      setTxt("act-kpi-events", `${totalEvents.toLocaleString()} รายการ`);
+
+      // School filter dropdown sync
+      const schSelect = document.getElementById("act-filter-school");
+      if (schSelect) {
+        const schools = Array.isArray(sess.schools) ? sess.schools : [];
+        const cur = state.activityFeedSchoolFilter || "all";
+        schSelect.innerHTML = `<option value="all">ทุกโรงเรียนในรอบนี้</option>` +
+          schools.map(s => `<option value="${escapeHtml(s)}" ${cur === s ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
+      }
+
+      // Live Feed Panel
+      const feedList = document.getElementById("act-feed-list");
+      if (feedList) {
+        const events = collectFilteredActivityEvents().slice(0, 60);
+        if (events.length === 0) {
+          feedList.innerHTML = `<div class="p-10 text-center text-xs text-slate-400">ยังไม่มีประวัติกิจกรรมที่บันทึกไว้ตามตัวกรองนี้<br>(ระบบจะเริ่มเก็บอัตโนมัติเมื่อคุณครูเข้าใช้งาน ล็อกอิน ทำภารกิจ เล่นเกม หรือชมนิทรรศการ)</div>`;
+        } else {
+          feedList.innerHTML = events.map(ev => {
+            const meta = ACTIVITY_TYPE_META[ev.type] || ACTIVITY_TYPE_META.tab;
+            return `
+              <div class="flex items-start justify-between gap-3 px-3.5 py-2.5 bg-white hover:bg-cyan-50/40 transition">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 whitespace-nowrap ${meta.cls}">${meta.icon} ${meta.label}</span>
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-slate-800 truncate">
+                      <button type="button" data-uid="${escapeHtml(ev.uid)}" onclick="openUserActivityModal(this.dataset.uid)" class="hover:text-cyan-700 hover:underline">${escapeHtml(ev.name)}</button>
+                      <span class="font-normal text-slate-400"> • ${escapeHtml(ev.school)}</span>
+                    </p>
+                    <p class="text-xs text-slate-600 break-words mt-0.5">${escapeHtml(ev.detail)}</p>
+                  </div>
+                </div>
+                <span class="text-[10px] text-slate-400 font-medium whitespace-nowrap shrink-0">${escapeHtml(formatThaiDateTimeShort(ev.at))}</span>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      // Guest Traffic Table
+      const guestTbody = document.getElementById("act-guest-tbody");
+      if (guestTbody) {
+        if (sessionGuests.length === 0) {
+          guestTbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-xs">ยังไม่มีข้อมูลผู้ชมทั่วไป (Guest) ในรอบนี้</td></tr>`;
+        } else {
+          guestTbody.innerHTML = sessionGuests.map(g => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(formatThaiDate(g.date, true))} <span class="text-[10px] text-slate-400 font-mono">(${escapeHtml(g.date)})</span></td>
+              <td class="py-2.5 px-2 text-center font-extrabold text-indigo-700">${Number(g.totalVisits || 0).toLocaleString()}</td>
+              <td class="py-2.5 px-2 text-center text-pink-700 font-semibold">${Number(g.galleryVisits || 0).toLocaleString()}</td>
+              <td class="py-2.5 px-2 text-center text-sky-700 font-semibold">${Number(g.statsVisits || 0).toLocaleString()}</td>
+              <td class="py-2.5 px-2 text-center text-emerald-700 font-semibold">${Number(g.reportVisits || 0).toLocaleString()}</td>
+              <td class="py-2.5 px-2 text-center text-amber-700 font-semibold">${Number(g.badgesVisits || 0).toLocaleString()}</td>
+              <td class="py-2.5 px-3 text-right text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(formatThaiDateTimeShort(g.lastVisitAt))}</td>
+            </tr>
+          `).join("");
+        }
+      }
+    }
+
+    window.openUserActivityModal = function (uid) {
+      if (!checkIsAdmin()) {
+        showToast("⚠️", "ไม่มีสิทธิ์เข้าถึง", "เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น");
+        return;
+      }
+      const target = state.allTeachers.find(t => t.uid === uid);
+      if (!target) return;
+      state.viewingActivityUid = uid;
+
+      const body = document.getElementById("user-activity-body");
+      if (!body) return;
+      const tabVisits = target.tabVisits && typeof target.tabVisits === "object" ? target.tabVisits : {};
+      const maxTabCnt = Math.max(1, ...Object.values(tabVisits).map(v => Number(v || 0)));
+      const tabRowsHtml = Object.keys(TELEMETRY_TAB_LABELS).map(k => {
+        const cnt = Number(tabVisits[k] || 0);
+        const pct = Math.round((cnt / maxTabCnt) * 100);
+        return `
+          <div class="flex items-center gap-2 text-xs">
+            <span class="w-40 truncate text-slate-700 font-semibold shrink-0">${TELEMETRY_TAB_LABELS[k]}</span>
+            <div class="flex-1 h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-cyan-400 to-sky-500 rounded-full" style="width:${cnt > 0 ? Math.max(4, pct) : 0}%"></div>
+            </div>
+            <span class="w-12 text-right font-bold text-slate-700 shrink-0">${cnt} ครั้ง</span>
+          </div>
+        `;
+      }).join("");
+
+      const log = Array.isArray(target.activityLog) ? target.activityLog.slice().sort((a, b) => String(b.at).localeCompare(String(a.at))) : [];
+      const logHtml = log.length === 0
+        ? `<p class="text-xs text-slate-400 italic py-6 text-center">ยังไม่มีประวัติกิจกรรมล่าสุดสำหรับผู้ใช้นี้</p>`
+        : log.map(ev => {
+            const meta = ACTIVITY_TYPE_META[ev.type] || ACTIVITY_TYPE_META.tab;
+            return `
+              <div class="flex items-start justify-between gap-3 py-2 border-b border-slate-100 last:border-0">
+                <div class="flex items-start gap-2 min-w-0">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 whitespace-nowrap ${meta.cls}">${meta.icon} ${meta.label}</span>
+                  <span class="text-xs text-slate-700 break-words">${escapeHtml(ev.detail || "")}</span>
+                </div>
+                <span class="text-[10px] text-slate-400 whitespace-nowrap shrink-0">${escapeHtml(formatThaiDateTimeShort(ev.at))}</span>
+              </div>
+            `;
+          }).join("");
+
+      body.innerHTML = `
+        <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3 pr-8">
+          <div class="min-w-0">
+            <span class="text-[10px] font-bold bg-cyan-100 text-cyan-800 px-2 py-0.5 rounded-full">🕒 ประวัติการใช้งานรายบุคคล (Admin Only)</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-1 truncate">${escapeHtml(target.name || "คุณครู")}</h3>
+            <p class="text-xs text-slate-500 truncate">${escapeHtml(target.email || "-")} • ${escapeHtml(target.school || "-")}</p>
+          </div>
+          <button type="button" data-uid="${escapeHtml(uid)}" onclick="exportSingleUserActivityCsv(this.dataset.uid)" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shrink-0 transition">📥 CSV</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+            <p class="text-[11px] font-bold text-sky-700">🔑 จำนวนครั้งที่เข้าใช้</p>
+            <p class="text-lg font-extrabold text-sky-900 mt-0.5">${Number(target.loginCount || 0).toLocaleString()} ครั้ง</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+            <p class="text-[11px] font-bold text-emerald-700">📅 เข้าใช้ครั้งแรก</p>
+            <p class="text-xs font-bold text-emerald-900 mt-1">${escapeHtml(formatThaiDateTimeShort(target.firstSeenAt))}</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <p class="text-[11px] font-bold text-amber-700">⚡ ใช้งานล่าสุด</p>
+            <p class="text-xs font-bold text-amber-900 mt-1">${escapeHtml(formatThaiDateTimeShort(target.lastActiveAt))}</p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+          <h4 class="text-xs font-extrabold text-slate-700">📊 เมนูที่เข้าชมบ่อย (นับสะสม)</h4>
+          <div class="space-y-1.5">${tabRowsHtml}</div>
+        </div>
+
+        <div class="space-y-1.5">
+          <h4 class="text-xs font-extrabold text-slate-700">🧾 เส้นเวลากิจกรรมล่าสุด (${log.length} รายการ)</h4>
+          <div class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2 max-h-64 overflow-y-auto">${logHtml}</div>
+        </div>
+      `;
+
+      const modal = document.getElementById("user-activity-modal");
+      if (modal) modal.classList.remove("hidden");
+    };
+
+    window.closeUserActivityModal = function () {
+      state.viewingActivityUid = null;
+      const modal = document.getElementById("user-activity-modal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    function downloadUtf8Csv(filename, headers, rows) {
+      const escCsv = (v) => `"${String(v === undefined || v === null ? "" : v).replace(/"/g, '""')}"`;
+      const csv = "\uFEFF" + [headers.map(escCsv).join(","), ...rows.map(r => r.map(escCsv).join(","))].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    window.exportActivityHubCsv = function () {
+      if (!checkIsAdmin()) return;
+      const sess = state.currentSession || defaultWorkshopSessions[0];
+      if (state.activityHubTab === "guest") {
+        const rows = (state.guestVisitsList || [])
+          .filter(g => g.sessionId === sess.id)
+          .map(g => [g.date, g.totalVisits || 0, g.galleryVisits || 0, g.statsVisits || 0, g.reportVisits || 0, g.badgesVisits || 0, formatThaiDateTimeShort(g.lastVisitAt)]);
+        downloadUtf8Csv(`guest_traffic_${sess.id}.csv`, ["วันที่", "เข้าชมรวม", "นิทรรศการ", "สถิติ", "รายงานผล", "เหรียญตรา", "เข้าชมล่าสุด"], rows);
+      } else {
+        const events = collectFilteredActivityEvents();
+        const rows = events.map(ev => [formatThaiDateTimeShort(ev.at), ev.name, ev.school, (ACTIVITY_TYPE_META[ev.type] || {}).label || ev.type, ev.detail]);
+        downloadUtf8Csv(`activity_log_${sess.id}.csv`, ["วันเวลา", "ชื่อผู้เข้าอบรม", "โรงเรียน", "ประเภท", "รายละเอียด"], rows);
+      }
+      playTone("success");
+    };
+
+    window.exportSingleUserActivityCsv = function (uid) {
+      if (!checkIsAdmin()) return;
+      const target = state.allTeachers.find(t => t.uid === uid);
+      if (!target) return;
+      const log = Array.isArray(target.activityLog) ? target.activityLog : [];
+      const rows = log.map(ev => [formatThaiDateTimeShort(ev.at), (ACTIVITY_TYPE_META[ev.type] || {}).label || ev.type, ev.detail || ""]);
+      downloadUtf8Csv(`user_activity_${(target.name || "teacher").replace(/\s+/g, "_")}.csv`, ["วันเวลา", "ประเภท", "รายละเอียด"], rows);
+      playTone("success");
+    };
+
     // Event Listeners Setup
     window.onload = function () {
       loadState();
@@ -9778,6 +10437,8 @@
       if (btnEnterTestMode) btnEnterTestMode.addEventListener("click", () => enterTestMode("teacher"));
       const btnOpenAnnEditor = document.getElementById("btn-open-announcement-editor");
       if (btnOpenAnnEditor) btnOpenAnnEditor.addEventListener("click", openAnnouncementEditor);
+      const btnOpenActHub = document.getElementById("btn-open-activity-hub");
+      if (btnOpenActHub) btnOpenActHub.addEventListener("click", openActivityHubModal);
       const btnTestToggleRole = document.getElementById("btn-test-toggle-role");
       if (btnTestToggleRole) btnTestToggleRole.addEventListener("click", toggleTestModeRole);
       const btnTestReset = document.getElementById("btn-test-reset");
@@ -10831,7 +11492,7 @@
           closeModal();
           loginModal.classList.add("hidden");
           fbModal.classList.add("hidden");
-          ["profile-modal", "user-management-modal", "session-management-modal", "qr-projector-modal", "admin-missions-modal", "announcement-editor-modal", "announcement-popup-modal"].forEach(mid => {
+          ["profile-modal", "user-management-modal", "session-management-modal", "qr-projector-modal", "admin-missions-modal", "announcement-editor-modal", "announcement-popup-modal", "activity-hub-modal", "user-activity-modal"].forEach(mid => {
             const mEl = document.getElementById(mid);
             if (mEl) mEl.classList.add("hidden");
           });
