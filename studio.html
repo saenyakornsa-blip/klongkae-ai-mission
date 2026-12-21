@@ -769,7 +769,7 @@
         try {
           localStorage.setItem(RETURN_KEY, JSON.stringify(returnPayload));
         } catch (e) {}
-        window.location.href = buildBoardUrl({ complete: currentMission.id });
+        window.location.href = buildBoardUrl({ complete: currentMission.id, code: currentMission.code });
       });
 
       // Boot initial AI tool & mission

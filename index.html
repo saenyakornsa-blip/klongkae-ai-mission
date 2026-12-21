@@ -197,6 +197,11 @@
           <span class="hidden md:inline">ปฏิทิน/รอบอบรม</span>
         </button>
 
+        <button id="btn-open-announcement-editor" type="button" class="hidden bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-2xs" title="จัดการประกาศหน้าแรกและป๊อปอัพ (เฉพาะ Admin)">
+          <span>📢</span>
+          <span class="hidden md:inline">ประกาศ</span>
+        </button>
+
         <button id="btn-open-user-management" type="button" class="hidden bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-2xs" title="ระบบบริหารจัดการบัญชีผู้ใช้ (เฉพาะ Admin)">
           <span>👥</span>
           <span class="hidden md:inline">จัดการผู้ใช้</span>
@@ -343,6 +348,9 @@
       </div>
     </div>
   </header>
+
+  <!-- Public Site Announcement Banner (Managed by Admin) -->
+  <section id="site-announcement-banner" class="max-w-6xl mx-auto mb-4 hidden no-print"></section>
 
   <!-- VIEW 1: Main Mission Card Grid -->
   <main id="view-board" class="max-w-6xl mx-auto space-y-8 no-print">
@@ -1756,6 +1764,134 @@
     </div>
   </div>
 
+  <!-- Modal: Admin 18-Mission Status & Link Editor -->
+  <div id="admin-missions-modal" onclick="if(event.target===this) closeAdminMissionsModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="relative bg-white w-full max-w-4xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+      <button type="button" onclick="closeAdminMissionsModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-lg font-bold flex items-center justify-center transition">&times;</button>
+
+      <div class="flex items-start gap-3 border-b border-slate-200 pb-3 mb-3 pr-8">
+        <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">📋</div>
+        <div class="min-w-0 flex-1">
+          <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2 flex-wrap">
+            <span>แก้ไขสถานะภารกิจ 18 ข้อ:</span>
+            <span id="adm-m-teacher-name" class="text-emerald-700">-</span>
+            <span id="adm-m-summary-pill" class="text-[11px] bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap">0/3 ช่วง (0 ใบ)</span>
+          </h3>
+          <p id="adm-m-teacher-meta" class="text-xs text-slate-500 truncate mt-0.5">-</p>
+        </div>
+      </div>
+
+      <div class="bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2 mb-3 text-xs text-sky-900">
+        💡 Admin สามารถติ๊กเลือก/ยกเลิกภารกิจ และแก้ไขหรือย้ายลิงก์ผลงานให้ครูได้โดยตรงทั้ง 18 ข้อ แล้วกดบันทึกขึ้น Cloud ทันที
+      </div>
+
+      <div id="adm-m-list" class="flex-1 overflow-y-auto space-y-4 pr-1"></div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-3 mt-3 border-t border-slate-200">
+        <button type="button" onclick="closeAdminMissionsModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl transition">ยกเลิก</button>
+        <button id="btn-save-adm-missions" type="button" onclick="saveAdminTeacherMissions()" class="px-5 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-extrabold rounded-xl shadow-sm transition">💾 บันทึกสถานะภารกิจขึ้น Cloud</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Public Announcement Popup -->
+  <div id="announcement-popup-modal" onclick="if(event.target===this) acknowledgeAnnouncementPopup()" class="fixed inset-0 bg-slate-950/55 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print">
+    <div id="announcement-popup-card" class="w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden bg-white border-2 border-amber-300"></div>
+  </div>
+
+  <!-- Modal: Admin Announcement Editor -->
+  <div id="announcement-editor-modal" onclick="if(event.target===this) closeAnnouncementEditor()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
+    <div class="relative bg-white w-full max-w-3xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+      <button type="button" onclick="closeAnnouncementEditor()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-lg font-bold flex items-center justify-center transition">&times;</button>
+
+      <div class="flex items-center gap-3 border-b border-slate-200 pb-3 mb-4 pr-8">
+        <div class="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0">📢</div>
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">ระบบประกาศข่าวสารหน้าแรก &amp; ป๊อปอัพ</h3>
+          <p class="text-xs text-slate-500">จัดรูปแบบตัวอักษร โทนสี กรอบประกาศ และเลือกว่าจะแสดงเป็นแบนเนอร์ ป๊อปอัพ หรือทั้งคู่</p>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-4 pr-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-3">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="ann-enabled" type="checkbox" onchange="updateAnnouncementLivePreview()" class="w-4 h-4 accent-amber-500 rounded">
+            <span class="text-xs sm:text-sm font-bold text-slate-800">เปิดแสดงประกาศให้ผู้เข้าชมและคุณครูเห็น</span>
+          </label>
+          <button type="button" onclick="applyBugfixAnnouncementTemplate()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold px-3 py-1.5 rounded-xl transition whitespace-nowrap">
+            ✨ ใส่ข้อความต้นแบบ: แจ้งแก้บั๊กภาคเช้า #M06–#M10
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="ann-badge" class="block text-xs font-bold text-slate-700 mb-1">ป้ายหัวข้อสั้น ๆ</label>
+            <input id="ann-badge" type="text" maxlength="60" oninput="updateAnnouncementLivePreview()" placeholder="เช่น ประกาศแก้ไขระบบ" class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400">
+          </div>
+          <div class="sm:col-span-2">
+            <label for="ann-title" class="block text-xs font-bold text-slate-700 mb-1">หัวข้อประกาศ *</label>
+            <input id="ann-title" type="text" maxlength="200" oninput="updateAnnouncementLivePreview()" placeholder="หัวข้อหลักที่ต้องการเน้นให้เห็นชัด" class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400">
+          </div>
+        </div>
+
+        <div>
+          <label for="ann-body" class="block text-xs font-bold text-slate-700 mb-1">เนื้อหาประกาศ (รองรับหลายบรรทัดและลิงก์ https://)</label>
+          <textarea id="ann-body" rows="4" maxlength="2000" oninput="updateAnnouncementLivePreview()" placeholder="พิมพ์รายละเอียดประกาศ..." class="w-full text-xs sm:text-sm px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-400 leading-relaxed"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="ann-display-mode" class="block text-xs font-bold text-slate-700 mb-1">รูปแบบการแสดง</label>
+            <select id="ann-display-mode" onchange="updateAnnouncementLivePreview()" class="w-full text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="both">แบนเนอร์ + ป๊อปอัพ</option>
+              <option value="banner">แบนเนอร์หน้าแรกอย่างเดียว</option>
+              <option value="popup">ป๊อปอัพอย่างเดียว</option>
+            </select>
+          </div>
+          <div>
+            <label for="ann-tone" class="block text-xs font-bold text-slate-700 mb-1">โทนสีประกาศ</label>
+            <select id="ann-tone" onchange="updateAnnouncementLivePreview()" class="w-full text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="amber">เหลืองอำพัน (แจ้งเตือน)</option>
+              <option value="rose">ชมพูแดง (สำคัญมาก)</option>
+              <option value="sky">ฟ้าสดใส (ทั่วไป)</option>
+              <option value="emerald">เขียวมรกต (แก้ไขเรียบร้อย)</option>
+              <option value="indigo">คราม (อัปเดตระบบ)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ann-font-size" class="block text-xs font-bold text-slate-700 mb-1">ขนาดตัวอักษร</label>
+            <select id="ann-font-size" onchange="updateAnnouncementLivePreview()" class="w-full text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="sm">กะทัดรัด</option>
+              <option value="md" selected>มาตรฐาน (แนะนำ)</option>
+              <option value="lg">ใหญ่ชัดเจน</option>
+            </select>
+          </div>
+          <div>
+            <label for="ann-border-style" class="block text-xs font-bold text-slate-700 mb-1">สไตล์กรอบ</label>
+            <select id="ann-border-style" onchange="updateAnnouncementLivePreview()" class="w-full text-xs font-semibold px-2.5 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+              <option value="gradient">กรอบไล่สีพรีเมียม</option>
+              <option value="solid">กรอบสีทึบคมชัด</option>
+              <option value="dashed">กรอบเส้นประเด่นตา</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-[11px] font-bold text-slate-500">ตัวอย่างการแสดงผลจริง (Live Preview)</p>
+          <div id="ann-live-preview"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 mt-3 border-t border-slate-200">
+        <button type="button" onclick="previewAnnouncementPopup()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">👁️ ทดสอบป๊อปอัพ</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeAnnouncementEditor()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold rounded-xl transition">ปิด</button>
+          <button id="btn-save-announcement" type="button" onclick="saveSiteAnnouncement()" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs sm:text-sm font-extrabold rounded-xl shadow-sm transition">💾 บันทึกและเผยแพร่ประกาศ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Session Management & Calendar Hub (เฉพาะ Admin) -->
   <div id="session-management-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto no-print">
     <div class="relative bg-white w-full max-w-5xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
@@ -2505,6 +2641,9 @@
       const sessionHubBtn = document.getElementById("btn-open-session-hub");
       if (sessionHubBtn) sessionHubBtn.classList.toggle("hidden", !isAdmin);
 
+      const annBtn = document.getElementById("btn-open-announcement-editor");
+      if (annBtn) annBtn.classList.toggle("hidden", !isAdmin);
+
       const statsSessionHubBtn = document.getElementById("btn-stats-session-hub");
       if (statsSessionHubBtn) statsSessionHubBtn.classList.toggle("hidden", !isAdmin);
 
@@ -2574,6 +2713,9 @@
       isTestMode: false,
       testRole: "teacher", // "teacher" | "admin"
       pendingStudioCompletion: null,
+      adminEditingMissionsUid: null,
+      siteAnnouncement: null,
+      announcementBannerDismissedAt: "",
       exhibitionReactions: {},
       exhibitionComments: [],
       gallerySchoolFilter: "all",
@@ -3322,6 +3464,11 @@
         const regDoc = await firestoreDb.collection("klongkae_teachers").doc("system_workshops_registry").get();
         if (regDoc.exists) {
           const regData = regDoc.data() || {};
+          if (regData.announcement && typeof regData.announcement === "object") {
+            state.siteAnnouncement = regData.announcement;
+            try { localStorage.setItem(ANNOUNCEMENT_CACHE_KEY, JSON.stringify(regData.announcement)); } catch (e) {}
+            renderAnnouncementUi(true);
+          }
           if (Array.isArray(regData.workshops) && regData.workshops.length > 0) {
             state.workshops = regData.workshops;
             state.registryLoaded = true;
@@ -3966,6 +4113,9 @@
             </td>
             <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
+                <button type="button" data-uid="${safeUidAttr}" onclick="openAdminMissionsModal(this.dataset.uid)" class="w-7 h-7 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขสถานะภารกิจ 18 ข้อ / ลิงก์ผลงาน (Admin)">
+                  📋
+                </button>
                 <button type="button" onclick="openProfileModal('${t.uid}')" class="w-7 h-7 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขข้อมูลโพรไฟล์">
                   ✏️
                 </button>
@@ -4070,39 +4220,47 @@
         return;
       }
 
-      state.dbWrites += 1;
-      const writesEl = document.getElementById("stat-writes");
-      if (writesEl) writesEl.innerText = state.dbWrites;
-
       // Sync to Cloud Firestore if Firebase is connected & user is logged in
-      if (!state.isTestMode && state.firebaseConnected && firestoreDb && state.user) {
-        try {
-          const activeSessId = state.user.sessionId || (state.currentSession ? state.currentSession.id : "KK-2569");
-          const activeSessDate = state.user.sessionDate || (state.currentSession ? state.currentSession.date : "2026-10-30");
-          firestoreDb.collection("klongkae_teachers").doc(state.user.uid).set({
-            uid: state.user.uid,
-            name: state.user.name,
-            email: state.user.email,
-            photoURL: state.user.photoURL || "",
-            avatarData: state.user.avatarData || "",
-            grades: Array.isArray(state.user.grades) ? state.user.grades : [],
-            role: state.user.role || "ครูผู้สอน",
-            school: state.user.school || "โรงเรียนบ้านคลองแค",
-            sessionId: activeSessId,
-            sessionDate: activeSessDate,
-            completed: state.completed,
-            quizSolved: state.quizSolved,
-            notes: state.notes,
-            arcadeBonusXp: state.arcadeBonusXp,
-            arcadeHighScore: (state.user && state.user.arcadeHighScore) || state.arcadeHighScore || 0,
-            arcadeMaxLevel: (state.user && state.user.arcadeMaxLevel) || state.arcadeMaxLevel || "ง่าย",
-            arcadePlays: (state.user && state.user.arcadePlays) || state.arcadePlays || 0,
-            arcadeLastPlayed: (state.user && state.user.arcadeLastPlayed) || new Date().toLocaleString("th-TH"),
-            updatedAt: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น."
-          }, { merge: true });
-        } catch (err) {
-          // Ignore Firestore write error
+      if (state.firebaseConnected && firestoreDb && state.user) {
+        const authUser = firebaseAuth && firebaseAuth.currentUser;
+        if (!authUser) {
+          // If auth is still restoring after Studio return, onAuthStateChanged will flush pendingStudioCompletion
+          if (!state.pendingStudioCompletion) {
+            showToast("🔑", "ยังไม่ได้เชื่อมต่อบัญชี Google", "ข้อมูลบันทึกในเครื่องชั่วคราวแล้ว กรุณาล็อกอินด้วยปุ่ม Google เพื่อซิงก์ขึ้นคลาวด์");
+          }
+          return;
         }
+        const activeSessId = state.user.sessionId || (state.currentSession ? state.currentSession.id : "KK-2569");
+        const activeSessDate = state.user.sessionDate || (state.currentSession ? state.currentSession.date : "2026-10-30");
+        firestoreDb.collection("klongkae_teachers").doc(authUser.uid).set({
+          uid: authUser.uid,
+          name: state.user.name || authUser.displayName || "คุณครู",
+          email: state.user.email || authUser.email || "",
+          photoURL: state.user.photoURL || "",
+          avatarData: state.user.avatarData || "",
+          grades: Array.isArray(state.user.grades) ? state.user.grades : [],
+          role: state.user.role || "ครูผู้สอน",
+          school: state.user.school || "โรงเรียนบ้านคลองแค",
+          sessionId: activeSessId,
+          sessionDate: activeSessDate,
+          completed: state.completed,
+          quizSolved: state.quizSolved,
+          notes: state.notes,
+          arcadeBonusXp: state.arcadeBonusXp,
+          arcadeHighScore: (state.user && state.user.arcadeHighScore) || state.arcadeHighScore || 0,
+          arcadeMaxLevel: (state.user && state.user.arcadeMaxLevel) || state.arcadeMaxLevel || "ง่าย",
+          arcadePlays: (state.user && state.user.arcadePlays) || state.arcadePlays || 0,
+          arcadeLastPlayed: (state.user && state.user.arcadeLastPlayed) || new Date().toLocaleString("th-TH"),
+          updatedAt: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น."
+        }, { merge: true }).then(() => {
+          state.dbWrites += 1;
+          const writesEl = document.getElementById("stat-writes");
+          if (writesEl) writesEl.innerText = state.dbWrites;
+        }).catch(err => {
+          console.error("Cloud saveState error:", err);
+          const code = (err && err.code) ? ` (${err.code})` : "";
+          showToast("⚠️", "บันทึกขึ้นคลาวด์ไม่สำเร็จ", `กรุณาตรวจสอบอินเทอร์เน็ตหรือรีเฟรชหน้าเว็บแล้วลองใหม่${code}`);
+        });
       }
     }
 
@@ -4346,6 +4504,11 @@
           if (state.isTestMode) return;
           if (!regDoc.exists) return;
           const regData = regDoc.data() || {};
+          if (regData.announcement && typeof regData.announcement === "object") {
+            state.siteAnnouncement = regData.announcement;
+            try { localStorage.setItem(ANNOUNCEMENT_CACHE_KEY, JSON.stringify(regData.announcement)); } catch (e) {}
+            renderAnnouncementUi(true);
+          }
           if (Array.isArray(regData.workshops) && regData.workshops.length > 0) {
             state.workshops = regData.workshops;
             state.registryLoaded = true;
@@ -4425,6 +4588,13 @@
               if (myDoc.completed) state.completed = { ...myDoc.completed };
               if (myDoc.quizSolved) state.quizSolved = { ...myDoc.quizSolved };
               if (myDoc.notes) state.notes = { ...myDoc.notes };
+              // Protect in-flight Studio return completion until onAuthStateChanged flushes it
+              if (state.pendingStudioCompletion && state.pendingStudioCompletion.id) {
+                state.completed[state.pendingStudioCompletion.id] = true;
+                if (state.pendingStudioCompletion.note) {
+                  state.notes[state.pendingStudioCompletion.id] = state.pendingStudioCompletion.note;
+                }
+              }
               if (typeof myDoc.arcadeBonusXp === "number") state.arcadeBonusXp = myDoc.arcadeBonusXp;
               if (typeof myDoc.arcadeHighScore === "number") state.arcadeHighScore = myDoc.arcadeHighScore;
               if (myDoc.arcadeMaxLevel) state.arcadeMaxLevel = myDoc.arcadeMaxLevel;
@@ -4954,7 +5124,8 @@
       try {
         const retParams = new URLSearchParams(window.location.search);
         const completeId = (retParams.get("complete") || "").trim();
-        if (!completeId) return;
+        const urlCode = (retParams.get("code") || "").trim();
+        if (!completeId && !urlCode) return;
 
         const retKey = state.isTestMode ? "klongkae_studio_return_sandbox_v1" : "klongkae_studio_return_v1";
         let payload = null;
@@ -4963,8 +5134,16 @@
           if (rawRet) payload = JSON.parse(rawRet);
         } catch (e) {}
 
-        const c = cards.find(item => item.id === completeId || (item.code && item.code.toUpperCase() === completeId.toUpperCase()));
+        const completeCode = urlCode || (payload && payload.code ? String(payload.code).trim() : "");
+        let c = null;
+        if (completeCode) {
+          c = cards.find(item => item.code && item.code.toUpperCase() === completeCode.toUpperCase());
+        }
+        if (!c && completeId) {
+          c = cards.find(item => item.id === completeId || (item.code && item.code.toUpperCase() === completeId.toUpperCase()));
+        }
         const targetId = c ? c.id : completeId;
+        if (!targetId) return;
         const noteText = (payload && payload.note) ? payload.note : "";
 
         state.completed[targetId] = true;
@@ -4976,7 +5155,13 @@
         }
         try { localStorage.removeItem(retKey); } catch (e) {}
 
-        saveState();
+        const canWriteCloudNow = state.isTestMode || !state.firebaseConnected || (firebaseAuth && firebaseAuth.currentUser);
+        if (canWriteCloudNow) {
+          saveState();
+        } else {
+          syncCurrentUserIntoTeachersList();
+          persistLocalCacheOnly();
+        }
         renderCards();
         renderReportView();
         playTone("success");
@@ -4984,6 +5169,7 @@
         showToast("🎉", `พิชิตภารกิจ #${c ? (c.code || targetId) : targetId} จาก Studio สำเร็จ! (+100 XP)`, c ? c.title : "");
 
         retParams.delete("complete");
+        retParams.delete("code");
         const cleanUrl = window.location.pathname + (retParams.toString() ? "?" + retParams.toString() : "") + window.location.hash;
         window.history.replaceState({}, "", cleanUrl);
       } catch (e) {}
@@ -5112,6 +5298,9 @@
           const adminButtons = isAdmin ? `
             <td class="py-2.5 px-2 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
+                <button type="button" data-uid="${safeUidAttr}" onclick="openAdminMissionsModal(this.dataset.uid)" class="w-7 h-7 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขสถานะภารกิจ 18 ข้อ / ลิงก์ผลงาน (Admin)">
+                  📋
+                </button>
                 <button type="button" data-uid="${safeUidAttr}" onclick="openProfileModal(this.dataset.uid)" class="w-7 h-7 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขข้อมูลโพรไฟล์">
                   ✏️
                 </button>
@@ -8764,9 +8953,418 @@
       document.getElementById("profile-modal").classList.add("hidden");
     };
 
+    // =========================================================================
+    // ADMIN 18-MISSION STATUS & LINK EDITOR
+    // =========================================================================
+    window.openAdminMissionsModal = function (uid) {
+      if (!checkIsAdmin()) {
+        showToast("⚠️", "ไม่มีสิทธิ์ดำเนินการ", "เฉพาะผู้ดูแลระบบเท่านั้นที่แก้ไขสถานะภารกิจของครูได้");
+        return;
+      }
+      const target = state.allTeachers.find(t => t.uid === uid);
+      if (!target) {
+        showToast("⚠️", "ไม่พบข้อมูลผู้ใช้", "กรุณารีเฟรชหน้าเว็บแล้วลองอีกครั้ง");
+        return;
+      }
+      state.adminEditingMissionsUid = uid;
+      const nameEl = document.getElementById("adm-m-teacher-name");
+      const metaEl = document.getElementById("adm-m-teacher-meta");
+      if (nameEl) nameEl.innerText = target.name || "คุณครู";
+      if (metaEl) metaEl.innerText = `${target.email || "-"} • ${target.school || "-"} • ${formatTeacherRole(target)}`;
+
+      const comp = target.completed || {};
+      const notes = target.notes || {};
+      const groups = [
+        { key: "morning", label: "☀️ ช่วงเช้า: ห้องเรียนเชิงรุก (M01–M10)", hdrCls: "bg-amber-50 border-amber-200 text-amber-900" },
+        { key: "shared", label: "🎨 ช่วงสาย: สื่อสร้างสรรค์ Canva (S01)", hdrCls: "bg-pink-50 border-pink-200 text-pink-900" },
+        { key: "afternoon", label: "🌤️ ช่วงบ่าย: งานคุณภาพ & ว.PA (A01–A05)", hdrCls: "bg-indigo-50 border-indigo-200 text-indigo-900" },
+        { key: "executive", label: "🏛️ สายผู้บริหาร (E01–E02)", hdrCls: "bg-purple-50 border-purple-200 text-purple-900" }
+      ];
+
+      const listEl = document.getElementById("adm-m-list");
+      if (listEl) {
+        listEl.innerHTML = groups.map(g => {
+          const gCards = cards.filter(c => c.group === g.key);
+          const rowsHtml = gCards.map(c => {
+            const checked = !!comp[c.id];
+            const noteVal = notes[c.id] || "";
+            return `
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white hover:border-emerald-300 transition">
+                <label class="flex items-center gap-2 cursor-pointer sm:w-[270px] shrink-0 select-none">
+                  <input type="checkbox" class="adm-mission-cb w-4 h-4 accent-emerald-600 rounded shrink-0" data-mid="${escapeHtml(c.id)}" ${checked ? "checked" : ""} onchange="updateAdminMissionsSummary()">
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border whitespace-nowrap ${c.bcolor || "bg-slate-100 text-slate-700 border-slate-200"}">#${escapeHtml(c.code || c.id)}</span>
+                  <span class="text-xs font-bold text-slate-800 truncate" title="${escapeHtml(c.title)}">${escapeHtml(c.badge || c.title)}</span>
+                </label>
+                <input type="text" class="adm-mission-note flex-1 text-xs px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400 min-w-0" data-mid="${escapeHtml(c.id)}" value="${escapeHtml(noteVal)}" placeholder="วางลิงก์ผลงานหรือสรุปสั้น ๆ (ไม่บังคับ)">
+              </div>
+            `;
+          }).join("");
+          return `
+            <div class="space-y-1.5">
+              <div class="text-xs font-extrabold px-3 py-1.5 rounded-xl border ${g.hdrCls}">${g.label}</div>
+              <div class="space-y-1.5">${rowsHtml}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      updateAdminMissionsSummary();
+      const modal = document.getElementById("admin-missions-modal");
+      if (modal) modal.classList.remove("hidden");
+      playTone("click");
+    };
+
+    window.updateAdminMissionsSummary = function () {
+      const checkedSet = new Set();
+      document.querySelectorAll("#adm-m-list .adm-mission-cb:checked").forEach(cb => {
+        checkedSet.add(cb.dataset.mid);
+      });
+      const mDone = cards.filter(c => c.group === "morning" && checkedSet.has(c.id)).length;
+      const sDone = cards.filter(c => c.group === "shared" && checkedSet.has(c.id)).length;
+      const aDone = cards.filter(c => c.group === "afternoon" && checkedSet.has(c.id)).length;
+      const eDone = cards.filter(c => c.group === "executive" && checkedSet.has(c.id)).length;
+      const stages = (mDone >= 1 ? 1 : 0) + (sDone >= 1 ? 1 : 0) + (aDone >= 1 ? 1 : 0);
+      const total = mDone + sDone + aDone + eDone;
+      const pill = document.getElementById("adm-m-summary-pill");
+      if (pill) pill.innerText = `${stages}/3 ช่วง (${total} ใบ) • เช้า ${mDone} | สาย ${sDone} | บ่าย ${aDone} | ผอ. ${eDone}`;
+    };
+
+    window.closeAdminMissionsModal = function () {
+      state.adminEditingMissionsUid = null;
+      const modal = document.getElementById("admin-missions-modal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    window.saveAdminTeacherMissions = async function () {
+      if (!checkIsAdmin()) return;
+      const uid = state.adminEditingMissionsUid;
+      if (!uid) return;
+      const idx = state.allTeachers.findIndex(t => t.uid === uid);
+      if (idx < 0) return;
+
+      const nextCompleted = {};
+      const nextNotes = {};
+      document.querySelectorAll("#adm-m-list .adm-mission-cb").forEach(cb => {
+        if (cb.checked) nextCompleted[cb.dataset.mid] = true;
+      });
+      document.querySelectorAll("#adm-m-list .adm-mission-note").forEach(inp => {
+        const val = (inp.value || "").trim();
+        if (val) nextNotes[inp.dataset.mid] = val;
+      });
+
+      const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น. (Admin แก้)";
+      const btn = document.getElementById("btn-save-adm-missions");
+      const origTxt = btn ? btn.innerText : "";
+      if (btn) { btn.disabled = true; btn.innerText = "⏳ กำลังบันทึก..."; }
+
+      try {
+        if (!state.isTestMode && state.firebaseConnected && firestoreDb) {
+          await firestoreDb.collection("klongkae_teachers").doc(uid).set({
+            completed: nextCompleted,
+            notes: nextNotes,
+            updatedAt: nowStr
+          }, { merge: true });
+          state.dbWrites += 1;
+          const writesEl = document.getElementById("stat-writes");
+          if (writesEl) writesEl.innerText = state.dbWrites;
+        }
+
+        const tName = state.allTeachers[idx].name || "คุณครู";
+        state.allTeachers[idx] = {
+          ...state.allTeachers[idx],
+          completed: nextCompleted,
+          notes: nextNotes,
+          updatedAt: nowStr
+        };
+        if (state.user && state.user.uid === uid) {
+          state.completed = { ...nextCompleted };
+          state.notes = { ...nextNotes };
+        }
+
+        persistLocalCacheOnly();
+        renderStatsView();
+        renderReportView();
+        renderBadgesView();
+        renderExhibitionWall();
+        renderAssessmentView();
+        renderUserManagementTable();
+        renderCards();
+        closeAdminMissionsModal();
+        playTone("success");
+        showToast("✅", "บันทึกสถานะภารกิจสำเร็จ!", `อัปเดตข้อมูล 18 ภารกิจของ ${tName} เรียบร้อยแล้ว`);
+      } catch (err) {
+        console.error("Error saving admin mission edits:", err);
+        const code = (err && err.code) ? ` (${err.code})` : "";
+        showToast("⚠️", "บันทึกไม่สำเร็จ", `กรุณาลองอีกครั้ง${code}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = origTxt; }
+      }
+    };
+
+    // =========================================================================
+    // SITE-WIDE ANNOUNCEMENT SYSTEM (Banner + Popup + Admin Style Editor)
+    // =========================================================================
+    const ANNOUNCEMENT_CACHE_KEY = "klongkae_announcement_v1";
+    const ANNOUNCEMENT_SEEN_KEY = "klongkae_seen_announcement_v1";
+
+    const ANN_TONE_STYLES = {
+      amber: { wrap: "from-amber-50 via-yellow-50 to-orange-50 text-amber-950", solid: "border-amber-400", grad: "from-amber-400 via-orange-400 to-amber-500", badge: "bg-amber-500 text-white", header: "from-amber-500 to-orange-500", btn: "bg-amber-600 hover:bg-amber-700 text-white" },
+      rose: { wrap: "from-rose-50 via-pink-50 to-orange-50 text-rose-950", solid: "border-rose-400", grad: "from-rose-400 via-pink-500 to-orange-400", badge: "bg-rose-600 text-white", header: "from-rose-500 to-pink-600", btn: "bg-rose-600 hover:bg-rose-700 text-white" },
+      sky: { wrap: "from-sky-50 via-cyan-50 to-blue-50 text-sky-950", solid: "border-sky-400", grad: "from-sky-400 via-cyan-500 to-blue-500", badge: "bg-sky-600 text-white", header: "from-sky-500 to-blue-600", btn: "bg-sky-600 hover:bg-sky-700 text-white" },
+      emerald: { wrap: "from-emerald-50 via-teal-50 to-green-50 text-emerald-950", solid: "border-emerald-400", grad: "from-emerald-400 via-teal-500 to-green-500", badge: "bg-emerald-600 text-white", header: "from-emerald-500 to-teal-600", btn: "bg-emerald-600 hover:bg-emerald-700 text-white" },
+      indigo: { wrap: "from-indigo-50 via-violet-50 to-sky-50 text-indigo-950", solid: "border-indigo-400", grad: "from-indigo-400 via-violet-500 to-sky-500", badge: "bg-indigo-600 text-white", header: "from-indigo-600 to-violet-600", btn: "bg-indigo-600 hover:bg-indigo-700 text-white" }
+    };
+
+    function formatAnnouncementBodyHtml(text) {
+      const escaped = escapeHtml(text || "");
+      return escaped.replace(/(https?:\/\/[^\s<]+)/gi, u => {
+        const safe = getSafeHttpUrl(u);
+        if (!safe) return u;
+        return `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer" class="underline font-bold break-all hover:opacity-80">${u}</a>`;
+      });
+    }
+
+    function buildAnnouncementCardHtml(ann, options = {}) {
+      const tone = ANN_TONE_STYLES[ann.tone] || ANN_TONE_STYLES.amber;
+      const fs = ann.fontSize || "md";
+      const titleSize = fs === "lg" ? "text-base sm:text-xl" : fs === "sm" ? "text-xs sm:text-sm" : "text-sm sm:text-base";
+      const bodySize = fs === "lg" ? "text-sm sm:text-base" : fs === "sm" ? "text-[11px] sm:text-xs" : "text-xs sm:text-sm";
+      const borderStyle = ann.borderStyle || "gradient";
+      const badgeTxt = escapeHtml(ann.badgeText || "ประกาศสำคัญ");
+      const titleTxt = escapeHtml(ann.title || "");
+      const bodyHtml = formatAnnouncementBodyHtml(ann.body || "");
+      const timeLabel = ann.updatedAt ? (() => {
+        try { return new Date(ann.updatedAt).toLocaleString("th-TH", { day: "numeric", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit" }) + " น."; } catch (e) { return ""; }
+      })() : "";
+
+      const controlsHtml = options.isPreview ? "" : `
+        <div class="flex items-center gap-1.5 shrink-0">
+          ${checkIsAdmin() ? `<button type="button" onclick="openAnnouncementEditor()" class="bg-white/85 hover:bg-white text-slate-700 border border-slate-200 text-[11px] font-bold px-2.5 py-1 rounded-full transition whitespace-nowrap">✏️ แก้ไข</button>` : ""}
+          <button type="button" onclick="dismissAnnouncementBanner()" class="bg-white/75 hover:bg-white text-slate-600 border border-slate-200/80 text-[11px] font-bold px-2.5 py-1 rounded-full transition whitespace-nowrap">ซ่อน</button>
+        </div>
+      `;
+
+      const innerContent = `
+        <div class="bg-gradient-to-r ${tone.wrap} rounded-[14px] sm:rounded-[18px] p-3.5 sm:p-4 space-y-1.5">
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="${tone.badge} text-[10px] sm:text-[11px] font-extrabold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap shadow-2xs">
+                <span>📢</span><span>${badgeTxt}</span>
+              </span>
+              ${timeLabel ? `<span class="text-[10px] opacity-70 font-medium">อัปเดต ${escapeHtml(timeLabel)}</span>` : ""}
+            </div>
+            ${controlsHtml}
+          </div>
+          ${titleTxt ? `<h3 class="${titleSize} font-extrabold leading-snug">${titleTxt}</h3>` : ""}
+          ${bodyHtml ? `<p class="${bodySize} leading-relaxed whitespace-pre-line opacity-90">${bodyHtml}</p>` : ""}
+        </div>
+      `;
+
+      if (borderStyle === "gradient") {
+        return `<div class="p-[2.5px] rounded-2xl sm:rounded-[20px] bg-gradient-to-r ${tone.grad} shadow-sm">${innerContent}</div>`;
+      }
+      if (borderStyle === "dashed") {
+        return `<div class="border-2 border-dashed ${tone.solid} rounded-2xl sm:rounded-[20px] shadow-sm overflow-hidden">${innerContent}</div>`;
+      }
+      return `<div class="border-2 ${tone.solid} rounded-2xl sm:rounded-[20px] shadow-sm overflow-hidden">${innerContent}</div>`;
+    }
+
+    function renderAnnouncementUi(allowPopup) {
+      const bannerEl = document.getElementById("site-announcement-banner");
+      const ann = state.siteAnnouncement;
+      if (!bannerEl) return;
+
+      if (!ann || !ann.enabled || !(ann.title || ann.body)) {
+        bannerEl.classList.add("hidden");
+        bannerEl.innerHTML = "";
+        return;
+      }
+
+      const mode = ann.displayMode || "both";
+      const showBanner = (mode === "banner" || mode === "both") && state.announcementBannerDismissedAt !== ann.updatedAt;
+      if (showBanner) {
+        bannerEl.innerHTML = buildAnnouncementCardHtml(ann);
+        bannerEl.classList.remove("hidden");
+      } else {
+        bannerEl.classList.add("hidden");
+      }
+
+      if (allowPopup && (mode === "popup" || mode === "both")) {
+        let seenAt = "";
+        try { seenAt = localStorage.getItem(ANNOUNCEMENT_SEEN_KEY) || ""; } catch (e) {}
+        if (!ann.updatedAt || seenAt !== ann.updatedAt) {
+          showAnnouncementPopup(ann, false);
+        }
+      }
+    }
+
+    function showAnnouncementPopup(ann, isPreview) {
+      const modal = document.getElementById("announcement-popup-modal");
+      const card = document.getElementById("announcement-popup-card");
+      if (!modal || !card || !ann) return;
+      const tone = ANN_TONE_STYLES[ann.tone] || ANN_TONE_STYLES.amber;
+      const fs = ann.fontSize || "md";
+      const titleSize = fs === "lg" ? "text-xl sm:text-2xl" : fs === "sm" ? "text-base" : "text-lg sm:text-xl";
+      const bodySize = fs === "lg" ? "text-sm sm:text-base" : fs === "sm" ? "text-xs" : "text-sm";
+      card.className = `w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden bg-white border-2 ${tone.solid}`;
+      card.innerHTML = `
+        <div class="bg-gradient-to-r ${tone.header} text-white px-5 py-4 flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">📢</div>
+          <div class="min-w-0">
+            <span class="inline-block bg-white/25 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">${escapeHtml(ann.badgeText || "ประกาศสำคัญ")}${isPreview ? " • ตัวอย่าง" : ""}</span>
+            <h3 class="${titleSize} font-extrabold leading-snug mt-1">${escapeHtml(ann.title || "")}</h3>
+          </div>
+        </div>
+        <div class="p-5 sm:p-6 space-y-4">
+          <div class="${bodySize} text-slate-700 leading-relaxed whitespace-pre-line break-words max-h-[50vh] overflow-y-auto">${formatAnnouncementBodyHtml(ann.body || "")}</div>
+          <div class="flex justify-end pt-2 border-t border-slate-100">
+            <button type="button" onclick="acknowledgeAnnouncementPopup(${isPreview ? "true" : "false"})" class="${tone.btn} text-sm font-extrabold px-6 py-2.5 rounded-xl shadow-sm transition">รับทราบแล้ว</button>
+          </div>
+        </div>
+      `;
+      modal.classList.remove("hidden");
+    }
+
+    window.dismissAnnouncementBanner = function () {
+      if (state.siteAnnouncement && state.siteAnnouncement.updatedAt) {
+        state.announcementBannerDismissedAt = state.siteAnnouncement.updatedAt;
+      }
+      const bannerEl = document.getElementById("site-announcement-banner");
+      if (bannerEl) bannerEl.classList.add("hidden");
+    };
+
+    window.acknowledgeAnnouncementPopup = function (isPreview) {
+      const modal = document.getElementById("announcement-popup-modal");
+      if (modal) modal.classList.add("hidden");
+      if (!isPreview && state.siteAnnouncement && state.siteAnnouncement.updatedAt) {
+        try { localStorage.setItem(ANNOUNCEMENT_SEEN_KEY, state.siteAnnouncement.updatedAt); } catch (e) {}
+      }
+    };
+
+    function getAnnouncementDraftFromForm() {
+      return {
+        enabled: !!document.getElementById("ann-enabled")?.checked,
+        badgeText: (document.getElementById("ann-badge")?.value || "").trim().slice(0, 60),
+        title: (document.getElementById("ann-title")?.value || "").trim().slice(0, 200),
+        body: (document.getElementById("ann-body")?.value || "").trim().slice(0, 2000),
+        displayMode: document.getElementById("ann-display-mode")?.value || "both",
+        tone: document.getElementById("ann-tone")?.value || "amber",
+        fontSize: document.getElementById("ann-font-size")?.value || "md",
+        borderStyle: document.getElementById("ann-border-style")?.value || "gradient",
+        updatedAt: new Date().toISOString(),
+        updatedBy: String((state.user && (state.user.name || state.user.email)) || "Admin").slice(0, 120)
+      };
+    }
+
+    window.updateAnnouncementLivePreview = function () {
+      const prev = document.getElementById("ann-live-preview");
+      if (!prev) return;
+      const draft = getAnnouncementDraftFromForm();
+      if (!draft.title && !draft.body) {
+        prev.innerHTML = `<div class="border border-dashed border-slate-300 rounded-2xl p-4 text-center text-xs text-slate-400">พิมพ์หัวข้อหรือเนื้อหาเพื่อดูตัวอย่างประกาศจริง</div>`;
+        return;
+      }
+      prev.innerHTML = buildAnnouncementCardHtml(draft, { isPreview: true });
+    };
+
+    window.previewAnnouncementPopup = function () {
+      const draft = getAnnouncementDraftFromForm();
+      if (!draft.title && !draft.body) {
+        showToast("⚠️", "ยังไม่มีข้อความประกาศ", "กรุณาพิมพ์หัวข้อหรือกดใส่ข้อความต้นแบบก่อนครับ");
+        return;
+      }
+      showAnnouncementPopup(draft, true);
+    };
+
+    window.applyBugfixAnnouncementTemplate = function () {
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const en = document.getElementById("ann-enabled");
+      if (en) en.checked = true;
+      setVal("ann-badge", "ประกาศแก้ไขระบบเรียบร้อย");
+      setVal("ann-title", "แก้ไขข้อผิดพลาดการบันทึกภารกิจภาคเช้า #M06–#M10 เรียบร้อยแล้ว");
+      setVal("ann-body", "เรียนคุณครูผู้เข้าอบรมทุกท่าน\n\nระบบได้แก้ไขปัญหารหัสภารกิจภาคเช้าข้อ #M06–#M10 (ปฐมวัย, วิทย์ทดลองไร้แล็บ, คลินิกวิชาการ ม.ต้น, โครงงาน Design Thinking และสื่อดิจิทัล) ที่เคยบันทึกไปทับช่องช่วงสาย/ช่วงบ่ายเรียบร้อยแล้วครับ\n\nหากท่านใดตรวจสอบตารางสถิติแล้วพบว่าช่อง \"ภาคเช้า\" ยังแสดงเป็น 0 สามารถกดเปิดการ์ดภารกิจภาคเช้าที่ทำไว้ แล้ววางลิงก์ผลงานเดิมเพื่อบันทึกซ้ำอีกครั้งได้ทันทีครับ ขออภัยในความไม่สะดวกครับ");
+      setVal("ann-display-mode", "both");
+      setVal("ann-tone", "amber");
+      setVal("ann-font-size", "md");
+      setVal("ann-border-style", "gradient");
+      updateAnnouncementLivePreview();
+      playTone("click");
+    };
+
+    window.openAnnouncementEditor = function () {
+      if (!checkIsAdmin()) return;
+      const ann = state.siteAnnouncement || {};
+      const en = document.getElementById("ann-enabled");
+      if (en) en.checked = !!ann.enabled;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal("ann-badge", ann.badgeText || "");
+      setVal("ann-title", ann.title || "");
+      setVal("ann-body", ann.body || "");
+      setVal("ann-display-mode", ann.displayMode || "both");
+      setVal("ann-tone", ann.tone || "amber");
+      setVal("ann-font-size", ann.fontSize || "md");
+      setVal("ann-border-style", ann.borderStyle || "gradient");
+      updateAnnouncementLivePreview();
+      const modal = document.getElementById("announcement-editor-modal");
+      if (modal) modal.classList.remove("hidden");
+      playTone("click");
+    };
+
+    window.closeAnnouncementEditor = function () {
+      const modal = document.getElementById("announcement-editor-modal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    window.saveSiteAnnouncement = async function () {
+      if (!checkIsAdmin()) return;
+      const draft = getAnnouncementDraftFromForm();
+      if (draft.enabled && !draft.title && !draft.body) {
+        showToast("⚠️", "กรุณาใส่หัวข้อหรือเนื้อหาประกาศ", "หรือปิดสวิตช์หากต้องการซ่อนประกาศ");
+        return;
+      }
+
+      const btn = document.getElementById("btn-save-announcement");
+      const origTxt = btn ? btn.innerText : "";
+      if (btn) { btn.disabled = true; btn.innerText = "⏳ กำลังเผยแพร่..."; }
+
+      try {
+        if (!state.isTestMode && state.firebaseConnected && firestoreDb) {
+          await firestoreDb.collection("klongkae_teachers").doc("system_workshops_registry").set({
+            workshops: state.workshops,
+            activeSessionId: state.currentSession ? state.currentSession.id : "KK-2569",
+            announcement: draft,
+            updatedAt: draft.updatedAt
+          }, { merge: true });
+          state.dbWrites += 1;
+          const writesEl = document.getElementById("stat-writes");
+          if (writesEl) writesEl.innerText = state.dbWrites;
+        }
+        state.siteAnnouncement = draft;
+        state.announcementBannerDismissedAt = "";
+        try { localStorage.setItem(ANNOUNCEMENT_CACHE_KEY, JSON.stringify(draft)); } catch (e) {}
+        closeAnnouncementEditor();
+        renderAnnouncementUi(false);
+        playTone("success");
+        showToast("📢", draft.enabled ? "เผยแพร่ประกาศเรียบร้อยแล้ว!" : "ปิดแสดงประกาศแล้ว", draft.enabled ? "ผู้เข้าชมและคุณครูจะเห็นประกาศทันทีเมื่อเปิดเว็บ" : "ซ่อนประกาศจากหน้าแรกเรียบร้อย");
+      } catch (err) {
+        console.error("Error saving announcement:", err);
+        const code = (err && err.code) ? ` (${err.code})` : "";
+        showToast("⚠️", "เผยแพร่ประกาศไม่สำเร็จ", `กรุณาตรวจสอบสิทธิ์หรือลองอีกครั้ง${code}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = origTxt; }
+      }
+    };
+
     // Event Listeners Setup
     window.onload = function () {
       loadState();
+      try {
+        const rawAnn = localStorage.getItem(ANNOUNCEMENT_CACHE_KEY);
+        if (rawAnn) {
+          state.siteAnnouncement = JSON.parse(rawAnn);
+          renderAnnouncementUi(false);
+        }
+      } catch (e) {}
       if (!state.isTestMode) {
         initFirebaseFromStorage();
       }
@@ -8788,6 +9386,8 @@
       // Test Mode (Sandbox) Controls
       const btnEnterTestMode = document.getElementById("btn-enter-test-mode");
       if (btnEnterTestMode) btnEnterTestMode.addEventListener("click", () => enterTestMode("teacher"));
+      const btnOpenAnnEditor = document.getElementById("btn-open-announcement-editor");
+      if (btnOpenAnnEditor) btnOpenAnnEditor.addEventListener("click", openAnnouncementEditor);
       const btnTestToggleRole = document.getElementById("btn-test-toggle-role");
       if (btnTestToggleRole) btnTestToggleRole.addEventListener("click", toggleTestModeRole);
       const btnTestReset = document.getElementById("btn-test-reset");
@@ -9827,7 +10427,7 @@
           closeModal();
           loginModal.classList.add("hidden");
           fbModal.classList.add("hidden");
-          ["profile-modal", "user-management-modal", "session-management-modal", "qr-projector-modal"].forEach(mid => {
+          ["profile-modal", "user-management-modal", "session-management-modal", "qr-projector-modal", "admin-missions-modal", "announcement-editor-modal", "announcement-popup-modal"].forEach(mid => {
             const mEl = document.getElementById(mid);
             if (mEl) mEl.classList.add("hidden");
           });

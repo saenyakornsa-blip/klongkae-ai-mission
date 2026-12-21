@@ -524,7 +524,7 @@
     },
 
     M06: {
-      id: "06",
+      id: "11",
       code: "M06",
       group: "morning",
       track: "teacher",
@@ -614,7 +614,7 @@
     },
 
     M07: {
-      id: "07",
+      id: "12",
       code: "M07",
       group: "morning",
       track: "teacher",
@@ -706,7 +706,7 @@
     },
 
     M08: {
-      id: "08",
+      id: "13",
       code: "M08",
       group: "morning",
       track: "teacher",
@@ -798,7 +798,7 @@
     },
 
     M09: {
-      id: "09",
+      id: "14",
       code: "M09",
       group: "morning",
       track: "teacher",
@@ -889,7 +889,7 @@
     },
 
     M10: {
-      id: "10",
+      id: "15",
       code: "M10",
       group: "morning",
       track: "teacher",

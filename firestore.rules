@@ -12,6 +12,7 @@ service cloud.firestore {
     //   - activeSessionId: string (optional, 1..64 chars)
     //   - systemType: string (optional, 1..32 chars)
     //   - updatedAt: string (<= 64 chars) or timestamp (optional)
+    //   - announcement: map (optional; enabled: bool required, badgeText?: string <= 60, title?: string <= 200, body?: string <= 2000, tone?: 'amber'|'rose'|'sky'|'emerald'|'indigo', displayMode?: 'banner'|'popup'|'both', fontSize?: 'sm'|'md'|'lg', borderStyle?: 'solid'|'gradient'|'dashed', updatedAt?: string <= 64, updatedBy?: string <= 120)
     //
     // Document ID: {teacherId} (where teacherId != 'system_workshops_registry')
     //   - uid: string (optional on partial merge, must equal teacherId for owners, 1..128 chars)
@@ -233,18 +234,37 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/klongkae_workshops/$(sessionId)).data.get('isLocked', false) != true;
     }
 
+    function isValidAnnouncement(ann) {
+      return ann is map
+        && ann.keys().hasOnly([
+          'enabled', 'badgeText', 'title', 'body', 'tone',
+          'displayMode', 'fontSize', 'borderStyle', 'updatedAt', 'updatedBy'
+        ])
+        && 'enabled' in ann && ann.enabled is bool
+        && (!('badgeText' in ann) || (ann.badgeText is string && ann.badgeText.size() <= 60))
+        && (!('title' in ann) || (ann.title is string && ann.title.size() <= 200))
+        && (!('body' in ann) || (ann.body is string && ann.body.size() <= 2000))
+        && (!('tone' in ann) || ann.tone in ['amber', 'rose', 'sky', 'emerald', 'indigo'])
+        && (!('displayMode' in ann) || ann.displayMode in ['banner', 'popup', 'both'])
+        && (!('fontSize' in ann) || ann.fontSize in ['sm', 'md', 'lg'])
+        && (!('borderStyle' in ann) || ann.borderStyle in ['solid', 'gradient', 'dashed'])
+        && (!('updatedAt' in ann) || (ann.updatedAt is string && ann.updatedAt.size() <= 64))
+        && (!('updatedBy' in ann) || (ann.updatedBy is string && ann.updatedBy.size() <= 120));
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
 
     function isValidWorkshopRegistry(data) {
-      return hasOnlyAllowedFields(['workshops', 'activeSessionId', 'systemType', 'updatedAt'])
+      return hasOnlyAllowedFields(['workshops', 'activeSessionId', 'systemType', 'updatedAt', 'announcement'])
         && 'workshops' in data
         && data.workshops is list
         && data.workshops.size() <= 100
         && (!('activeSessionId' in data) || (data.activeSessionId is string && data.activeSessionId.size() > 0 && data.activeSessionId.size() <= 64))
         && (!('systemType' in data) || (data.systemType is string && data.systemType.size() > 0 && data.systemType.size() <= 32))
-        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64) || data.updatedAt is timestamp);
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64) || data.updatedAt is timestamp)
+        && (!('announcement' in data) || isValidAnnouncement(data.announcement));
     }
 
     function isValidWorkshop(data) {
