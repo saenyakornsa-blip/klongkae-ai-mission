@@ -767,12 +767,39 @@
     </div>
   </section>
 
-  <!-- VIEW 4: Interactive Mini-Game (Classroom Rescue Arcade) -->
-  <section id="view-arcade" class="max-w-6xl mx-auto hidden no-print space-y-6">
-    <div class="glass-panel border border-teal-200 rounded-3xl p-4 sm:p-6 shadow-sm">
+  <!-- VIEW 4: Interactive Mini-Game Hub (4 Games • Lazy-Loaded) -->
+  <section id="view-arcade" class="max-w-6xl mx-auto hidden no-print space-y-5">
+    <!-- 4-Game Hub Selector Bar -->
+    <div class="glass-panel border border-teal-200/90 rounded-2xl sm:rounded-3xl p-2.5 sm:p-3.5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-2 px-1 flex-wrap">
+        <span class="text-xs font-extrabold text-slate-700 inline-flex items-center gap-1.5"><span>🕹️</span><span>เลือกมินิเกมที่ต้องการเล่น (โหลดไว • สะสม XP รวมเข้ากระดานเดียวกัน)</span></span>
+        <span class="text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-0.5 rounded-full">4 เกมครบทุกสาย</span>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <button type="button" data-arcade-game="catcher" onclick="selectArcadeGame('catcher')" class="arcade-hub-btn text-left p-2.5 sm:p-3 rounded-2xl border-2 border-teal-400 bg-gradient-to-br from-teal-50 to-sky-50 shadow-sm transition">
+          <p class="text-xs sm:text-sm font-extrabold text-teal-900">⚡ AI Prompt Catcher</p>
+          <p class="text-[10px] sm:text-[11px] text-teal-700 mt-0.5">สายความไว • มีด่านแมวซน 🔥</p>
+        </button>
+        <button type="button" data-arcade-game="tetris" onclick="selectArcadeGame('tetris')" class="arcade-hub-btn text-left p-2.5 sm:p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 hover:bg-indigo-50/50 transition">
+          <p class="text-xs sm:text-sm font-extrabold text-slate-800">🧱 AI Block Stack</p>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">Tetris จัดตารางงานครู</p>
+        </button>
+        <button type="button" data-arcade-game="prompt_sprint" onclick="selectArcadeGame('prompt_sprint')" class="arcade-hub-btn text-left p-2.5 sm:p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-300 hover:bg-sky-50/50 transition">
+          <p class="text-xs sm:text-sm font-extrabold text-slate-800">🧩 Prompt Builder Sprint</p>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">ประกอบ Prompt 4 ช่อง (60 วิ)</p>
+        </button>
+        <button type="button" data-arcade-game="ai_hunter" onclick="selectArcadeGame('ai_hunter')" class="arcade-hub-btn text-left p-2.5 sm:p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-rose-300 hover:bg-rose-50/50 transition">
+          <p class="text-xs sm:text-sm font-extrabold text-slate-800">🛡️ จับผิด AI &amp; PDPA</p>
+          <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5">แยก AI มั่ว/ปลอดภัย (45 วิ)</p>
+        </button>
+      </div>
+    </div>
+
+    <!-- GAME 1: AI Prompt Catcher (Built-in) -->
+    <div id="arcade-panel-catcher" class="glass-panel border border-teal-200 rounded-3xl p-4 sm:p-6 shadow-sm">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-200">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
             <span class="bg-teal-100 text-teal-800 border border-teal-300 text-xs px-3 py-1 rounded-full font-bold">
               🎮 โหมดมินิเกมฝึกสมองครูไทย
             </span>
@@ -782,7 +809,7 @@
           </div>
           <h2 class="text-xl font-bold text-slate-800 mt-1">มินิเกมกู้วิกฤตห้องเรียน (AI Prompt Catcher)</h2>
           <p class="text-xs sm:text-sm text-slate-600">
-            เลื่อนตะกร้าครูไทย เพื่อรับ <strong>ไอเทม AI-Prompt</strong>, <strong>Active Learning</strong>, <strong>กาแฟเติมพลัง ☕</strong> และหลบ <strong>ระเบิดงานด่วนนอกแผน!</strong>
+            เลื่อนตะกร้าครูไทย รับ <strong>ไอเทม AI-Prompt</strong>, <strong>กาแฟเติมพลัง ☕</strong>, หลบ <strong>งานด่วนนอกแผน</strong> และระวัง <strong>🐱 แมวจอมซนขว้างก้างปลา</strong> ในด่านหฤโหด!
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -798,6 +825,10 @@
           <div class="bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl text-xs font-bold text-rose-900">
             พลังใจครู: <span id="arcade-lives" class="text-base">❤️❤️❤️</span>
           </div>
+          <label class="inline-flex items-center gap-1.5 bg-purple-50 hover:bg-purple-100 border border-purple-300 text-purple-900 text-xs font-bold px-3 py-2 rounded-xl cursor-pointer select-none transition" title="เริ่มที่ด่านหฤโหดทันที (ได้พลังใจ 4 ดวง + เจอแมวจอมซนขว้างก้างปลา!)">
+            <input id="arcade-insane-toggle" type="checkbox" class="accent-purple-600 w-3.5 h-3.5 rounded">
+            <span>🔥 ด่านหฤโหด</span>
+          </label>
           <button id="btn-arcade-start" type="button" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition">
             ▶️ เริ่มมินิเกม
           </button>
@@ -806,16 +837,18 @@
 
       <!-- Level Progression Roadmap Indicator -->
       <div class="mb-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
           <span class="font-bold text-slate-700">ลำดับความยาก:</span>
           <span class="px-2 py-0.5 rounded-md font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">1. ง่าย (0-199)</span>
           <span>➔</span>
           <span class="px-2 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap">2. ปานกลาง (200-499)</span>
           <span>➔</span>
-          <span class="px-2 py-0.5 rounded-md font-bold bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap">3. ยาก (500+)</span>
+          <span class="px-2 py-0.5 rounded-md font-bold bg-rose-100 text-rose-800 border border-rose-200 whitespace-nowrap">3. ยาก (500-1,199)</span>
+          <span>➔</span>
+          <span class="px-2 py-0.5 rounded-md font-bold bg-purple-100 text-purple-800 border border-purple-300 whitespace-nowrap">🔥 4. หฤโหด (1,200+ แมวซน!)</span>
         </div>
         <div id="arcade-combo-text" class="font-extrabold text-amber-600">
-          ⚡ เก็บต่อเนื่องสะสม Combo & โบนัส XP
+          ⚡ เก็บต่อเนื่องสะสม Combo &amp; โบนัส XP
         </div>
       </div>
 
@@ -839,6 +872,9 @@
         </div>
       </div>
     </div>
+
+    <!-- GAMES 2-4: Lazy-Loaded Module Container (arcade-games.js) -->
+    <div id="arcade-panel-extra" class="hidden"></div>
 
     <!-- Mini-Game Live Leaderboard Card in Arcade View -->
     <div class="glass-panel border border-sky-200 rounded-3xl p-4 sm:p-6 shadow-sm">
@@ -5882,10 +5918,36 @@
     let maxComboThisGame = 0;
     let levelUpBanner = null; // { text, subText, timer, color }
     let gameFrameCount = 0;
+    // Stage 4: Insane Cat Boss & Parabolic Fishbones
+    let arcadeInsaneMode = false;
+    let arcadeMaxLives = 3;
+    let catBossPhase = 0; // 0 = off, 1 = 1 cat (random left/right), 2 = 2 cats (left & right staggered)
+    let activeCats = [];
+    let fishbones = [];
+    let catSpawnTimer = 0;
+    let insaneFrames = 0;
+    let basketShakeTimer = 0;
+    let arcadeHubLoadingPromise = null;
 
-    // Difficulty Level Algorithm (ง่าย -> ปานกลาง -> ยาก)
-    function getArcadeLevelInfo(score) {
-      if (score < 200) {
+    // Difficulty Level Algorithm (ง่าย -> ปานกลาง -> ยาก -> หฤโหด)
+    function getArcadeLevelInfo(score, forceInsane) {
+      if (forceInsane || arcadeInsaneMode || score >= 1200) {
+        return {
+          level: 4,
+          name: "หฤโหด",
+          badgeIcon: "🔥",
+          badgeText: "🔥 หฤโหด (Insane)",
+          badgeClass: "bg-purple-100 text-purple-800 border-purple-300",
+          subTitle: catBossPhase >= 2 ? "แมวจอมซน 2 ฝั่งบุกซ้าย–ขวา!" : "ระวังแมวจอมซนขว้างก้างปลาโค้ง!",
+          speedMin: 4.8,
+          speedMax: 6.8,
+          spawnRate: 28,
+          badRatio: 0.34,
+          sway: 1.35,
+          targetScore: 2500,
+          progressPct: Math.min(100, Math.round((Math.max(0, score - 1200) / 1300) * 100))
+        };
+      } else if (score < 200) {
         return {
           level: 1,
           name: "ง่าย",
@@ -5925,13 +5987,13 @@
           badgeText: "🔴 ยาก (Master)",
           badgeClass: "bg-rose-100 text-rose-800 border-rose-300",
           subTitle: "พายุเอกสาร & วิกฤตห้องเรียนระดับเซียน",
-          speedMin: 4.8,
-          speedMax: 6.8,
-          spawnRate: 26,
-          badRatio: 0.44,
-          sway: 1.5,
-          targetScore: 1000,
-          progressPct: Math.min(100, Math.round(((score - 500) / 500) * 100))
+          speedMin: 4.5,
+          speedMax: 6.4,
+          spawnRate: 27,
+          badRatio: 0.40,
+          sway: 1.4,
+          targetScore: 1200,
+          progressPct: Math.min(100, Math.round(((score - 500) / 700) * 100))
         };
       }
     }
@@ -5961,16 +6023,30 @@
         arcadeAnimId = null;
       }
       resizeArcadeCanvas();
+      const insaneCheckbox = document.getElementById("arcade-insane-toggle");
+      arcadeInsaneMode = !!(insaneCheckbox && insaneCheckbox.checked);
       arcadeRunning = true;
       arcadeScore = 0;
-      arcadeLives = 3;
+      arcadeMaxLives = arcadeInsaneMode ? 4 : 3;
+      arcadeLives = arcadeMaxLives;
       arcadeCombo = 0;
       maxComboThisGame = 0;
-      currentArcadeLevel = 1;
+      currentArcadeLevel = arcadeInsaneMode ? 4 : 1;
+      catBossPhase = arcadeInsaneMode ? 1 : 0;
+      activeCats = [];
+      fishbones = [];
+      catSpawnTimer = arcadeInsaneMode ? 120 : 0;
+      insaneFrames = 0;
+      basketShakeTimer = 0;
       fallingItems = [];
       particles = [];
       floatingTexts = [];
-      levelUpBanner = null;
+      levelUpBanner = arcadeInsaneMode ? {
+        text: "🔥 ด่านหฤโหด! แมวจอมซนมาแล้ว",
+        subText: "ระวังก้างปลาโค้งจากขอบซ้าย–ขวา (ได้พลังใจ 4 ดวง!)",
+        timer: 135,
+        color: "#a855f7"
+      } : null;
       spawnCounter = 0;
       gameFrameCount = 0;
       playerX = (arcadeCanvas.width - playerWidth) / 2;
@@ -5979,7 +6055,11 @@
       const startBtn = document.getElementById("btn-arcade-start");
       if (startBtn) startBtn.innerText = "🔄 เริ่มใหม่";
 
-      showToast("🎮", "เริ่มเกมกู้วิกฤตห้องเรียน!", "เก็บไอเทม AI สะสมคะแนนไต่อันดับแชมป์");
+      showToast(
+        arcadeInsaneMode ? "🔥" : "🎮",
+        arcadeInsaneMode ? "เข้าสู่ด่านหฤโหด!" : "เริ่มเกมกู้วิกฤตห้องเรียน!",
+        arcadeInsaneMode ? "ระวังแมวจอมซนขว้างก้างปลาแนวโค้งจากขอบจอ" : "เก็บไอเทม AI สะสมคะแนนไต่อันดับแชมป์"
+      );
       arcadeLoop();
     }
 
@@ -5997,7 +6077,7 @@
       if (livesEl) livesEl.innerText = "❤️".repeat(Math.max(0, arcadeLives)) || "💔";
       if (lvlBadgeEl) {
         lvlBadgeEl.innerText = lvl.badgeText;
-        lvlBadgeEl.className = `font-extrabold ${lvl.level === 3 ? 'text-rose-700' : lvl.level === 2 ? 'text-amber-700' : 'text-emerald-700'}`;
+        lvlBadgeEl.className = `font-extrabold ${lvl.level === 4 ? 'text-purple-700' : lvl.level === 3 ? 'text-rose-700' : lvl.level === 2 ? 'text-amber-700' : 'text-emerald-700'}`;
       }
       if (lvlPillEl) {
         lvlPillEl.innerText = `${lvl.badgeText} • เป้าหมาย: ${lvl.targetScore} แต้ม`;
@@ -6050,8 +6130,8 @@
         { emoji: "💥", label: "ประชุมเบียดสอน!", points: 0, color: "#b91c1c", good: false }
       ];
 
-      const poolGood = lvl.level === 3 ? goodPoolLvl3 : lvl.level === 2 ? goodPoolLvl2 : goodPoolLvl1;
-      const poolBad = lvl.level === 3 ? badPoolLvl3 : lvl.level === 2 ? badPoolLvl2 : badPoolLvl1;
+      const poolGood = lvl.level >= 3 ? goodPoolLvl3 : lvl.level === 2 ? goodPoolLvl2 : goodPoolLvl1;
+      const poolBad = lvl.level >= 3 ? badPoolLvl3 : lvl.level === 2 ? badPoolLvl2 : badPoolLvl1;
 
       const isBad = Math.random() < lvl.badRatio;
       const itemTemplate = isBad
@@ -6300,20 +6380,141 @@
         arcadeCtx.restore();
       }
 
+      // Draw Mischievous Cats & Parabolic Fishbones (Stage 4: Insane)
+      fishbones.forEach(fb => {
+        // Soft curved trajectory trail
+        if (fb.trail && fb.trail.length > 1) {
+          arcadeCtx.save();
+          arcadeCtx.strokeStyle = "rgba(168, 85, 247, 0.35)";
+          arcadeCtx.lineWidth = 2;
+          arcadeCtx.setLineDash([4, 4]);
+          arcadeCtx.beginPath();
+          fb.trail.forEach((pt, idx) => {
+            if (idx === 0) arcadeCtx.moveTo(pt.x, pt.y);
+            else arcadeCtx.lineTo(pt.x, pt.y);
+          });
+          arcadeCtx.stroke();
+          arcadeCtx.restore();
+        }
+        // Spinning vector fishbone
+        arcadeCtx.save();
+        arcadeCtx.translate(fb.x, fb.y);
+        arcadeCtx.rotate(fb.angle);
+        arcadeCtx.strokeStyle = "#f8fafc";
+        arcadeCtx.lineWidth = 3;
+        arcadeCtx.shadowColor = "rgba(15, 23, 42, 0.35)";
+        arcadeCtx.shadowBlur = 4;
+        arcadeCtx.beginPath();
+        arcadeCtx.moveTo(-14, 0);
+        arcadeCtx.lineTo(13, 0);
+        // Ribs
+        [-7, -1, 5].forEach(rx => {
+          arcadeCtx.moveTo(rx, -6);
+          arcadeCtx.lineTo(rx, 6);
+        });
+        // Tail fin
+        arcadeCtx.moveTo(-14, 0);
+        arcadeCtx.lineTo(-20, -6);
+        arcadeCtx.moveTo(-14, 0);
+        arcadeCtx.lineTo(-20, 6);
+        arcadeCtx.stroke();
+        // Dark outline for high visibility against light sky
+        arcadeCtx.strokeStyle = "#475569";
+        arcadeCtx.lineWidth = 1.2;
+        arcadeCtx.stroke();
+        // Little skull/head
+        arcadeCtx.fillStyle = "#f1f5f9";
+        arcadeCtx.strokeStyle = "#334155";
+        arcadeCtx.lineWidth = 1.4;
+        arcadeCtx.beginPath();
+        arcadeCtx.arc(14, 0, 5.5, 0, Math.PI * 2);
+        arcadeCtx.fill();
+        arcadeCtx.stroke();
+        arcadeCtx.fillStyle = "#e11d48";
+        arcadeCtx.beginPath();
+        arcadeCtx.arc(15.5, -1.5, 1.3, 0, Math.PI * 2);
+        arcadeCtx.fill();
+        arcadeCtx.restore();
+      });
+
+      activeCats.forEach(cat => {
+        const slideT = cat.state === "peek"
+          ? Math.min(1, cat.timer / 18)
+          : cat.state === "retreat"
+            ? Math.max(0, 1 - (cat.timer / 20))
+            : 1;
+        const cx = cat.side === "left" ? -18 + slideT * 42 : w + 18 - slideT * 42;
+        arcadeCtx.save();
+        arcadeCtx.translate(cx, cat.y);
+        if (cat.side === "right") arcadeCtx.scale(-1, 1);
+
+        // Warning bubble before throwing
+        if (cat.state === "peek" && cat.timer > 6) {
+          arcadeCtx.fillStyle = "#fef2f2";
+          arcadeCtx.strokeStyle = "#e11d48";
+          arcadeCtx.lineWidth = 1.5;
+          arcadeCtx.beginPath();
+          arcadeCtx.arc(28, -24, 11, 0, Math.PI * 2);
+          arcadeCtx.fill();
+          arcadeCtx.stroke();
+          arcadeCtx.fillStyle = "#e11d48";
+          arcadeCtx.font = "bold 13px Prompt, sans-serif";
+          arcadeCtx.textAlign = "center";
+          arcadeCtx.fillText("!", 28, -19.5);
+        }
+
+        // Cute orange mischievous cat face
+        arcadeCtx.fillStyle = "#fb923c";
+        arcadeCtx.strokeStyle = "#7c2d12";
+        arcadeCtx.lineWidth = 1.8;
+        // Ears
+        arcadeCtx.beginPath();
+        arcadeCtx.moveTo(-12, -10); arcadeCtx.lineTo(-16, -26); arcadeCtx.lineTo(-2, -16);
+        arcadeCtx.moveTo(12, -10); arcadeCtx.lineTo(16, -26); arcadeCtx.lineTo(2, -16);
+        arcadeCtx.fill(); arcadeCtx.stroke();
+        // Head
+        arcadeCtx.beginPath();
+        arcadeCtx.arc(0, 0, 18, 0, Math.PI * 2);
+        arcadeCtx.fill(); arcadeCtx.stroke();
+        // Cheeky eyes
+        arcadeCtx.fillStyle = "#1e293b";
+        arcadeCtx.beginPath();
+        arcadeCtx.arc(-5, -3, 2.2, 0, Math.PI * 2);
+        arcadeCtx.arc(7, -3, 2.2, 0, Math.PI * 2);
+        arcadeCtx.fill();
+        // Grin + nose
+        arcadeCtx.strokeStyle = "#7c2d12";
+        arcadeCtx.lineWidth = 1.5;
+        arcadeCtx.beginPath();
+        arcadeCtx.arc(2, 4, 4, 0, Math.PI);
+        arcadeCtx.stroke();
+        // Raised throwing paw
+        if (cat.state === "throw") {
+          arcadeCtx.fillStyle = "#fed7aa";
+          arcadeCtx.beginPath();
+          arcadeCtx.arc(21, -2, 6, 0, Math.PI * 2);
+          arcadeCtx.fill(); arcadeCtx.stroke();
+        }
+        arcadeCtx.restore();
+      });
+
       // Draw Player Catcher (Teacher Hero Podium)
       const basketY = h - 56;
+      const shakeOffset = basketShakeTimer > 0 ? Math.sin(basketShakeTimer * 1.9) * 5 : 0;
+      if (basketShakeTimer > 0) basketShakeTimer--;
+      const drawPX = playerX + shakeOffset;
       arcadeCtx.save();
       // Glowing thruster / hover aura
-      arcadeCtx.shadowColor = "#38bdf8";
+      arcadeCtx.shadowColor = basketShakeTimer > 0 ? "#e11d48" : (currentArcadeLevel >= 4 ? "#a855f7" : "#38bdf8");
       arcadeCtx.shadowBlur = 12;
 
       // Podium gradient
-      const podGrad = arcadeCtx.createLinearGradient(playerX, basketY, playerX + playerWidth, basketY + playerHeight);
-      podGrad.addColorStop(0, "#0284c7");
-      podGrad.addColorStop(1, "#4f46e5");
+      const podGrad = arcadeCtx.createLinearGradient(drawPX, basketY, drawPX + playerWidth, basketY + playerHeight);
+      podGrad.addColorStop(0, currentArcadeLevel >= 4 ? "#7c3aed" : "#0284c7");
+      podGrad.addColorStop(1, currentArcadeLevel >= 4 ? "#db2777" : "#4f46e5");
       arcadeCtx.fillStyle = podGrad;
       arcadeCtx.beginPath();
-      arcadeCtx.roundRect(playerX, basketY, playerWidth, playerHeight, 14);
+      arcadeCtx.roundRect(drawPX, basketY, playerWidth, playerHeight, 14);
       arcadeCtx.fill();
 
       // Top highlight border
@@ -6327,7 +6528,7 @@
       arcadeCtx.fillStyle = "#ffffff";
       arcadeCtx.font = "bold 12px Prompt, sans-serif";
       arcadeCtx.textAlign = "center";
-      arcadeCtx.fillText(`👩‍🏫 ${teacherName}`, playerX + playerWidth / 2, basketY + 23);
+      arcadeCtx.fillText(`👩‍🏫 ${teacherName}`, drawPX + playerWidth / 2, basketY + 23);
 
       // Combo indicator above player if active
       if (arcadeCombo > 1) {
@@ -6335,7 +6536,7 @@
         arcadeCtx.fillStyle = "#d97706";
         arcadeCtx.font = "bold 11px Prompt, sans-serif";
         arcadeCtx.textAlign = "center";
-        arcadeCtx.fillText(`⚡ Combo x${arcadeCombo}!`, playerX + playerWidth / 2, basketY - 8);
+        arcadeCtx.fillText(`⚡ Combo x${arcadeCombo}!`, drawPX + playerWidth / 2, basketY - 8);
         arcadeCtx.restore();
       }
 
@@ -6422,8 +6623,8 @@
           arcadeCtx.fillText("เลื่อนตะกร้าเก็บไอเทม AI-Prompt และหลบงานด่วนนอกแผน!", w / 2, cardY + 74);
 
           arcadeCtx.fillStyle = "#059669";
-          arcadeCtx.font = "bold 12px Prompt, sans-serif";
-          arcadeCtx.fillText("🟢 ง่าย (0-199) ➔ 🟡 ปานกลาง (200-499) ➔ 🔴 ยาก (500+)", w / 2, cardY + 104);
+          arcadeCtx.font = "bold 11px Prompt, sans-serif";
+          arcadeCtx.fillText("🟢 ง่าย ➔ 🟡 ปานกลาง ➔ 🔴 ยาก ➔ 🔥 หฤโหด (แมวขว้างก้างปลา!)", w / 2, cardY + 104);
 
           arcadeCtx.fillStyle = "#64748b";
           arcadeCtx.font = "12px Prompt, sans-serif";
@@ -6453,14 +6654,22 @@
       const lvlInfo = getArcadeLevelInfo(arcadeScore);
       if (lvlInfo.level > oldLvl) {
         currentArcadeLevel = lvlInfo.level;
+        if (lvlInfo.level === 4) {
+          catBossPhase = 1;
+          catSpawnTimer = 140;
+          insaneFrames = 0;
+          arcadeMaxLives = Math.max(arcadeMaxLives, 4);
+          if (arcadeLives < 4) arcadeLives += 1;
+          updateArcadeHud();
+        }
         levelUpBanner = {
           text: `🎉 LEVEL UP! ก้าวสู่ ${lvlInfo.badgeText}`,
-          subText: lvlInfo.subTitle,
-          timer: 130,
-          color: lvlInfo.level === 2 ? "#d97706" : "#dc2626"
+          subText: lvlInfo.level === 4 ? "รับพลังใจ +1 ❤️ ระวังแมวจอมซนขว้างก้างปลา!" : lvlInfo.subTitle,
+          timer: 140,
+          color: lvlInfo.level === 4 ? "#a855f7" : lvlInfo.level === 2 ? "#d97706" : "#dc2626"
         };
         playTone("badge");
-        showToast("⭐ LEVEL UP!", `ก้าวสู่ ${lvlInfo.badgeText}`, lvlInfo.subTitle);
+        showToast(lvlInfo.level === 4 ? "🔥" : "⭐ LEVEL UP!", `ก้าวสู่ ${lvlInfo.badgeText}`, lvlInfo.subTitle);
 
         // Burst celebratory particles
         for (let p = 0; p < 24; p++) {
@@ -6469,10 +6678,108 @@
             y: h / 2 + (Math.random() * 80 - 40),
             vx: (Math.random() - 0.5) * 7,
             vy: (Math.random() - 0.5) * 7 - 2,
-            color: lvlInfo.level === 2 ? "#f59e0b" : "#ef4444",
+            color: lvlInfo.level === 4 ? "#a855f7" : lvlInfo.level === 2 ? "#f59e0b" : "#ef4444",
             alpha: 1.0,
             size: Math.random() * 5 + 3
           });
+        }
+      }
+
+      // Stage 4: Mischievous Cat Boss & Parabolic Fishbones
+      if (lvlInfo.level === 4) {
+        insaneFrames++;
+        if (catBossPhase === 1 && (insaneFrames >= 1200 || arcadeScore >= 2500)) {
+          catBossPhase = 2;
+          levelUpBanner = {
+            text: "🐱🐱 เฟส 2! แมวจอมซนบุก 2 ฝั่ง",
+            subText: "ทั้งซ้ายและขวาขว้างสลับจังหวะ — ตั้งสติหลบก้างปลา!",
+            timer: 145,
+            color: "#db2777"
+          };
+          playTone("badge");
+          showToast("🐱🐱", "แมวจอมซนบุก 2 ฝั่ง!", "ระวังก้างปลาโค้งจากทั้งขอบซ้ายและขวา");
+        }
+
+        catSpawnTimer--;
+        if (catSpawnTimer <= 0 && activeCats.length === 0) {
+          if (catBossPhase >= 2) {
+            // Staggered dual-cat spawn so both fishbones never land simultaneously
+            activeCats.push({ side: "left", y: h * (0.28 + Math.random() * 0.28), state: "peek", timer: 0, maxPeek: 34, threw: false });
+            activeCats.push({ side: "right", y: h * (0.28 + Math.random() * 0.28), state: "peek", timer: -68, maxPeek: 34, threw: false });
+            catSpawnTimer = 240 + Math.floor(Math.random() * 35);
+          } else {
+            const side = Math.random() < 0.5 ? "left" : "right";
+            activeCats.push({ side, y: h * (0.28 + Math.random() * 0.30), state: "peek", timer: 0, maxPeek: 34, threw: false });
+            catSpawnTimer = 195 + Math.floor(Math.random() * 40);
+          }
+        }
+      }
+
+      const basketYCat = h - 56;
+      for (let ci = activeCats.length - 1; ci >= 0; ci--) {
+        const cat = activeCats[ci];
+        cat.timer++;
+        if (cat.timer < 0) continue; // Staggered wait for 2nd cat
+        if (cat.state === "peek" && cat.timer >= cat.maxPeek) {
+          cat.state = "throw";
+          cat.timer = 0;
+          if (!cat.threw) {
+            cat.threw = true;
+            const startX = cat.side === "left" ? 36 : w - 36;
+            const startY = cat.y;
+            const basketCenter = playerX + playerWidth / 2;
+            const targetX = Math.max(44, Math.min(w - 44, basketCenter + (Math.random() * 140 - 70)));
+            const flightFrames = 64 + Math.random() * 14; // ~1.1-1.3s fair readable arc
+            const grav = 0.20;
+            const vx = (targetX - startX) / flightFrames;
+            const vy = (basketYCat - startY - 0.5 * grav * flightFrames * flightFrames) / flightFrames;
+            fishbones.push({
+              x: startX, y: startY, vx, vy, gravity: grav,
+              angle: 0, spin: cat.side === "left" ? 0.24 : -0.24, trail: [{ x: startX, y: startY }]
+            });
+            playTone("click");
+          }
+        } else if (cat.state === "throw" && cat.timer >= 20) {
+          cat.state = "retreat";
+          cat.timer = 0;
+        } else if (cat.state === "retreat" && cat.timer >= 22) {
+          activeCats.splice(ci, 1);
+        }
+      }
+
+      for (let fi = fishbones.length - 1; fi >= 0; fi--) {
+        const fb = fishbones[fi];
+        fb.vy += fb.gravity;
+        fb.x += fb.vx;
+        fb.y += fb.vy;
+        fb.angle += fb.spin;
+        fb.trail.push({ x: fb.x, y: fb.y });
+        if (fb.trail.length > 14) fb.trail.shift();
+
+        const fbHitX = fb.x >= playerX - 8 && fb.x <= playerX + playerWidth + 8;
+        const fbHitY = fb.y + 10 >= basketYCat && fb.y - 10 <= basketYCat + playerHeight;
+        if (fbHitX && fbHitY) {
+          arcadeLives -= 1;
+          arcadeCombo = 0;
+          basketShakeTimer = 18;
+          floatingTexts.push({
+            x: fb.x, y: basketYCat - 12,
+            text: "-1 ❤️ แมวซนขว้างก้างปลา!", color: "#9333ea", alpha: 1.0, vy: -1.9
+          });
+          for (let p = 0; p < 12; p++) {
+            particles.push({
+              x: fb.x, y: fb.y,
+              vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6,
+              color: p % 2 === 0 ? "#a855f7" : "#f43f5e", alpha: 1.0, size: Math.random() * 5 + 3
+            });
+          }
+          playTone("wrong");
+          updateArcadeHud();
+          fishbones.splice(fi, 1);
+          continue;
+        }
+        if (fb.y > h + 40 || fb.x < -60 || fb.x > w + 60) {
+          fishbones.splice(fi, 1);
         }
       }
 
@@ -6508,7 +6815,7 @@
 
             // Coffee Healing Logic
             if (it.heal) {
-              if (arcadeLives < 3) {
+              if (arcadeLives < arcadeMaxLives) {
                 arcadeLives += 1;
                 floatingTexts.push({
                   x: it.x,
@@ -6597,37 +6904,13 @@
         arcadeRunning = false;
         const finalScore = arcadeScore;
         const finalLevel = getArcadeLevelInfo(finalScore);
-
-        const currentBest = (state.user && state.user.arcadeHighScore) || state.arcadeHighScore || 0;
-        const isNewHighScore = finalScore > currentBest;
-
-        state.arcadeHighScore = Math.max(currentBest, finalScore);
-        state.arcadeMaxLevel = finalLevel.name;
-        state.arcadePlays = (state.arcadePlays || 0) + 1;
-
-        const earnedXp = Math.min(200, Math.floor(finalScore / 2));
-        if (earnedXp > 0) {
-          state.arcadeBonusXp = (state.arcadeBonusXp || 0) + earnedXp;
-        }
-
-        if (state.user) {
-          state.user.arcadeHighScore = state.arcadeHighScore;
-          state.user.arcadeMaxLevel = state.arcadeMaxLevel;
-          state.user.arcadePlays = (state.user.arcadePlays || 0) + 1;
-          state.user.arcadeLastPlayed = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
-        }
-
-        saveState();
-        syncCurrentUserIntoTeachersList();
-        calculateStats();
-        renderStatsView();
-
-        if (isNewHighScore && finalScore > 0) {
-          playTone("badge");
-          showToast("🏆 NEW RECORD!", `สร้างสถิติสูงสุดใหม่: ${finalScore} คะแนน!`, `ระดับ: ${finalLevel.badgeText} (รับโบนัส +${earnedXp} XP)`);
-        } else {
-          showToast("🎮 จบเกม!", `คุณทำได้ ${finalScore} คะแนน (ระดับ ${finalLevel.name})`, `รับโบนัสสะสม +${earnedXp} XP`);
-        }
+        window.recordArcadeHubResult({
+          gameKey: "catcher",
+          gameName: "AI Prompt Catcher",
+          score: finalScore,
+          levelName: finalLevel.name,
+          maxXp: 200
+        });
 
         drawArcadeFrame();
         return;
@@ -6672,7 +6955,10 @@
       }
 
       if (maxLvlEl) {
-        if (gameRanked.some(t => (t.arcadeHighScore || 0) >= 500)) {
+        if (gameRanked.some(t => (t.arcadeHighScore || 0) >= 1200 || t.arcadeMaxLevel === "หฤโหด")) {
+          maxLvlEl.innerText = "🔥 ระดับหฤโหด (Insane)";
+          maxLvlEl.className = "text-lg font-extrabold text-purple-700 mt-1";
+        } else if (gameRanked.some(t => (t.arcadeHighScore || 0) >= 500)) {
           maxLvlEl.innerText = "🔴 ระดับยาก (Master)";
           maxLvlEl.className = "text-lg font-extrabold text-rose-700 mt-1";
         } else if (gameRanked.some(t => (t.arcadeHighScore || 0) >= 200)) {
@@ -6757,6 +7043,111 @@
       // Also render Live Leaderboard in #view-arcade
       renderArcadeLiveLeaderboard(gameRanked);
     }
+
+    // Unified Arcade Hub Reward Bridge (Used by Catcher + Lazy-Loaded arcade-games.js)
+    const ARCADE_TIER_RANK = { "ง่าย": 1, "ปานกลาง": 2, "ยาก": 3, "หฤโหด": 4 };
+    window.recordArcadeHubResult = function ({ gameKey, gameName, score, levelName, maxXp }) {
+      const finalScore = Math.max(0, Math.round(score || 0));
+      const lvlName = ARCADE_TIER_RANK[levelName] ? levelName : getArcadeLevelInfo(finalScore).name;
+      const currentBest = (state.user && state.user.arcadeHighScore) || state.arcadeHighScore || 0;
+      const prevBestLevel = (state.user && state.user.arcadeMaxLevel) || state.arcadeMaxLevel || "ง่าย";
+      const isNewHighScore = finalScore > currentBest;
+
+      state.arcadeHighScore = Math.max(currentBest, finalScore);
+      state.arcadeMaxLevel = (ARCADE_TIER_RANK[lvlName] || 1) >= (ARCADE_TIER_RANK[prevBestLevel] || 1) ? lvlName : prevBestLevel;
+      state.arcadePlays = (state.arcadePlays || 0) + 1;
+
+      const cap = typeof maxXp === "number" ? maxXp : 200;
+      const earnedXp = Math.min(cap, Math.floor(finalScore / 2));
+      if (earnedXp > 0) {
+        state.arcadeBonusXp = (state.arcadeBonusXp || 0) + earnedXp;
+      }
+
+      if (state.user) {
+        state.user.arcadeHighScore = state.arcadeHighScore;
+        state.user.arcadeMaxLevel = state.arcadeMaxLevel;
+        state.user.arcadePlays = (state.user.arcadePlays || 0) + 1;
+        state.user.arcadeLastPlayed = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
+      }
+
+      saveState();
+      syncCurrentUserIntoTeachersList();
+      calculateStats();
+      renderStatsView();
+      renderArcadeLiveLeaderboard();
+
+      const labelTitle = gameName || gameKey || "มินิเกม";
+      if (isNewHighScore && finalScore > 0) {
+        playTone("badge");
+        showToast("🏆 NEW RECORD!", `${labelTitle}: ${finalScore.toLocaleString()} คะแนน!`, `ระดับ ${lvlName} • รับโบนัส +${earnedXp} XP`);
+      } else {
+        showToast("🎮 จบเกม!", `${labelTitle}: ${finalScore.toLocaleString()} คะแนน (ระดับ ${lvlName})`, `รับโบนัสสะสม +${earnedXp} XP`);
+      }
+    };
+
+    function ensureArcadeHubLoaded() {
+      if (window.ArcadeHub) return Promise.resolve(window.ArcadeHub);
+      if (arcadeHubLoadingPromise) return arcadeHubLoadingPromise;
+      arcadeHubLoadingPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "./arcade-games.js";
+        sc.async = true;
+        sc.onload = () => resolve(window.ArcadeHub);
+        sc.onerror = (err) => {
+          arcadeHubLoadingPromise = null;
+          reject(err);
+        };
+        document.body.appendChild(sc);
+      });
+      return arcadeHubLoadingPromise;
+    }
+
+    window.selectArcadeGame = async function (gameKey) {
+      const valid = ["catcher", "tetris", "prompt_sprint", "ai_hunter"];
+      const chosen = valid.includes(gameKey) ? gameKey : "catcher";
+      state.activeArcadeGame = chosen;
+
+      // Update selector pill styling
+      document.querySelectorAll(".arcade-hub-btn").forEach(btn => {
+        const active = btn.dataset.arcadeGame === chosen;
+        btn.className = active
+          ? "arcade-hub-btn text-left p-2.5 sm:p-3 rounded-2xl border-2 border-teal-500 bg-gradient-to-br from-teal-50 to-sky-50 shadow-sm transition ring-2 ring-teal-200/70"
+          : "arcade-hub-btn text-left p-2.5 sm:p-3 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-300 hover:bg-sky-50/40 transition";
+      });
+
+      const catcherPanel = document.getElementById("arcade-panel-catcher");
+      const extraPanel = document.getElementById("arcade-panel-extra");
+
+      // Stop all running games cleanly first
+      arcadeRunning = false;
+      if (arcadeAnimId) { cancelAnimationFrame(arcadeAnimId); arcadeAnimId = null; }
+      if (window.ArcadeHub) window.ArcadeHub.stopAll();
+
+      if (chosen === "catcher") {
+        if (catcherPanel) catcherPanel.classList.remove("hidden");
+        if (extraPanel) { extraPanel.classList.add("hidden"); extraPanel.innerHTML = ""; }
+        resizeArcadeCanvas();
+        updateArcadeHud();
+        renderArcadeLiveLeaderboard();
+        return;
+      }
+
+      if (catcherPanel) catcherPanel.classList.add("hidden");
+      if (extraPanel) {
+        extraPanel.classList.remove("hidden");
+        extraPanel.innerHTML = `<div class="glass-panel border border-slate-200 rounded-3xl p-8 text-center text-sm font-bold text-slate-500">⏳ กำลังโหลดมินิเกม...</div>`;
+        try {
+          const hub = await ensureArcadeHubLoaded();
+          if (state.activeArcadeGame === chosen && hub) {
+            hub.mount(chosen, extraPanel);
+          }
+        } catch (err) {
+          console.error("Failed to lazy-load arcade-games.js:", err);
+          extraPanel.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-3xl p-6 text-center text-sm font-bold text-rose-700">โหลดมินิเกมไม่สำเร็จ กรุณารีเฟรชหน้าเว็บแล้วลองอีกครั้ง</div>`;
+        }
+      }
+      renderArcadeLiveLeaderboard();
+    };
 
     // Render Live Mini-Game Leaderboard inside Arcade View
     function renderArcadeLiveLeaderboard(ranked) {
@@ -8855,15 +9246,14 @@
       } else if (tabName === "assessment") {
         renderAssessmentView();
       } else if (tabName === "arcade") {
-        resizeArcadeCanvas();
-        updateArcadeHud();
-        renderArcadeLiveLeaderboard();
+        selectArcadeGame(state.activeArcadeGame || "catcher");
       } else {
         arcadeRunning = false;
         if (arcadeAnimId) {
           cancelAnimationFrame(arcadeAnimId);
           arcadeAnimId = null;
         }
+        if (window.ArcadeHub) window.ArcadeHub.stopAll();
       }
     }
 
@@ -10379,6 +10769,18 @@
 
       // Arcade Controls
       document.getElementById("btn-arcade-start").addEventListener("click", startArcadeGame);
+      const insaneToggle = document.getElementById("arcade-insane-toggle");
+      if (insaneToggle) {
+        insaneToggle.addEventListener("change", () => {
+          arcadeInsaneMode = !!insaneToggle.checked;
+          if (!arcadeRunning) {
+            arcadeLives = arcadeInsaneMode ? 4 : 3;
+            arcadeMaxLives = arcadeLives;
+            updateArcadeHud();
+            drawArcadeFrame();
+          }
+        });
+      }
 
       const leftBtn = document.getElementById("btn-move-left");
       const rightBtn = document.getElementById("btn-move-right");
@@ -10421,8 +10823,10 @@
             if (e.key === "ArrowRight") { e.preventDefault(); stepGalleryLightbox(1); return; }
           }
         }
-        if (e.key === "ArrowLeft") moveLeftPressed = true;
-        if (e.key === "ArrowRight") moveRightPressed = true;
+        if (arcadeRunning && state.activeArcadeGame === "catcher") {
+          if (e.key === "ArrowLeft") moveLeftPressed = true;
+          if (e.key === "ArrowRight") moveRightPressed = true;
+        }
         if (e.key === "Escape") {
           closeModal();
           loginModal.classList.add("hidden");
