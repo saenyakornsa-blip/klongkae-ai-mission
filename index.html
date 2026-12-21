@@ -1063,6 +1063,7 @@
                 <th class="py-2 px-2 font-bold text-center">หลัง (10)</th>
                 <th class="py-2 px-2 font-bold text-center">ผลต่าง (Δ)</th>
                 <th class="py-2 px-2 font-bold text-center">ประเมินฯ</th>
+                <th class="py-2 px-2 font-bold text-center">จัดการ</th>
               </tr>
             </thead>
             <tbody id="adm-prepost-tbody" class="divide-y divide-slate-100"></tbody>
@@ -7489,7 +7490,7 @@
           <div class="space-y-3">${questionsHtml}</div>
           <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
             <p class="text-xs text-slate-500">ตรวจสอบคำตอบให้ครบก่อนส่ง — ระบบจะล็อกคะแนนหลังกดยืนยัน</p>
-            <button type="button" onclick="submitAssessmentTest('${mode}')" class="${isPost ? "bg-emerald-600 hover:bg-emerald-700" : "bg-sky-600 hover:bg-sky-700"} text-white text-sm font-extrabold px-6 py-3 rounded-xl shadow-md transition">
+            <button id="btn-submit-assessment-test" type="button" onclick="submitAssessmentTest('${mode}')" class="${isPost ? "bg-emerald-600 hover:bg-emerald-700" : "bg-sky-600 hover:bg-sky-700"} text-white text-sm font-extrabold px-6 py-3 rounded-xl shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed">
               ✅ ส่งคำตอบ${isPost ? "หลังเรียน (+100 XP)" : "ก่อนเรียน (+50 XP)"}
             </button>
           </div>
@@ -7507,8 +7508,28 @@
       if (pill) pill.innerText = `ตอบแล้ว ${answered}/${items.length} ข้อ`;
     };
 
+    let assessmentSubmitting = false;
+    let surveySubmitting = false;
+
     window.submitAssessmentTest = async function(mode) {
       if (!state.user) return;
+      if (assessmentSubmitting) return;
+      if (mode === "pre" && state.preTestAt) {
+        showToast("🔒", "ส่งแบบทดสอบก่อนเรียนไปแล้ว", "1 บัญชีส่งคำตอบได้เพียง 1 ครั้งเท่านั้นครับ");
+        const wsExisting = document.getElementById("assessment-workspace");
+        if (wsExisting) renderPreResultOnly(wsExisting);
+        return;
+      }
+      if (mode === "post" && !state.preTestAt) {
+        showToast("🔒", "ต้องทำแบบทดสอบก่อนเรียนก่อน", "กรุณาทำแบบทดสอบก่อนเรียนให้เสร็จก่อนทำแบบทดสอบหลังเรียนครับ");
+        return;
+      }
+      if (mode === "post" && state.postTestAt) {
+        showToast("🔒", "ส่งแบบทดสอบหลังเรียนไปแล้ว", "1 บัญชีส่งคำตอบได้เพียง 1 ครั้งเท่านั้นครับ");
+        const wsExisting = document.getElementById("assessment-workspace");
+        if (wsExisting) renderPostResultWithKey(wsExisting);
+        return;
+      }
       const items = getCanonicalTestItems();
       const answers = [];
       let firstMissing = -1;
@@ -7537,92 +7558,108 @@
         return;
       }
 
-      let score = 0;
-      items.forEach((item, i) => { if (answers[i] === item.answerIndex) score++; });
-      const nowIso = new Date().toISOString();
-      const nowTimeText = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
-      const useCloud = !state.isTestMode && state.firebaseConnected && firestoreDb;
+      assessmentSubmitting = true;
+      const submitBtn = document.getElementById("btn-submit-assessment-test");
+      const origBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = "⏳ กำลังบันทึกคำตอบ...";
+      }
 
-      if (useCloud) {
-        const authUser = firebaseAuth && firebaseAuth.currentUser;
-        if (!authUser) {
-          showToast("🔑", "ต้องยืนยันตัวตนด้วย Google ก่อนบันทึก", "คุณครูเข้าด้วยฟอร์ม Gmail กรุณากดปุ่ม 'ล็อกอินด้วย Google' ด้านบนเพื่อให้ระบบคลาวด์บันทึกคะแนนได้ครับ");
-          const loginBtn = document.getElementById("btn-open-login");
-          if (loginBtn) loginBtn.click();
-          return;
-        }
+      try {
+        let score = 0;
+        items.forEach((item, i) => { if (answers[i] === item.answerIndex) score++; });
+        const nowIso = new Date().toISOString();
+        const nowTimeText = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
+        const useCloud = !state.isTestMode && state.firebaseConnected && firestoreDb;
 
-        const authUid = authUser.uid;
-        const activeSessId = (state.user && state.user.sessionId) || (state.currentSession ? state.currentSession.id : "KK-2569");
-        const activeSessDate = (state.user && state.user.sessionDate) || (state.currentSession ? state.currentSession.date : "2026-12-21");
-        const patch = {
-          uid: authUid,
-          name: (state.user && state.user.name) || authUser.displayName || "คุณครู",
-          email: (state.user && state.user.email) || authUser.email || "",
-          school: (state.user && state.user.school) || "",
-          role: (state.user && state.user.role) || "ครูผู้สอน",
-          sessionId: activeSessId,
-          sessionDate: activeSessDate,
-          updatedAt: nowTimeText
-        };
-        if (mode === "pre") {
-          patch.preTestScore = score;
-          patch.preTestAnswers = answers;
-          patch.preTestAt = nowIso;
-        } else {
-          // Ensure preTestAt exists on server doc if merging after reload
-          if (state.preTestAt && typeof state.preTestScore === "number") {
-            // Only send postTest fields if preTest is already saved on cloud doc
+        if (useCloud) {
+          const authUser = firebaseAuth && firebaseAuth.currentUser;
+          if (!authUser) {
+            showToast("🔑", "ต้องยืนยันตัวตนด้วย Google ก่อนบันทึก", "คุณครูเข้าด้วยฟอร์ม Gmail กรุณากดปุ่ม 'ล็อกอินด้วย Google' ด้านบนเพื่อให้ระบบคลาวด์บันทึกคะแนนได้ครับ");
+            const loginBtn = document.getElementById("btn-open-login");
+            if (loginBtn) loginBtn.click();
+            return;
           }
-          patch.postTestScore = score;
-          patch.postTestAnswers = answers;
-          patch.postTestAt = nowIso;
+
+          const authUid = authUser.uid;
+          const activeSessId = (state.user && state.user.sessionId) || (state.currentSession ? state.currentSession.id : "KK-2569");
+          const activeSessDate = (state.user && state.user.sessionDate) || (state.currentSession ? state.currentSession.date : "2026-12-21");
+          const patch = {
+            uid: authUid,
+            name: (state.user && state.user.name) || authUser.displayName || "คุณครู",
+            email: (state.user && state.user.email) || authUser.email || "",
+            school: (state.user && state.user.school) || "",
+            role: (state.user && state.user.role) || "ครูผู้สอน",
+            sessionId: activeSessId,
+            sessionDate: activeSessDate,
+            updatedAt: nowTimeText
+          };
+          if (mode === "pre") {
+            patch.preTestScore = score;
+            patch.preTestAnswers = answers;
+            patch.preTestAt = nowIso;
+          } else {
+            // Ensure preTestAt exists on server doc if merging after reload
+            if (state.preTestAt && typeof state.preTestScore === "number") {
+              // Only send postTest fields if preTest is already saved on cloud doc
+            }
+            patch.postTestScore = score;
+            patch.postTestAnswers = answers;
+            patch.postTestAt = nowIso;
+          }
+
+          try {
+            await firestoreDb.collection("klongkae_teachers").doc(authUid).set(patch, { merge: true });
+            state.dbWrites += 1;
+            const writesEl = document.getElementById("stat-writes");
+            if (writesEl) writesEl.innerText = state.dbWrites;
+            if (state.user && state.user.uid !== authUid) state.user.uid = authUid;
+          } catch (err) {
+            console.error("Assessment save error:", err);
+            const errCode = (err && err.code) ? ` (${err.code})` : "";
+            const errMsg = (err && err.code === "permission-denied")
+              ? `สิทธิ์ไม่ตรงหรือเคยส่งไปแล้ว${errCode} — ลองรีเฟรชหน้าเว็บ 1 ครั้งแล้วตรวจสถานะ`
+              : `กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง${errCode}`;
+            showToast("⚠️", "บันทึกขึ้นระบบคลาวด์ไม่สำเร็จ", errMsg);
+            return;
+          }
         }
 
-        try {
-          await firestoreDb.collection("klongkae_teachers").doc(authUid).set(patch, { merge: true });
-          state.dbWrites += 1;
-          const writesEl = document.getElementById("stat-writes");
-          if (writesEl) writesEl.innerText = state.dbWrites;
-          if (state.user && state.user.uid !== authUid) state.user.uid = authUid;
-        } catch (err) {
-          console.error("Assessment save error:", err);
-          const errCode = (err && err.code) ? ` (${err.code})` : "";
-          const errMsg = (err && err.code === "permission-denied")
-            ? `สิทธิ์ไม่ตรงหรือเคยส่งไปแล้ว${errCode} — ลองรีเฟรชหน้าเว็บ 1 ครั้งแล้วตรวจสถานะ`
-            : `กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง${errCode}`;
-          showToast("⚠️", "บันทึกขึ้นระบบคลาวด์ไม่สำเร็จ", errMsg);
-          return;
+        // Commit to local state ONLY after cloud write succeeds (prevents ghost state on error)
+        if (mode === "pre") {
+          state.preTestScore = score;
+          state.preTestAnswers = answers;
+          state.preTestAt = nowIso;
+        } else {
+          state.postTestScore = score;
+          state.postTestAnswers = answers;
+          state.postTestAt = nowIso;
+        }
+
+        syncCurrentUserIntoTeachersList();
+        persistLocalCacheOnly();
+        calculateStats();
+        renderStatsView();
+        renderReportView();
+        renderAssessmentView();
+
+        const ws = document.getElementById("assessment-workspace");
+        if (ws) {
+          if (mode === "pre") renderPreResultOnly(ws);
+          else renderPostResultWithKey(ws);
+          ws.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        playTone("success");
+        launchConfetti();
+        showToast("🎉", `ส่งแบบทดสอบ${label}สำเร็จ! (${score}/10)`, mode === "post" ? "รับโบนัส +100 XP และเปิดดูเฉลยละเอียดได้ทันที" : "รับโบนัส +50 XP และปลดล็อกทดสอบหลังเรียนแล้ว");
+      } finally {
+        assessmentSubmitting = false;
+        if (submitBtn && document.body.contains(submitBtn)) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origBtnHtml;
         }
       }
-
-      // Commit to local state ONLY after cloud write succeeds (prevents ghost state on error)
-      if (mode === "pre") {
-        state.preTestScore = score;
-        state.preTestAnswers = answers;
-        state.preTestAt = nowIso;
-      } else {
-        state.postTestScore = score;
-        state.postTestAnswers = answers;
-        state.postTestAt = nowIso;
-      }
-
-      syncCurrentUserIntoTeachersList();
-      persistLocalCacheOnly();
-      calculateStats();
-      renderStatsView();
-      renderReportView();
-      renderAssessmentView();
-
-      const ws = document.getElementById("assessment-workspace");
-      if (ws) {
-        if (mode === "pre") renderPreResultOnly(ws);
-        else renderPostResultWithKey(ws);
-        ws.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      playTone("success");
-      launchConfetti();
-      showToast("🎉", `ส่งแบบทดสอบ${label}สำเร็จ! (${score}/10)`, mode === "post" ? "รับโบนัส +100 XP และเปิดดูเฉลยละเอียดได้ทันที" : "รับโบนัส +50 XP และปลดล็อกทดสอบหลังเรียนแล้ว");
     };
 
     function renderSurveyForm(ws) {
@@ -7666,7 +7703,7 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-amber-200">
             <span class="text-xs text-amber-900">🛡️ ข้อมูลความเห็นจะถูกจัดเก็บแบบไม่ระบุชื่อเพื่อความเป็นส่วนตัว</span>
-            <button type="button" onclick="submitSatisfactionSurvey()" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold px-6 py-2.5 rounded-xl shadow-md transition">
+            <button id="btn-submit-satisfaction-survey" type="button" onclick="submitSatisfactionSurvey()" class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-extrabold px-6 py-2.5 rounded-xl shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed">
               ✅ ส่งแบบประเมินความพึงพอใจ (+50 XP)
             </button>
           </div>
@@ -7689,6 +7726,12 @@
 
     window.submitSatisfactionSurvey = async function() {
       if (!state.user) return;
+      if (surveySubmitting) return;
+      if (state.surveySubmitted) {
+        showToast("🔒", "ส่งแบบประเมินความพึงพอใจไปแล้ว", "1 บัญชีส่งแบบประเมินได้เพียง 1 ครั้งเท่านั้นครับ");
+        closeAssessmentWorkspace();
+        return;
+      }
       const openInfo = getSurveyOpenInfo();
       if (!openInfo.canOpenNow) {
         showToast("🕒", "ยังไม่ถึงเวลาเปิดแบบประเมิน", `เปิดให้ประเมินวันที่ ${openInfo.label}`);
@@ -7707,69 +7750,85 @@
         return;
       }
 
-      const commentBest = (document.getElementById("survey-comment-best")?.value || "").trim().slice(0, 600);
-      const commentImprove = (document.getElementById("survey-comment-improve")?.value || "").trim().slice(0, 600);
-      const sess = state.currentSession || defaultWorkshopSessions[0];
-      const nowIso = new Date().toISOString();
-
-      const surveyPayload = {
-        sessionId: sess.id || "KK-2569",
-        school: (state.user && state.user.school) || "",
-        ratings: ratings.slice(0, 8),
-        commentBest,
-        commentImprove,
-        submittedAt: nowIso
-      };
-
-      if (!state.isTestMode && state.firebaseConnected && firestoreDb && state.user) {
-        const authUser = firebaseAuth && firebaseAuth.currentUser;
-        if (!authUser) {
-          showToast("🔑", "ต้องยืนยันตัวตนด้วย Google ก่อนส่ง", "กรุณากดปุ่ม 'ล็อกอินด้วย Google' ด้านบนเพื่อให้ระบบบันทึกแบบประเมินได้ครับ");
-          const loginBtn = document.getElementById("btn-open-login");
-          if (loginBtn) loginBtn.click();
-          return;
-        }
-        const authUid = authUser.uid;
-        try {
-          const docId = `${surveyPayload.sessionId}_${authUid}`;
-          await firestoreDb.collection("klongkae_surveys").doc(docId).set(surveyPayload);
-          const activeSessDate = (state.user && state.user.sessionDate) || (state.currentSession ? state.currentSession.date : "2026-12-21");
-          await firestoreDb.collection("klongkae_teachers").doc(authUid).set({
-            uid: authUid,
-            name: (state.user && state.user.name) || authUser.displayName || "คุณครู",
-            email: (state.user && state.user.email) || authUser.email || "",
-            school: (state.user && state.user.school) || "",
-            sessionId: surveyPayload.sessionId,
-            sessionDate: activeSessDate,
-            surveySubmitted: true,
-            surveySubmittedAt: nowIso,
-            updatedAt: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น."
-          }, { merge: true });
-          state.dbWrites += 2;
-          const writesEl = document.getElementById("stat-writes");
-          if (writesEl) writesEl.innerText = state.dbWrites;
-        } catch (err) {
-          console.error("Survey save error:", err);
-          const errCode = (err && err.code) ? ` (${err.code})` : "";
-          showToast("⚠️", "ส่งแบบประเมินไม่สำเร็จ", `อาจเคยส่งแล้วหรืออินเทอร์เน็ตขัดข้อง${errCode} กรุณาลองใหม่`);
-          return;
-        }
-      } else {
-        state.surveysList.push(surveyPayload);
-        try { localStorage.setItem(SURVEY_SANDBOX_KEY, JSON.stringify(state.surveysList)); } catch (e) {}
+      surveySubmitting = true;
+      const submitBtn = document.getElementById("btn-submit-satisfaction-survey");
+      const origBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = "⏳ กำลังส่งแบบประเมิน...";
       }
 
-      state.surveySubmitted = true;
-      state.surveySubmittedAt = nowIso;
-      syncCurrentUserIntoTeachersList();
-      persistLocalCacheOnly();
-      calculateStats();
-      renderStatsView();
-      renderAssessmentView();
-      closeAssessmentWorkspace();
-      playTone("success");
-      launchConfetti();
-      showToast("🙏", "ขอบคุณสำหรับคำประเมินครับ!", "ได้รับโบนัส +50 XP เข้ากระดานเกมแล้ว");
+      try {
+        const commentBest = (document.getElementById("survey-comment-best")?.value || "").trim().slice(0, 600);
+        const commentImprove = (document.getElementById("survey-comment-improve")?.value || "").trim().slice(0, 600);
+        const sess = state.currentSession || defaultWorkshopSessions[0];
+        const nowIso = new Date().toISOString();
+
+        const surveyPayload = {
+          sessionId: sess.id || "KK-2569",
+          school: (state.user && state.user.school) || "",
+          ratings: ratings.slice(0, 8),
+          commentBest,
+          commentImprove,
+          submittedAt: nowIso
+        };
+
+        if (!state.isTestMode && state.firebaseConnected && firestoreDb && state.user) {
+          const authUser = firebaseAuth && firebaseAuth.currentUser;
+          if (!authUser) {
+            showToast("🔑", "ต้องยืนยันตัวตนด้วย Google ก่อนส่ง", "กรุณากดปุ่ม 'ล็อกอินด้วย Google' ด้านบนเพื่อให้ระบบบันทึกแบบประเมินได้ครับ");
+            const loginBtn = document.getElementById("btn-open-login");
+            if (loginBtn) loginBtn.click();
+            return;
+          }
+          const authUid = authUser.uid;
+          try {
+            const docId = `${surveyPayload.sessionId}_${authUid}`;
+            await firestoreDb.collection("klongkae_surveys").doc(docId).set(surveyPayload);
+            const activeSessDate = (state.user && state.user.sessionDate) || (state.currentSession ? state.currentSession.date : "2026-12-21");
+            await firestoreDb.collection("klongkae_teachers").doc(authUid).set({
+              uid: authUid,
+              name: (state.user && state.user.name) || authUser.displayName || "คุณครู",
+              email: (state.user && state.user.email) || authUser.email || "",
+              school: (state.user && state.user.school) || "",
+              sessionId: surveyPayload.sessionId,
+              sessionDate: activeSessDate,
+              surveySubmitted: true,
+              surveySubmittedAt: nowIso,
+              updatedAt: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น."
+            }, { merge: true });
+            state.dbWrites += 2;
+            const writesEl = document.getElementById("stat-writes");
+            if (writesEl) writesEl.innerText = state.dbWrites;
+          } catch (err) {
+            console.error("Survey save error:", err);
+            const errCode = (err && err.code) ? ` (${err.code})` : "";
+            showToast("⚠️", "ส่งแบบประเมินไม่สำเร็จ", `อาจเคยส่งแล้วหรืออินเทอร์เน็ตขัดข้อง${errCode} กรุณาลองใหม่`);
+            return;
+          }
+        } else {
+          state.surveysList.push({ ...surveyPayload, id: `${surveyPayload.sessionId}_${(state.user && state.user.uid) || "sandbox"}` });
+          try { localStorage.setItem(SURVEY_SANDBOX_KEY, JSON.stringify(state.surveysList)); } catch (e) {}
+        }
+
+        state.surveySubmitted = true;
+        state.surveySubmittedAt = nowIso;
+        syncCurrentUserIntoTeachersList();
+        persistLocalCacheOnly();
+        calculateStats();
+        renderStatsView();
+        renderAssessmentView();
+        closeAssessmentWorkspace();
+        playTone("success");
+        launchConfetti();
+        showToast("🙏", "ขอบคุณสำหรับคำประเมินครับ!", "ได้รับโบนัส +50 XP เข้ากระดานเกมแล้ว");
+      } finally {
+        surveySubmitting = false;
+        if (submitBtn && document.body.contains(submitBtn)) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origBtnHtml;
+        }
+      }
     };
 
     window.closeAssessmentWorkspace = function() {
@@ -7778,6 +7837,88 @@
       if (ws) {
         ws.classList.add("hidden");
         ws.innerHTML = "";
+      }
+    };
+
+    window.resetTeacherAssessmentOnly = async function(uid, name) {
+      if (!checkIsAdmin()) {
+        showToast("⚠️", "ไม่มีสิทธิ์ดำเนินการ", "เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถรีเซ็ตผลทดสอบได้");
+        return;
+      }
+      if (!uid) return;
+      if (!confirm(`ยืนยันการรีเซ็ตเฉพาะผลทดสอบก่อน–หลังเรียนและแบบประเมินของ "${name}" หรือไม่?\n\n✅ ผลงาน 18 ภารกิจ บันทึกการเรียนรู้ นิทรรศการ และคะแนนมินิเกมจะยังคงอยู่ครบทั้งหมด\n🔄 ระบบจะล้างเฉพาะคะแนนก่อนเรียน หลังเรียน และสถานะแบบประเมิน เพื่อให้ทำใหม่ได้`)) {
+        return;
+      }
+
+      try {
+        const idx = state.allTeachers.findIndex(t => t.uid === uid);
+        const sessId = (idx >= 0 && state.allTeachers[idx].sessionId) || (state.currentSession ? state.currentSession.id : "KK-2569");
+        const surveyDocId = `${sessId}_${uid}`;
+        const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น. (รีเซ็ตสอบ)";
+
+        if (!state.isTestMode && state.firebaseConnected && firestoreDb) {
+          const delVal = firebase.firestore.FieldValue.delete();
+          await firestoreDb.collection("klongkae_teachers").doc(uid).set({
+            preTestScore: delVal,
+            preTestAnswers: delVal,
+            preTestAt: delVal,
+            postTestScore: delVal,
+            postTestAnswers: delVal,
+            postTestAt: delVal,
+            surveySubmitted: delVal,
+            surveySubmittedAt: delVal,
+            updatedAt: nowStr
+          }, { merge: true });
+          state.dbWrites += 1;
+
+          try {
+            await firestoreDb.collection("klongkae_surveys").doc(surveyDocId).delete();
+            state.dbWrites += 1;
+          } catch (surveyErr) {
+            console.warn("Survey delete skipped or not found:", surveyErr);
+          }
+
+          const writesEl = document.getElementById("stat-writes");
+          if (writesEl) writesEl.innerText = state.dbWrites;
+        }
+
+        const isSelf = state.user && (state.user.uid === uid);
+        if (isSelf) {
+          clearLocalAssessmentState();
+          closeAssessmentWorkspace();
+        }
+        if (idx >= 0) {
+          state.allTeachers[idx] = {
+            ...state.allTeachers[idx],
+            preTestScore: null,
+            preTestAnswers: null,
+            preTestAt: "",
+            postTestScore: null,
+            postTestAnswers: null,
+            postTestAt: "",
+            surveySubmitted: false,
+            surveySubmittedAt: "",
+            updatedAt: nowStr
+          };
+        }
+        if (Array.isArray(state.surveysList)) {
+          state.surveysList = state.surveysList.filter(s => s && s.id !== surveyDocId);
+          if (state.isTestMode) {
+            try { localStorage.setItem(SURVEY_SANDBOX_KEY, JSON.stringify(state.surveysList)); } catch (e) {}
+          }
+        }
+
+        persistLocalCacheOnly();
+        calculateStats();
+        renderStatsView();
+        renderReportView();
+        renderAssessmentView();
+        renderUserManagementTable();
+        playTone("click");
+        showToast("🔄", "รีเซ็ตเฉพาะผลทดสอบสำเร็จ", `ล้างคะแนนสอบและแบบประเมินของ ${name} แล้ว (18 ภารกิจยังอยู่ครบ)`);
+      } catch (err) {
+        console.error("Error resetting assessment only:", err);
+        showToast("⚠️", "รีเซ็ตผลทดสอบไม่สำเร็จ", err.message || "กรุณาลองอีกครั้ง");
       }
     };
 
@@ -7819,13 +7960,19 @@
       const tbody = document.getElementById("adm-prepost-tbody");
       if (tbody) {
         if (teachers.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">ยังไม่มีข้อมูลผู้เข้าอบรมในกลุ่มนี้</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">ยังไม่มีข้อมูลผู้เข้าอบรมในกลุ่มนี้</td></tr>`;
         } else {
           tbody.innerHTML = teachers.map(t => {
             const hasPre = typeof t.preTestScore === "number" && t.preTestAt;
             const hasPost = typeof t.postTestScore === "number" && t.postTestAt;
             const diffStr = (hasPre && hasPost)
               ? (() => { const d = t.postTestScore - t.preTestScore; return `<span class="font-extrabold ${d > 0 ? "text-emerald-700" : d < 0 ? "text-rose-600" : "text-slate-500"}">${d > 0 ? "+" : ""}${d}</span>`; })()
+              : `<span class="text-slate-300">-</span>`;
+            const hasAnyAssess = !!(hasPre || hasPost || t.surveySubmitted);
+            const safeUidAttr = escapeHtml(t.uid || "");
+            const safeNameAttr = escapeHtml(t.name || "ผู้เข้าอบรม");
+            const actionCellHtml = hasAnyAssess
+              ? `<button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="resetTeacherAssessmentOnly(this.dataset.uid, this.dataset.name)" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold px-2 py-0.5 rounded-lg transition whitespace-nowrap" title="รีเซ็ตเฉพาะคะแนนสอบก่อน–หลังและแบบประเมิน (ผลงาน 18 ภารกิจยังอยู่ครบ)">🔄 รีเซ็ตสอบ</button>`
               : `<span class="text-slate-300">-</span>`;
             return `
               <tr class="hover:bg-slate-50">
@@ -7834,6 +7981,7 @@
                 <td class="py-2 px-2 text-center font-bold ${hasPost ? "text-emerald-700" : "text-slate-300"}">${hasPost ? `${t.postTestScore}/10` : "-"}</td>
                 <td class="py-2 px-2 text-center">${diffStr}</td>
                 <td class="py-2 px-2 text-center">${t.surveySubmitted ? "✅" : `<span class="text-slate-300">-</span>`}</td>
+                <td class="py-2 px-2 text-center">${actionCellHtml}</td>
               </tr>
             `;
           }).join("");
