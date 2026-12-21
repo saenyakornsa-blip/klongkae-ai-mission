@@ -120,6 +120,18 @@
           </span>
         </div>
 
+        <!-- Public Mode: Room Code Join + Subtle Admin Login (Shown on root URL when not logged in) -->
+        <form id="public-room-join-form" class="hidden flex items-center gap-1.5 bg-white border border-sky-200 rounded-xl px-2 py-1 shadow-2xs">
+          <span class="text-xs text-slate-500 pl-1">🚪</span>
+          <input id="public-room-code-input" type="text" placeholder="รหัสห้อง (เช่น KK-2569)" class="w-36 sm:w-44 text-xs font-mono uppercase bg-transparent text-slate-800 focus:outline-none px-1 py-1">
+          <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg transition whitespace-nowrap">เข้าห้อง</button>
+        </form>
+
+        <button id="btn-admin-root-login" type="button" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-3 py-2 rounded-xl transition flex items-center gap-1 whitespace-nowrap" title="สำหรับผู้ดูแลระบบ / วิทยากรเท่านั้น">
+          <span>🛡️</span>
+          <span>สำหรับ Admin</span>
+        </button>
+
         <button id="btn-open-login" type="button" class="bg-gradient-to-r from-sky-600 to-teal-600 hover:from-sky-700 hover:to-teal-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
           <span>🔑</span>
           <span id="btn-login-label">ล็อกอินด้วย Gmail</span>
@@ -183,8 +195,8 @@
           </p>
         </div>
 
-        <!-- Player Stats HUD (Compact 2-Tier Card) -->
-        <div class="w-full lg:w-[370px] shrink-0 bg-gradient-to-r from-sky-50 via-teal-50 to-amber-50 border border-sky-200 rounded-2xl p-3.5 flex flex-col gap-3">
+        <!-- Player Stats HUD (Compact 2-Tier Card — Shown when logged in or in Sandbox) -->
+        <div id="player-hud-card" class="w-full lg:w-[370px] shrink-0 bg-gradient-to-r from-sky-50 via-teal-50 to-amber-50 border border-sky-200 rounded-2xl p-3.5 flex flex-col gap-3">
           <div class="flex items-center gap-3">
             <div id="avatar-badge" class="w-11 h-11 rounded-2xl bg-white border-2 border-amber-300 shadow-sm flex items-center justify-center text-2xl float-badge shrink-0">
               🌱
@@ -1199,8 +1211,19 @@
         <div class="w-14 h-14 rounded-2xl bg-sky-100 border border-sky-300 mx-auto flex items-center justify-center text-3xl mb-2">
           🔑
         </div>
-        <h3 class="text-lg font-extrabold text-slate-800">เข้าสู่ระบบด้วยบัญชี Gmail</h3>
-        <p class="text-xs text-slate-600 mt-1">ผูกบัญชี Gmail เพื่อเก็บสถิติความก้าวหน้าและออกรายงานผลรายบุคคล</p>
+        <h3 id="login-modal-title" class="text-lg font-extrabold text-slate-800">เข้าสู่ระบบด้วยบัญชี Gmail</h3>
+        <p id="login-modal-subtitle" class="text-xs text-slate-600 mt-1">ผูกบัญชี Gmail เพื่อเก็บสถิติความก้าวหน้าและออกรายงานผลรายบุคคล</p>
+      </div>
+
+      <!-- Admin-Only Root Login Notice (Shown when opened from root URL without ?room=) -->
+      <div id="admin-only-login-warning" class="hidden mb-4 bg-indigo-50 border-2 border-indigo-300 rounded-2xl p-3 text-left">
+        <p class="text-xs font-extrabold text-indigo-900 flex items-center gap-1.5">
+          <span>🛡️</span>
+          <span>โหมดเข้าสู่ระบบผู้ดูแลระบบเท่านั้น (Admin Portal)</span>
+        </p>
+        <p class="text-[11px] text-indigo-800 mt-1 leading-relaxed">
+          หน้าหลักปิดรับการล็อกอินจากบุคคลทั่วไป หากท่านเป็นผู้เข้าอบรม กรุณาเข้าผ่านลิงก์ห้องอบรม (<code>?room=รหัสห้อง</code>) ที่วิทยากรมอบให้ครับ
+        </p>
       </div>
 
       <!-- Room Locked Warning (Shown when active session disables new registration) -->
@@ -1241,17 +1264,18 @@
         </p>
       </div>
 
-      <div class="relative flex py-2 items-center mb-3">
-        <div class="flex-grow border-t border-slate-200"></div>
-        <span class="flex-shrink mx-3 text-xs text-slate-400 font-semibold">หรือระบุบัญชี Gmail สำหรับอบรมเชิงปฏิบัติการ</span>
-        <div class="flex-grow border-t border-slate-200"></div>
-      </div>
+      <div id="quick-gmail-section">
+        <div class="relative flex py-2 items-center mb-3">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="flex-shrink mx-3 text-xs text-slate-400 font-semibold">หรือระบุบัญชี Gmail (เฉพาะโหมดจำลองออฟไลน์)</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
 
-      <!-- Option 2: Direct Gmail Workshop Registration / Login Form -->
-      <div class="mb-2.5 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-900 leading-snug">
-        💡 <strong>สำคัญ:</strong> สำหรับการอบรมจริงที่ต้องบันทึกคะแนนทดสอบและนิทรรศการขึ้นระบบคลาวด์ กรุณากดปุ่ม <strong>"ล็อกอินด้วย Google"</strong> ด้านบน (ฟอร์มกรอก Gmail ด้านล่างใช้สำหรับโหมดออฟไลน์/ทดสอบเท่านั้น)
-      </div>
-      <form id="form-quick-gmail" class="space-y-3">
+        <!-- Option 2: Direct Gmail Workshop Registration / Login Form (Hidden in Live Firebase Cloud Mode) -->
+        <div class="mb-2.5 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-900 leading-snug">
+          💡 <strong>สำคัญ:</strong> สำหรับการอบรมจริงที่ต้องบันทึกคะแนนทดสอบและนิทรรศการขึ้นระบบคลาวด์ กรุณากดปุ่ม <strong>"ล็อกอินด้วย Google"</strong> ด้านบน (ฟอร์มกรอก Gmail ด้านล่างใช้สำหรับโหมดออฟไลน์/ทดสอบเท่านั้น)
+        </div>
+        <form id="form-quick-gmail" class="space-y-3">
         <div>
           <label for="login-name-input" class="block text-xs font-bold text-slate-700 mb-1">ชื่อ-นามสกุล (สำหรับพิมพ์ในใบรายงานผล)</label>
           <input id="login-name-input" type="text" required placeholder="เช่น คุณครูสมศรี มีใจรัก" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-400">
@@ -1284,6 +1308,7 @@
           ✅ เข้าสู่ระบบและซิงค์สถิติ
         </button>
       </form>
+      </div>
     </div>
   </div>
 
@@ -1636,10 +1661,10 @@
         <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl flex-shrink-0 shadow-2xs">
           📅
         </div>
-        <div>
-          <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-            ระบบบริหารรอบการอบรมและปฏิทินนิเทศ (Workshop Session Manager)
-            <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">Admin Hub</span>
+        <div class="pr-8 min-w-0">
+          <h3 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2 flex-wrap">
+            <span>ระบบบริหารรอบการอบรมและปฏิทินนิเทศ (Workshop Session Manager)</span>
+            <span class="text-[11px] bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">Admin Hub</span>
           </h3>
           <p class="text-xs text-slate-500">กำหนดวันเดือนปี สถานที่จัดอบรม รายชื่อโรงเรียนที่เข้าร่วม และสร้างรหัสห้อง/QR Code ให้ผู้เข้าอบรม</p>
         </div>
@@ -2445,7 +2470,15 @@
       assessmentSchoolFilter: "all",
       activeAssessmentMode: null, // null | "pre" | "post" | "survey"
       postTestShuffleMap: null, // shuffled questions + option maps for Post-test
-      surveyDraftRatings: [0, 0, 0, 0, 0, 0, 0, 0]
+      surveyDraftRatings: [0, 0, 0, 0, 0, 0, 0, 0],
+      // Public Showcase vs Room-Gated Login
+      hasRoomParam: false,
+      requestedRoomParam: "",
+      roomParamInvalid: false,
+      registryLoaded: false,
+      loginModalAdminOnly: false,
+      activeTab: "board",
+      workshopsSyncedToCollection: false
     };
 
     function computeAssessmentXp(obj) {
@@ -2929,14 +2962,191 @@
     // WORKSHOP SESSIONS & CALENDAR HUB MANAGEMENT LOGIC
     // =========================================================================
 
-    // Helper: Check if a brand-new user is blocked because the active workshop session is locked
-    function isNewRegistrationBlockedForUser(email, existingRecord) {
-      if (state.isTestMode) return false;
+    // Helper: Evaluate why a user may be blocked from logging in / registering
+    function getLoginBlockReason(email, existingRecord) {
+      if (state.isTestMode) return null;
+      if (checkIsAdmin(email)) return null;
+      if (!state.hasRoomParam) {
+        return {
+          title: "หน้าหลักเปิดเฉพาะผู้ชมสาธารณะและ Admin",
+          msg: "หากท่านเป็นผู้เข้าอบรม กรุณาเข้าผ่านลิงก์ห้องอบรม (?room=รหัสห้อง) หรือกรอกรหัสห้องด้านบนครับ"
+        };
+      }
+      if (state.roomParamInvalid) {
+        return {
+          title: "ไม่พบรหัสห้องอบรมนี้ในระบบ",
+          msg: `รหัสห้อง "${state.requestedRoomParam}" ไม่มีอยู่จริง กรุณาตรวจสอบรหัสห้องจากวิทยากรอีกครั้งครับ`
+        };
+      }
       const sess = state.currentSession || defaultWorkshopSessions[0];
-      if (!sess || !sess.isLocked) return false;
-      if (checkIsAdmin(email)) return false;
-      if (existingRecord) return false;
-      return true;
+      if (sess && sess.isLocked && !existingRecord) {
+        return {
+          title: "ห้องอบรมนี้ปิดรับผู้เข้าใหม่แล้ว",
+          msg: "กรุณาติดต่อวิทยากรหากท่านเป็นผู้เข้าอบรมแต่เข้าใช้งานไม่ได้"
+        };
+      }
+      return null;
+    }
+
+    function isNewRegistrationBlockedForUser(email, existingRecord) {
+      return !!getLoginBlockReason(email, existingRecord);
+    }
+
+    function hasFullWorkspaceAccess() {
+      return !!state.user || !!state.isTestMode;
+    }
+
+    function applyAccessVisibility() {
+      const fullAccess = hasFullWorkspaceAccess();
+      const canShowRoomLogin = !state.user && !state.isTestMode && state.hasRoomParam && !state.roomParamInvalid;
+
+      const hudCard = document.getElementById("player-hud-card");
+      if (hudCard) hudCard.classList.toggle("hidden", !fullAccess);
+
+      const joinForm = document.getElementById("public-room-join-form");
+      const adminRootBtn = document.getElementById("btn-admin-root-login");
+      const openLoginBtn = document.getElementById("btn-open-login");
+      const loginBtnLabel = document.getElementById("btn-login-label");
+
+      if (fullAccess) {
+        if (joinForm) joinForm.classList.add("hidden");
+        if (adminRootBtn) adminRootBtn.classList.add("hidden");
+        if (openLoginBtn) openLoginBtn.classList.remove("hidden");
+      } else if (canShowRoomLogin) {
+        if (joinForm) joinForm.classList.add("hidden");
+        if (adminRootBtn) adminRootBtn.classList.add("hidden");
+        if (openLoginBtn) openLoginBtn.classList.remove("hidden");
+        if (loginBtnLabel) loginBtnLabel.innerText = `เข้าสู่ระบบห้อง ${state.currentSession ? state.currentSession.id : state.requestedRoomParam}`;
+      } else {
+        if (joinForm) joinForm.classList.remove("hidden");
+        if (adminRootBtn) adminRootBtn.classList.remove("hidden");
+        if (openLoginBtn) openLoginBtn.classList.add("hidden");
+      }
+
+      // Gate private tabs vs 4 public tabs
+      ["tab-board", "tab-arcade", "tab-assessment"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", !fullAccess);
+      });
+      const filtersBar = document.getElementById("board-filters");
+      if (!fullAccess && filtersBar) filtersBar.classList.add("hidden");
+
+      // Public-safe Report controls
+      const btnInd = document.getElementById("btn-report-mode-individual");
+      const btnSch = document.getElementById("btn-report-mode-school");
+      const btnJson = document.getElementById("btn-export-json");
+      if (!fullAccess) {
+        state.reportMode = "school";
+        if (btnInd) btnInd.classList.add("hidden");
+        if (btnJson) btnJson.classList.add("hidden");
+        if (btnSch) btnSch.className = "px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-sky-700 shadow-sm transition whitespace-nowrap";
+      } else {
+        if (btnInd) btnInd.classList.remove("hidden");
+        if (btnJson) btnJson.classList.remove("hidden");
+      }
+
+      // Redirect away from restricted tab if user logged out / booted as visitor
+      if (!fullAccess && ["board", "arcade", "assessment"].includes(state.activeTab)) {
+        switchTab("gallery");
+      }
+    }
+
+    function openLoginModalConfigured(adminOnly) {
+      state.loginModalAdminOnly = !!adminOnly;
+      const modal = document.getElementById("login-modal");
+      if (!modal) return;
+      const titleEl = document.getElementById("login-modal-title");
+      const subEl = document.getElementById("login-modal-subtitle");
+      const adminWarn = document.getElementById("admin-only-login-warning");
+      const quickSection = document.getElementById("quick-gmail-section");
+      const oauthHint = document.getElementById("oauth-hint-text");
+      const roomLockWarn = document.getElementById("room-locked-warning");
+
+      if (adminWarn) adminWarn.classList.toggle("hidden", !adminOnly);
+      if (titleEl) titleEl.innerText = adminOnly ? "เข้าสู่ระบบผู้ดูแลระบบ (Admin)" : "เข้าสู่ระบบด้วยบัญชี Google";
+      if (subEl) subEl.innerText = adminOnly
+        ? "เฉพาะอีเมลวิทยากร/ผู้ดูแลระบบที่ได้รับอนุญาตเท่านั้น"
+        : `เข้าร่วมห้องอบรม ${state.currentSession ? state.currentSession.id : ""} เพื่อทำภารกิจและบันทึกสถิติ`;
+
+      const hideQuick = (state.firebaseConnected && !state.isTestMode) || adminOnly;
+      if (quickSection) quickSection.classList.toggle("hidden", hideQuick);
+      if (oauthHint) oauthHint.classList.toggle("hidden", hideQuick);
+
+      if (roomLockWarn) {
+        const sess = state.currentSession || defaultWorkshopSessions[0];
+        roomLockWarn.classList.toggle("hidden", adminOnly || !(sess && sess.isLocked));
+      }
+
+      const inAppWarn = document.getElementById("inapp-browser-warning");
+      if (inAppWarn) {
+        const ua = navigator.userAgent || "";
+        const isInApp = /Line\/|FBAN|FBAV|Instagram/i.test(ua);
+        inAppWarn.classList.toggle("hidden", !isInApp);
+      }
+
+      if (state.user) {
+        document.getElementById("login-name-input").value = state.user.name || "";
+        document.getElementById("login-email-input").value = state.user.email || "";
+        document.getElementById("login-role-input").value = state.user.role || "";
+      }
+      modal.classList.remove("hidden");
+    }
+
+    async function ensureRegistryLoaded() {
+      if (state.isTestMode || state.registryLoaded || !state.firebaseConnected || !firestoreDb) return;
+      try {
+        const regDoc = await firestoreDb.collection("klongkae_teachers").doc("system_workshops_registry").get();
+        if (regDoc.exists) {
+          const regData = regDoc.data() || {};
+          if (Array.isArray(regData.workshops) && regData.workshops.length > 0) {
+            state.workshops = regData.workshops;
+            state.registryLoaded = true;
+            try { localStorage.setItem("klongkae_workshops_v1", JSON.stringify(state.workshops)); } catch (e) {}
+            if (state.requestedRoomParam) {
+              const matched = state.workshops.find(w => (w.id || "").toUpperCase() === state.requestedRoomParam);
+              if (matched) {
+                state.currentSession = matched;
+                state.roomParamInvalid = false;
+              } else {
+                state.roomParamInvalid = true;
+                state.currentSession = state.workshops.find(w => w.isActive) || state.workshops[0];
+              }
+            } else {
+              state.currentSession = state.workshops.find(w => w.isActive) || state.workshops[0];
+            }
+          }
+        }
+      } catch (err) {
+        console.warn("Could not pre-fetch workshops registry:", err);
+      }
+    }
+
+    async function syncWorkshopsToCollection() {
+      if (state.isTestMode || !state.firebaseConnected || !firestoreDb || !state.user || !checkIsAdmin()) return;
+      try {
+        const nowIso = new Date().toISOString();
+        const batch = firestoreDb.batch();
+        (state.workshops || []).forEach(w => {
+          if (!w || !w.id || String(w.id).includes("/")) return;
+          const docRef = firestoreDb.collection("klongkae_workshops").doc(String(w.id));
+          batch.set(docRef, {
+            id: String(w.id),
+            title: String(w.title || "การอบรมเชิงปฏิบัติการ AI ครูไทย"),
+            venue: String(w.venue || ""),
+            date: String(w.date || ""),
+            yearBE: parseInt(w.yearBE, 10) || 2569,
+            schools: Array.isArray(w.schools) ? w.schools : [],
+            coAdmins: Array.isArray(w.coAdmins) ? w.coAdmins : [],
+            isActive: !!w.isActive,
+            isLocked: !!w.isLocked,
+            updatedAt: nowIso
+          }, { merge: true });
+        });
+        await batch.commit();
+        state.workshopsSyncedToCollection = true;
+      } catch (err) {
+        console.warn("Could not sync klongkae_workshops collection:", err);
+      }
     }
 
     function updateRoomLockUi() {
@@ -3384,6 +3594,7 @@
             activeSessionId: state.currentSession ? state.currentSession.id : "KK-2569",
             updatedAt: new Date().toISOString()
           }, { merge: true });
+          await syncWorkshopsToCollection();
         } catch (err) {
           console.warn("Could not sync workshops registry to Firestore:", err);
         }
@@ -3589,29 +3800,20 @@
         }
       } catch (e) {}
 
-      // Resolve Session from URL Parameter (?room=... or ?session=...) or fallback to Active Session
+      // Resolve Session from URL Parameter (?room=... or ?session=...) — NEVER auto-provision fake rooms!
       try {
         const urlParams = new URLSearchParams(window.location.search);
         const roomParam = (urlParams.get("room") || urlParams.get("session") || "").trim().toUpperCase();
+        state.requestedRoomParam = roomParam;
+        state.hasRoomParam = !!roomParam;
+        state.roomParamInvalid = false;
         if (roomParam) {
           const matched = state.workshops.find(w => w.id.toUpperCase() === roomParam);
           if (matched) {
             state.currentSession = matched;
           } else {
-            // Auto-provision requested session code dynamically
-            const newSession = {
-              id: roomParam,
-              title: "การเสริมพลังการจัดการเรียนรู้เชิงรุกด้วย AI",
-              venue: "รอบการอบรมรหัส " + roomParam,
-              date: new Date().toISOString().split("T")[0],
-              yearBE: 2569,
-              schools: ["สถานศึกษาในรอบการอบรม " + roomParam],
-              coAdmins: [],
-              isActive: true,
-              createdAt: new Date().toISOString()
-            };
-            state.workshops.push(newSession);
-            state.currentSession = newSession;
+            state.roomParamInvalid = true;
+            state.currentSession = state.workshops.find(w => w.isActive) || state.workshops[0];
           }
         } else {
           const activeSess = state.workshops.find(w => w.isActive) || state.workshops[0];
@@ -3747,16 +3949,20 @@
           }
         }
       } else {
-        nameEl.innerText = "ยังไม่ได้เข้าสู่ระบบ (โหมดผู้เยี่ยมชม)";
-        emailEl.innerText = "เข้าสู่ระบบด้วย Gmail เพื่อบันทึกสถิติรายบุคคล";
+        const inPublicRoot = !state.hasRoomParam || state.roomParamInvalid;
+        nameEl.innerText = inPublicRoot ? "👁️ โหมดผู้ชมสาธารณะ" : "ยังไม่ได้เข้าสู่ระบบ (โหมดผู้เยี่ยมชม)";
+        emailEl.innerText = inPublicRoot
+          ? "ดูสถิติ รายงาน เหรียญตรา และนิทรรศการ • ผู้เข้าอบรมกรอกรหัสห้อง"
+          : `กรุณาเข้าสู่ระบบห้อง ${state.currentSession ? state.currentSession.id : state.requestedRoomParam}`;
         loginBtnLabel.innerText = "ล็อกอินด้วย Gmail";
         logoutBtn.classList.add("hidden");
         if (editHint) editHint.classList.add("hidden");
         if (avatarContainer) {
-          avatarContainer.innerHTML = `<span id="user-avatar-icon" class="text-base">👩‍🏫</span>`;
+          avatarContainer.innerHTML = `<span id="user-avatar-icon" class="text-base">${inPublicRoot ? "👁️" : "👩‍🏫"}</span>`;
         }
       }
       updateAdminUiVisibility();
+      applyAccessVisibility();
     }
 
     // Default Production Firebase Configuration (klongkae-ai-mission)
@@ -3810,15 +4016,19 @@
               console.warn("Could not fetch user document directly from Firestore:", err);
             }
 
+            // Ensure latest workshop registry & isLocked state are loaded before checking access
+            await ensureRegistryLoaded();
+
             const existing = firestoreDoc || state.allTeachers.find(t => t.uid === u.uid || (u.email && t.email === u.email));
 
-            // Block brand-new non-admin users if the active room has locked new registrations
-            if (isNewRegistrationBlockedForUser(u.email, existing)) {
+            // Block unauthorized root logins, invalid rooms, and new non-admin users in locked rooms
+            const blockReason = getLoginBlockReason(u.email, existing);
+            if (blockReason) {
               try { await firebaseAuth.signOut(); } catch (e) {}
               state.user = null;
               updateAuthUi();
               updateRoomLockUi();
-              showToast("🔒", "ห้องอบรมนี้ปิดรับผู้เข้าใหม่แล้ว", "กรุณาติดต่อวิทยากรหากท่านเป็นผู้เข้าอบรมแต่เข้าใช้งานไม่ได้");
+              showToast("🔒", blockReason.title, blockReason.msg);
               return;
             }
 
@@ -3903,33 +4113,47 @@
           const regData = regDoc.data() || {};
           if (Array.isArray(regData.workshops) && regData.workshops.length > 0) {
             state.workshops = regData.workshops;
+            state.registryLoaded = true;
             try { localStorage.setItem("klongkae_workshops_v1", JSON.stringify(state.workshops)); } catch (e) {}
 
-            // Always resolve currentSession cleanly against latest Cloud workshops
+            // Always resolve currentSession cleanly against latest Cloud workshops (no fake-room creation)
             let roomParam = "";
             try {
               const urlParams = new URLSearchParams(window.location.search);
               roomParam = (urlParams.get("room") || urlParams.get("session") || "").trim().toUpperCase();
             } catch (e) {}
+            state.requestedRoomParam = roomParam;
+            state.hasRoomParam = !!roomParam;
 
             if (roomParam) {
               const matchedRoom = state.workshops.find(w => w.id.toUpperCase() === roomParam);
               if (matchedRoom) {
                 state.currentSession = matchedRoom;
+                state.roomParamInvalid = false;
+              } else {
+                state.roomParamInvalid = true;
+                state.currentSession = state.workshops.find(w => w.isActive) || state.workshops[0];
               }
             } else {
+              state.roomParamInvalid = false;
               state.currentSession = state.workshops.find(w => w.isActive) || state.workshops[0];
+            }
+
+            if (state.user && checkIsAdmin() && !state.workshopsSyncedToCollection) {
+              syncWorkshopsToCollection();
             }
 
             updateSessionHeaderBadges();
             renderSessionsTable();
             renderActiveSessionBanner();
             updateAdminUiVisibility();
+            applyAccessVisibility();
             if (!document.getElementById("profile-modal").classList.contains("hidden")) {
               renderProfileSchoolChips(document.getElementById("profile-school-input")?.value || "");
             }
             renderStatsView();
             renderReportView();
+            renderBadgesView();
           }
         });
 
@@ -4686,7 +4910,7 @@
                   ${avatarThumbnail}
                   <div class="min-w-0">
                     <p class="font-bold text-slate-800 truncate">${safeNameAttr}</p>
-                    <p class="text-xs text-slate-500 truncate">${escapeHtml(t.email)}</p>
+                    ${hasFullWorkspaceAccess() ? `<p class="text-xs text-slate-500 truncate">${escapeHtml(t.email)}</p>` : ""}
                   </div>
                 </div>
               </td>
@@ -4863,7 +5087,7 @@
         repName.innerText = targetSchool === "all"
           ? `ภาพรวมศูนย์เครือข่าย (${participantTeachers.length} คน)`
           : `ภาพรวม ${targetSchool} (${participantTeachers.length} คน)`;
-        repEmail.innerText = state.user ? state.user.email : "-";
+        repEmail.innerText = (state.user && hasFullWorkspaceAccess()) ? state.user.email : "-";
       } else {
         docTitle.innerText = "รายงานผลการปฏิบัติงานรายบุคคล: ภารกิจกู้ชีพครูไทยด้วย AI";
         repName.innerText = state.user ? `${state.user.name} (${formatTeacherRole(state.user)})` : "คุณครูผู้เข้าร่วมอบรม (โหมดผู้เยี่ยมชม)";
@@ -5076,8 +5300,73 @@
       showToast("💾", "ส่งออกไฟล์ JSON สำเร็จ!", "บันทึกข้อมูลสถิติและรายงานผลครบถ้วน");
     }
 
-    // Render Badges & Summary View
+    // Render Badges & Summary View (Cohort Overview for Public Visitors, Personal for Signed-in Users)
     function renderBadgesView() {
+      const isPublic = !hasFullWorkspaceAccess();
+      const copyBtn = document.getElementById("btn-copy-summary");
+      const resetBtn = document.getElementById("btn-reset-progress");
+      if (copyBtn) copyBtn.classList.toggle("hidden", isPublic);
+      if (resetBtn) resetBtn.classList.toggle("hidden", isPublic);
+
+      const grid = document.getElementById("badges-grid");
+      const listBox = document.getElementById("completed-list-box");
+      if (!grid || !listBox) return;
+
+      if (isPublic) {
+        const sess = state.currentSession || defaultWorkshopSessions[0];
+        const participants = getParticipantTeachers(sess.id, "all");
+        const totalP = participants.length;
+        let mUnlock = 0, sUnlock = 0, aUnlock = 0, legendUnlock = 0;
+        const missionCounts = {};
+        participants.forEach(t => {
+          const comp = t.completed || {};
+          const m = cards.filter(c => c.group === "morning" && comp[c.id]).length;
+          const s = cards.filter(c => c.group === "shared" && comp[c.id]).length;
+          const a = cards.filter(c => c.group === "afternoon" && comp[c.id]).length;
+          const e = cards.filter(c => c.group === "executive" && comp[c.id]).length;
+          if (m >= 1) mUnlock++;
+          if (s >= 1) sUnlock++;
+          if (a >= 1) aUnlock++;
+          if ((m >= 1 && s >= 1 && a >= 1) || e >= 2) legendUnlock++;
+          cards.forEach(c => { if (comp[c.id]) missionCounts[c.id] = (missionCounts[c.id] || 0) + 1; });
+        });
+        const pubBadges = [
+          { icon: "☀️", title: "ผู้พิชิตห้องเรียนเชิงรุก", desc: "พิชิตภารกิจช่วงเช้าอย่างน้อย 1 สถานการณ์ (M01–M10)", count: mUnlock },
+          { icon: "🎨", title: "นักออกแบบสื่อสร้างสรรค์", desc: "ปลดล็อกภารกิจรวมช่วงสายสื่อ Canva (#S01)", count: sUnlock },
+          { icon: "🌤️", title: "ขวัญใจ ศน.ศิราณี", desc: "พิชิตภารกิจคุณภาพ ประกันฯ วิจัย & ว.PA ช่วงบ่าย", count: aUnlock },
+          { icon: "👑", title: "ตำนานครู & ผู้นำวิชาการยุค AI", desc: "พิชิตครบ 3 ช่วงหลัก หรือครบ 2 ภารกิจผู้บริหาร (E01–E02)", count: legendUnlock }
+        ];
+        grid.innerHTML = pubBadges.map(b => `
+          <div class="p-4 rounded-2xl border-2 transition ${b.count > 0 ? "bg-amber-50/90 border-amber-300 shadow-sm" : "bg-slate-50 border-slate-200"}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-3xl">${b.icon}</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap bg-emerald-100 text-emerald-800 border border-emerald-300">
+                ปลดล็อก ${b.count}/${totalP} คน
+              </span>
+            </div>
+            <h4 class="font-bold text-sm text-slate-800">${b.title}</h4>
+            <p class="text-xs text-slate-600 mt-1">${b.desc}</p>
+            <p class="text-[11px] font-semibold text-sky-700 mt-2">ภาพรวมรุ่น: ${totalP ? Math.round((b.count / totalP) * 100) : 0}% ของผู้เข้าอบรม</p>
+          </div>
+        `).join("");
+
+        const popular = cards
+          .map(c => ({ c, cnt: missionCounts[c.id] || 0 }))
+          .filter(x => x.cnt > 0)
+          .sort((a, b) => b.cnt - a.cnt);
+        if (popular.length === 0) {
+          listBox.innerHTML = `<p class="text-slate-400 italic">ยังไม่มีข้อมูลภารกิจที่พิชิตในรอบนี้ (โหมดผู้ชมสาธารณะ)</p>`;
+        } else {
+          listBox.innerHTML = popular.map(({ c, cnt }) => `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50/70 border border-emerald-200 px-3 py-2 rounded-xl">
+              <span class="min-w-0"><strong>#${escapeHtml(c.code || c.id)} ${escapeHtml(c.badge)}:</strong> ${escapeHtml(c.title)}</span>
+              <span class="text-xs font-bold text-emerald-700 whitespace-nowrap shrink-0">พิชิต ${cnt}/${totalP} คน</span>
+            </div>
+          `).join("");
+        }
+        return;
+      }
+
       const morningDone = cards.filter(c => c.group === "morning" && state.completed[c.id]).length;
       const sharedDone = cards.filter(c => c.group === "shared" && state.completed[c.id]).length;
       const afternoonDone = cards.filter(c => c.group === "afternoon" && state.completed[c.id]).length;
@@ -5115,7 +5404,6 @@
         }
       ];
 
-      const grid = document.getElementById("badges-grid");
       grid.innerHTML = "";
       badges.forEach(b => {
         const div = document.createElement("div");
@@ -5134,7 +5422,6 @@
         grid.appendChild(div);
       });
 
-      const listBox = document.getElementById("completed-list-box");
       const doneCards = cards.filter(c => state.completed[c.id]);
       if (doneCards.length === 0) {
         listBox.innerHTML = `<p class="text-slate-400 italic">ยังไม่มีภารกิจที่บันทึกว่าพิชิตแล้ว คลิกเลือกการ์ดในกระดานภารกิจเพื่อเริ่มต้นได้เลย!</p>`;
@@ -6018,7 +6305,7 @@
                           ${escapeHtml(formatTeacherRole(t))}
                         </span>
                       </div>
-                      <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(t.email)}${t.school ? ` • 🏫 ${escapeHtml(t.school)}` : ""}</p>
+                      <p class="text-xs text-slate-500 truncate mt-0.5">${hasFullWorkspaceAccess() ? `${escapeHtml(t.email)}${t.school ? " • " : ""}` : ""}${t.school ? `🏫 ${escapeHtml(t.school)}` : ""}</p>
                     </div>
                   </div>
                 </td>
@@ -6557,8 +6844,12 @@
 
     async function saveExhibitionReaction(itemKey, teacherUid, missionId, nextLiked, nextStars) {
       if (!state.user) {
-        showToast("🔑", "กรุณาเข้าสู่ระบบก่อน", "ล็อกอินด้วย Google/Gmail เพื่อกดถูกใจและให้ดาวครับ");
-        document.getElementById("login-modal").classList.remove("hidden");
+        if (!state.hasRoomParam || state.roomParamInvalid) {
+          showToast("👁️", "โหมดผู้ชมสาธารณะ (ดูอย่างเดียว)", "สามารถชมผลงานและเปิดลิงก์ได้ทุกชิ้น — หากต้องการกดถูกใจ/ให้ดาว กรุณาเข้าผ่านลิงก์ห้องอบรม");
+          return;
+        }
+        showToast("🔑", "กรุณาเข้าสู่ระบบก่อน", "ล็อกอินด้วย Google เพื่อกดถูกใจและให้ดาวครับ");
+        openLoginModalConfigured(false);
         return;
       }
       const sess = state.currentSession || defaultWorkshopSessions[0];
@@ -6608,8 +6899,12 @@
     window.submitExhibitionComment = async function(evt, itemKey, teacherUid, missionId) {
       evt.preventDefault();
       if (!state.user) {
-        showToast("🔑", "กรุณาเข้าสู่ระบบก่อน", "ล็อกอินด้วย Google/Gmail เพื่อแสดงความคิดเห็นครับ");
-        document.getElementById("login-modal").classList.remove("hidden");
+        if (!state.hasRoomParam || state.roomParamInvalid) {
+          showToast("👁️", "โหมดผู้ชมสาธารณะ (ดูอย่างเดียว)", "สามารถชมผลงานได้ทุกชิ้น — หากต้องการคอมเมนต์ กรุณาเข้าผ่านลิงก์ห้องอบรม");
+          return;
+        }
+        showToast("🔑", "กรุณาเข้าสู่ระบบก่อน", "ล็อกอินด้วย Google เพื่อแสดงความคิดเห็นครับ");
+        openLoginModalConfigured(false);
         return;
       }
       const input = evt.target.querySelector('input[name="commentText"]');
@@ -7638,6 +7933,10 @@
 
     // View Switching
     function switchTab(tabName) {
+      if (!hasFullWorkspaceAccess() && ["board", "arcade", "assessment"].includes(tabName)) {
+        tabName = "gallery";
+      }
+      state.activeTab = tabName;
       playTone("click");
       const views = {
         board: document.getElementById("view-board"),
@@ -7803,9 +8102,15 @@
       resizeConfetti();
       try {
         const bootView = new URLSearchParams(window.location.search).get("view");
-        if (bootView === "gallery") switchTab("gallery");
-        else if (bootView === "assessment") switchTab("assessment");
+        if (!hasFullWorkspaceAccess()) {
+          if (["stats", "report", "badges", "gallery"].includes(bootView)) switchTab(bootView);
+          else switchTab("gallery");
+        } else {
+          if (bootView === "gallery") switchTab("gallery");
+          else if (bootView === "assessment") switchTab("assessment");
+        }
       } catch (e) {}
+      applyAccessVisibility();
 
       // Test Mode (Sandbox) Controls
       const btnEnterTestMode = document.getElementById("btn-enter-test-mode");
@@ -7918,14 +8223,46 @@
       const fbModal = document.getElementById("firebase-config-modal");
       const profModal = document.getElementById("profile-modal");
 
-      // Profile Pill Click -> Open Profile Modal (or Login if guest)
+      // Profile Pill Click -> Open Profile Modal (or prompt room code / login if guest)
       document.getElementById("user-profile-pill").addEventListener("click", () => {
         if (state.user) {
           openProfileModal();
+        } else if (state.hasRoomParam && !state.roomParamInvalid) {
+          openLoginModalConfigured(false);
         } else {
-          loginModal.classList.remove("hidden");
+          const inp = document.getElementById("public-room-code-input");
+          if (inp) inp.focus();
+          showToast("👁️", "โหมดผู้ชมสาธารณะ", "กรอกรหัสห้องอบรมด้านบนหากท่านเป็นครูผู้เข้าร่วมกิจกรรม");
         }
       });
+
+      // Public Root Room Code Join Form
+      const publicJoinForm = document.getElementById("public-room-join-form");
+      if (publicJoinForm) {
+        publicJoinForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const code = (document.getElementById("public-room-code-input")?.value || "").trim().toUpperCase();
+          if (!code) return;
+          await ensureRegistryLoaded();
+          const matched = (state.workshops || []).find(w => (w.id || "").toUpperCase() === code);
+          if (!matched) {
+            showToast("⚠️", "ไม่พบรหัสห้องอบรมนี้", `กรุณาตรวจสอบรหัสห้อง "${code}" จากวิทยากรอีกครั้ง`);
+            return;
+          }
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set("room", matched.id);
+          window.location.href = nextUrl.toString();
+        });
+      }
+
+      // Subtle Admin Login Button on Public Root URL
+      const adminRootBtn = document.getElementById("btn-admin-root-login");
+      if (adminRootBtn) {
+        adminRootBtn.addEventListener("click", () => {
+          playTone("click");
+          openLoginModalConfigured(true);
+        });
+      }
 
       document.getElementById("btn-close-profile-modal").addEventListener("click", closeProfileModal);
       document.getElementById("btn-cancel-profile").addEventListener("click", closeProfileModal);
@@ -8012,18 +8349,8 @@
 
       document.getElementById("btn-open-login").addEventListener("click", () => {
         playTone("click");
-        const inAppWarn = document.getElementById("inapp-browser-warning");
-        if (inAppWarn) {
-          const ua = navigator.userAgent || "";
-          const isInApp = /Line\/|FBAN|FBAV|Instagram/i.test(ua);
-          inAppWarn.classList.toggle("hidden", !isInApp);
-        }
-        if (state.user) {
-          document.getElementById("login-name-input").value = state.user.name || "";
-          document.getElementById("login-email-input").value = state.user.email || "";
-          document.getElementById("login-role-input").value = state.user.role || "";
-        }
-        loginModal.classList.remove("hidden");
+        const adminOnly = !state.user && !state.isTestMode && (!state.hasRoomParam || state.roomParamInvalid);
+        openLoginModalConfigured(adminOnly);
       });
 
       document.getElementById("btn-close-login-modal").addEventListener("click", () => {
@@ -8064,11 +8391,15 @@
                 if (snap.exists) firestoreDoc = snap.data();
               } catch (e) {}
 
+              // Ensure latest registry/isLocked loaded before checking block rules
+              await ensureRegistryLoaded();
+
               const existing = firestoreDoc || state.allTeachers.find(t => t.uid === gUser.uid || t.email === gUser.email);
-              if (isNewRegistrationBlockedForUser(gUser.email, existing)) {
+              const blockReason = getLoginBlockReason(gUser.email, existing);
+              if (blockReason) {
                 try { await firebaseAuth.signOut(); } catch (e) {}
                 updateRoomLockUi();
-                showToast("🔒", "ห้องอบรมนี้ปิดรับผู้เข้าใหม่แล้ว", "กรุณาติดต่อวิทยากรหากท่านเป็นผู้เข้าอบรมแต่เข้าใช้งานไม่ได้");
+                showToast("🔒", blockReason.title, blockReason.msg);
                 return;
               }
               const finalName = (existing && existing.name) || gUser.displayName || "คุณครู";
@@ -8154,10 +8485,15 @@
         const role = document.getElementById("login-role-input").value.trim() || "ครูผู้สอน";
         if (!name || !email) return;
 
+        if (state.firebaseConnected && !state.isTestMode) {
+          showToast("🔑", "กรุณาใช้ปุ่ม 'ล็อกอินด้วย Google'", "ระบบจริงไม่เปิดใช้ฟอร์มกรอก Gmail ด้านล่างเพื่อความปลอดภัย");
+          return;
+        }
         const existingQuick = state.allTeachers.find(t => (t.email || "").trim().toLowerCase() === email);
-        if (isNewRegistrationBlockedForUser(email, existingQuick)) {
+        const quickBlock = getLoginBlockReason(email, existingQuick);
+        if (quickBlock) {
           updateRoomLockUi();
-          showToast("🔒", "ห้องอบรมนี้ปิดรับผู้เข้าใหม่แล้ว", "กรุณาติดต่อวิทยากรหากท่านเป็นผู้เข้าอบรมแต่เข้าใช้งานไม่ได้");
+          showToast("🔒", quickBlock.title, quickBlock.msg);
           return;
         }
 

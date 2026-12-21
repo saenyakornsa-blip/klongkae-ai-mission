@@ -31,7 +31,7 @@ service cloud.firestore {
     //   - arcadePlays: number (optional, 0..1000000)
     //   - arcadeLastPlayed: string (optional, <= 128 chars)
     //   - updatedAt: string (<= 128 chars) or timestamp (optional)
-    //   - sessionId: string (optional, <= 64 chars)
+    //   - sessionId: string (required on owner create, 1..64 chars, must reference an existing unlocked workshop)
     //   - sessionDate: string (optional, <= 64 chars)
     //   - preTestScore: number (optional, 0..10, immutable for owner once preTestAt != "")
     //   - preTestAnswers: list (optional, max 10 items, immutable for owner once preTestAt != "")
@@ -54,6 +54,7 @@ service cloud.firestore {
     //   - schools: list (optional, max 200 items)
     //   - coAdmins: list (optional, max 50 items)
     //   - isActive: bool (optional)
+    //   - isLocked: bool (optional; when true, blocks new non-admin teacher registration)
     //   - createdAt: string (<= 64 chars) or timestamp (optional)
     //   - updatedAt: string (<= 64 chars) or timestamp (optional)
     //
@@ -221,6 +222,17 @@ service cloud.firestore {
         && isValidRating(ratings[7]);
     }
 
+    function isWorkshopOpenForRegistration(sessionId) {
+      return sessionId is string
+        && sessionId.size() > 0
+        && sessionId.size() <= 64
+        && sessionId != '.'
+        && sessionId != '..'
+        && sessionId.matches('^[^/]+$')
+        && exists(/databases/$(database)/documents/klongkae_workshops/$(sessionId))
+        && get(/databases/$(database)/documents/klongkae_workshops/$(sessionId)).data.get('isLocked', false) != true;
+    }
+
     // ===============================================================
     // Domain Validators
     // ===============================================================
@@ -236,7 +248,7 @@ service cloud.firestore {
     }
 
     function isValidWorkshop(data) {
-      return hasOnlyAllowedFields(['id', 'title', 'venue', 'date', 'yearBE', 'schools', 'coAdmins', 'isActive', 'createdAt', 'updatedAt'])
+      return hasOnlyAllowedFields(['id', 'title', 'venue', 'date', 'yearBE', 'schools', 'coAdmins', 'isActive', 'isLocked', 'createdAt', 'updatedAt'])
         && (!('id' in data) || (data.id is string && data.id.size() > 0 && data.id.size() <= 64))
         && (!('title' in data) || (data.title is string && data.title.size() > 0 && data.title.size() <= 300))
         && (!('venue' in data) || (data.venue is string && data.venue.size() <= 300))
@@ -245,6 +257,7 @@ service cloud.firestore {
         && (!('schools' in data) || (data.schools is list && data.schools.size() <= 200))
         && (!('coAdmins' in data) || (data.coAdmins is list && data.coAdmins.size() <= 50))
         && (!('isActive' in data) || data.isActive is bool)
+        && (!('isLocked' in data) || data.isLocked is bool)
         && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64) || data.createdAt is timestamp)
         && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64) || data.updatedAt is timestamp);
     }
@@ -365,7 +378,8 @@ service cloud.firestore {
         && isValidTeacherData(request.resource.data)
         && (
           (isOwner(teacherId)
-            && hasRequiredFields(['name'])
+            && hasRequiredFields(['name', 'sessionId'])
+            && isWorkshopOpenForRegistration(request.resource.data.sessionId)
             && uidUnchanged(teacherId)
             && !('accountStatus' in request.resource.data)
             && !('accountRole' in request.resource.data)
