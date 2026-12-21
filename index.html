@@ -1225,6 +1225,9 @@
       </div>
 
       <!-- Option 2: Direct Gmail Workshop Registration / Login Form -->
+      <div class="mb-2.5 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-[11px] text-amber-900 leading-snug">
+        💡 <strong>สำคัญ:</strong> สำหรับการอบรมจริงที่ต้องบันทึกคะแนนทดสอบและนิทรรศการขึ้นระบบคลาวด์ กรุณากดปุ่ม <strong>"ล็อกอินด้วย Google"</strong> ด้านบน (ฟอร์มกรอก Gmail ด้านล่างใช้สำหรับโหมดออฟไลน์/ทดสอบเท่านั้น)
+      </div>
       <form id="form-quick-gmail" class="space-y-3">
         <div>
           <label for="login-name-input" class="block text-xs font-bold text-slate-700 mb-1">ชื่อ-นามสกุล (สำหรับพิมพ์ในใบรายงานผล)</label>
@@ -7179,35 +7182,71 @@
       let score = 0;
       items.forEach((item, i) => { if (answers[i] === item.answerIndex) score++; });
       const nowIso = new Date().toISOString();
-      const patch = {};
+      const nowTimeText = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
+      const useCloud = !state.isTestMode && state.firebaseConnected && firestoreDb;
+
+      if (useCloud) {
+        const authUser = firebaseAuth && firebaseAuth.currentUser;
+        if (!authUser) {
+          showToast("🔑", "ต้องยืนยันตัวตนด้วย Google ก่อนบันทึก", "คุณครูเข้าด้วยฟอร์ม Gmail กรุณากดปุ่ม 'ล็อกอินด้วย Google' ด้านบนเพื่อให้ระบบคลาวด์บันทึกคะแนนได้ครับ");
+          const loginBtn = document.getElementById("btn-open-login");
+          if (loginBtn) loginBtn.click();
+          return;
+        }
+
+        const authUid = authUser.uid;
+        const activeSessId = (state.user && state.user.sessionId) || (state.currentSession ? state.currentSession.id : "KK-2569");
+        const activeSessDate = (state.user && state.user.sessionDate) || (state.currentSession ? state.currentSession.date : "2026-12-21");
+        const patch = {
+          uid: authUid,
+          name: (state.user && state.user.name) || authUser.displayName || "คุณครู",
+          email: (state.user && state.user.email) || authUser.email || "",
+          school: (state.user && state.user.school) || "",
+          role: (state.user && state.user.role) || "ครูผู้สอน",
+          sessionId: activeSessId,
+          sessionDate: activeSessDate,
+          updatedAt: nowTimeText
+        };
+        if (mode === "pre") {
+          patch.preTestScore = score;
+          patch.preTestAnswers = answers;
+          patch.preTestAt = nowIso;
+        } else {
+          // Ensure preTestAt exists on server doc if merging after reload
+          if (state.preTestAt && typeof state.preTestScore === "number") {
+            // Only send postTest fields if preTest is already saved on cloud doc
+          }
+          patch.postTestScore = score;
+          patch.postTestAnswers = answers;
+          patch.postTestAt = nowIso;
+        }
+
+        try {
+          await firestoreDb.collection("klongkae_teachers").doc(authUid).set(patch, { merge: true });
+          state.dbWrites += 1;
+          const writesEl = document.getElementById("stat-writes");
+          if (writesEl) writesEl.innerText = state.dbWrites;
+          if (state.user && state.user.uid !== authUid) state.user.uid = authUid;
+        } catch (err) {
+          console.error("Assessment save error:", err);
+          const errCode = (err && err.code) ? ` (${err.code})` : "";
+          const errMsg = (err && err.code === "permission-denied")
+            ? `สิทธิ์ไม่ตรงหรือเคยส่งไปแล้ว${errCode} — ลองรีเฟรชหน้าเว็บ 1 ครั้งแล้วตรวจสถานะ`
+            : `กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง${errCode}`;
+          showToast("⚠️", "บันทึกขึ้นระบบคลาวด์ไม่สำเร็จ", errMsg);
+          return;
+        }
+      }
+
+      // Commit to local state ONLY after cloud write succeeds (prevents ghost state on error)
       if (mode === "pre") {
         state.preTestScore = score;
         state.preTestAnswers = answers;
         state.preTestAt = nowIso;
-        patch.preTestScore = score;
-        patch.preTestAnswers = answers;
-        patch.preTestAt = nowIso;
       } else {
         state.postTestScore = score;
         state.postTestAnswers = answers;
         state.postTestAt = nowIso;
-        patch.postTestScore = score;
-        patch.postTestAnswers = answers;
-        patch.postTestAt = nowIso;
-      }
-      patch.updatedAt = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น.";
-
-      if (!state.isTestMode && state.firebaseConnected && firestoreDb && state.user) {
-        try {
-          await firestoreDb.collection("klongkae_teachers").doc(state.user.uid).set(patch, { merge: true });
-          state.dbWrites += 1;
-          const writesEl = document.getElementById("stat-writes");
-          if (writesEl) writesEl.innerText = state.dbWrites;
-        } catch (err) {
-          console.error("Assessment save error:", err);
-          showToast("⚠️", "บันทึกขึ้นระบบคลาวด์ไม่สำเร็จ", "กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง");
-          return;
-        }
       }
 
       syncCurrentUserIntoTeachersList();
@@ -7325,10 +7364,25 @@
       };
 
       if (!state.isTestMode && state.firebaseConnected && firestoreDb && state.user) {
+        const authUser = firebaseAuth && firebaseAuth.currentUser;
+        if (!authUser) {
+          showToast("🔑", "ต้องยืนยันตัวตนด้วย Google ก่อนส่ง", "กรุณากดปุ่ม 'ล็อกอินด้วย Google' ด้านบนเพื่อให้ระบบบันทึกแบบประเมินได้ครับ");
+          const loginBtn = document.getElementById("btn-open-login");
+          if (loginBtn) loginBtn.click();
+          return;
+        }
+        const authUid = authUser.uid;
         try {
-          const docId = `${surveyPayload.sessionId}_${state.user.uid}`;
+          const docId = `${surveyPayload.sessionId}_${authUid}`;
           await firestoreDb.collection("klongkae_surveys").doc(docId).set(surveyPayload);
-          await firestoreDb.collection("klongkae_teachers").doc(state.user.uid).set({
+          const activeSessDate = (state.user && state.user.sessionDate) || (state.currentSession ? state.currentSession.date : "2026-12-21");
+          await firestoreDb.collection("klongkae_teachers").doc(authUid).set({
+            uid: authUid,
+            name: (state.user && state.user.name) || authUser.displayName || "คุณครู",
+            email: (state.user && state.user.email) || authUser.email || "",
+            school: (state.user && state.user.school) || "",
+            sessionId: surveyPayload.sessionId,
+            sessionDate: activeSessDate,
             surveySubmitted: true,
             surveySubmittedAt: nowIso,
             updatedAt: new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" }) + " น."
@@ -7338,7 +7392,8 @@
           if (writesEl) writesEl.innerText = state.dbWrites;
         } catch (err) {
           console.error("Survey save error:", err);
-          showToast("⚠️", "ส่งแบบประเมินไม่สำเร็จ", "อาจเคยส่งแล้วหรืออินเทอร์เน็ตขัดข้อง กรุณาลองใหม่");
+          const errCode = (err && err.code) ? ` (${err.code})` : "";
+          showToast("⚠️", "ส่งแบบประเมินไม่สำเร็จ", `อาจเคยส่งแล้วหรืออินเทอร์เน็ตขัดข้อง${errCode} กรุณาลองใหม่`);
           return;
         }
       } else {
