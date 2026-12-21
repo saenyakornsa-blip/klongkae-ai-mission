@@ -477,7 +477,7 @@
       </div>
 
       <!-- Teacher Leaderboard & Statistics Table -->
-      <div class="mt-6 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm overflow-x-auto">
+      <div class="mt-6 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-sm font-bold text-slate-800">🏅 ตารางสถิติรายบุคคล (ข้อมูลซิงค์ตามบัญชี Gmail)</h3>
@@ -491,23 +491,25 @@
             </div>
           </div>
         </div>
-        <table class="w-full text-left border-collapse text-xs sm:text-sm">
-          <thead>
-            <tr class="bg-sky-50 text-sky-900 border-b border-sky-200 whitespace-nowrap">
-              <th class="py-2.5 px-3 font-bold rounded-tl-xl">อันดับ</th>
-              <th class="py-2.5 px-3 font-bold">ชื่อ-สกุล / บัญชี Gmail</th>
-              <th class="py-2.5 px-3 font-bold">ระดับชั้น / ตำแหน่ง</th>
-              <th class="py-2.5 px-3 font-bold text-center">ช่วงเช้า (≥1)</th>
-              <th class="py-2.5 px-3 font-bold text-center">ช่วงสาย (1)</th>
-              <th class="py-2.5 px-3 font-bold text-center">ช่วงบ่าย (≥1)</th>
-              <th class="py-2.5 px-3 font-bold text-center">ผอ. (2)</th>
-              <th class="py-2.5 px-3 font-bold text-center">ผ่านเกณฑ์ / รวม</th>
-              <th id="th-xp-col" class="py-2.5 px-3 font-bold text-right rounded-tr-xl">คะแนน XP</th>
-              <th id="th-admin-actions" class="py-2.5 px-3 font-bold text-center rounded-tr-xl hidden">จัดการ (Admin)</th>
-            </tr>
-          </thead>
-          <tbody id="stats-leaderboard-tbody" class="divide-y divide-slate-200"></tbody>
-        </table>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-sky-50 text-sky-900 border-b border-sky-200 whitespace-nowrap">
+                <th class="py-2.5 px-2 font-bold rounded-tl-xl">อันดับ</th>
+                <th class="py-2.5 px-2 font-bold">ชื่อ-สกุล</th>
+                <th class="py-2.5 px-2 font-bold">ชั้น / ตำแหน่ง</th>
+                <th class="py-2.5 px-1.5 font-bold text-center">เช้า</th>
+                <th class="py-2.5 px-1.5 font-bold text-center">สาย</th>
+                <th class="py-2.5 px-1.5 font-bold text-center">บ่าย</th>
+                <th class="py-2.5 px-1.5 font-bold text-center">ผอ.</th>
+                <th class="py-2.5 px-2 font-bold text-center">ผ่านเกณฑ์</th>
+                <th id="th-xp-col" class="py-2.5 px-2 font-bold text-right rounded-tr-xl">XP</th>
+                <th id="th-admin-actions" class="py-2.5 px-2 font-bold text-center rounded-tr-xl hidden">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="stats-leaderboard-tbody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
       </div>
 
       <!-- Dedicated Mini-Game Statistics & Leaderboard -->
@@ -1649,7 +1651,7 @@
 
   <!-- Modal: User Management Console (เฉพาะ Admin) -->
   <div id="user-management-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="relative bg-white w-full max-w-5xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
+    <div class="relative bg-white w-full max-w-6xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] flex flex-col">
       <button id="btn-close-user-management" type="button" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-600 text-lg font-bold flex items-center justify-center transition">&times;</button>
       
       <!-- Modal Header -->
@@ -1708,7 +1710,7 @@
       </div>
 
       <!-- Table (Scrollable) -->
-      <div class="flex-1 overflow-y-auto border border-slate-200 rounded-2xl">
+      <div class="flex-1 overflow-auto border border-slate-200 rounded-2xl">
         <table class="w-full text-left border-collapse text-xs">
           <thead class="bg-slate-50 text-slate-700 sticky top-0 border-b border-slate-200 z-10">
             <tr>
@@ -3907,58 +3909,58 @@
 
         const roleToggleBtn = (!isSelf && !isCoreAdmin) ? (
           isUserAdmin
-            ? `<button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="toggleUserAdminRole(this.dataset.uid, this.dataset.name, true)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="คืนสิทธิ์เป็นผู้เข้าอบรมปกติ (นับรวมสถิติ)"><span>↩️</span><span>ถอด Admin</span></button>`
-            : `<button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="toggleUserAdminRole(this.dataset.uid, this.dataset.name, false)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="ตั้งเป็นผู้ดูแล/วิทยากร (ไม่นับรวมในทุกสถิติ)"><span>🛡️</span><span>เป็น Admin</span></button>`
+            ? `<button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="toggleUserAdminRole(this.dataset.uid, this.dataset.name, true)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[11px] font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="คืนสิทธิ์เป็นผู้เข้าอบรมปกติ (นับรวมสถิติ)"><span>↩️</span><span>ถอด Admin</span></button>`
+            : `<button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="toggleUserAdminRole(this.dataset.uid, this.dataset.name, false)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="ตั้งเป็นผู้ดูแล/วิทยากร (ไม่นับรวมในทุกสถิติ)"><span>🛡️</span><span>Admin</span></button>`
         ) : "";
 
         return `
           <tr class="hover:bg-slate-50 transition ${isSuspended ? 'bg-amber-50/30' : ''} ${isSelf ? 'bg-indigo-50/30' : ''}">
-            <td class="py-3 px-3">
-              <div class="flex items-center gap-2.5">
+            <td class="py-2.5 px-2.5">
+              <div class="flex items-center gap-2 min-w-0 max-w-[230px]">
                 ${avatarThumb}
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-slate-800">${escapeHtml(t.name)}</span>
-                    ${isUserAdmin ? '<span class="text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.2 rounded font-bold">Admin</span><span class="text-[9px] bg-slate-100 text-slate-500 border border-slate-200 px-1.5 py-0.2 rounded font-semibold">ไม่นับรวมสถิติ</span>' : ''}
+                  <div class="flex items-center gap-1 flex-wrap">
+                    <span class="font-bold text-slate-800 truncate">${escapeHtml(t.name)}</span>
+                    ${isUserAdmin ? '<span class="text-[10px] bg-indigo-100 text-indigo-800 px-1.5 py-0.2 rounded font-bold">Admin</span><span class="text-[9px] bg-slate-100 text-slate-500 border border-slate-200 px-1.5 py-0.2 rounded font-semibold">ไม่นับสถิติ</span>' : ''}
                     ${isSelf ? '<span class="text-[10px] bg-sky-100 text-sky-800 px-1.5 py-0.2 rounded font-bold">คุณ</span>' : ''}
                   </div>
-                  <p class="text-xs text-slate-500 truncate mt-0.5 font-mono">${escapeHtml(t.email)}</p>
+                  <p class="text-[11px] text-slate-500 truncate mt-0.5 font-mono">${escapeHtml(t.email)}</p>
                 </div>
               </div>
             </td>
-            <td class="py-3 px-3 text-xs">
-              <div class="space-y-0.5">
-                <span class="inline-block bg-sky-50 text-sky-900 border border-sky-200 text-[10px] font-semibold px-2 py-0.2 rounded-md">
+            <td class="py-2.5 px-2.5 text-xs">
+              <div class="space-y-0.5 max-w-[190px]">
+                <span class="inline-block bg-sky-50 text-sky-900 border border-sky-200 text-[10px] font-semibold px-2 py-0.5 rounded-md leading-snug">
                   ${escapeHtml(formatTeacherRole(t))}
                 </span>
                 <p class="text-[11px] text-slate-500 truncate">${escapeHtml(t.school || "ไม่ระบุสถานศึกษา")}</p>
               </div>
             </td>
-            <td class="py-3 px-3 text-center">
+            <td class="py-2.5 px-2 text-center whitespace-nowrap">
               ${statusBadge}
             </td>
-            <td class="py-3 px-3 text-center text-xs">
+            <td class="py-2.5 px-2 text-center text-xs whitespace-nowrap">
               <span class="font-bold text-slate-700">${missionsDone} ภารกิจ</span>
-              <span class="text-[10px] text-slate-400 block mt-0.5">ควิซ: ${quizDone} | เกม: ${t.arcadeHighScore || 0} แต้ม</span>
+              <span class="text-[10px] text-slate-400 block mt-0.5">ควิซ: ${quizDone} | เกม: ${t.arcadeHighScore || 0}</span>
             </td>
-            <td class="py-3 px-3 text-right font-extrabold text-teal-700">
+            <td class="py-2.5 px-2 text-right font-extrabold text-teal-700 whitespace-nowrap">
               ${userXp.toLocaleString()} XP
             </td>
-            <td class="py-3 px-3 text-center whitespace-nowrap">
+            <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="openProfileModal('${t.uid}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="แก้ไขข้อมูลโพรไฟล์">
-                  <span>✏️</span><span>แก้</span>
+                <button type="button" onclick="openProfileModal('${t.uid}')" class="w-7 h-7 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขข้อมูลโพรไฟล์">
+                  ✏️
                 </button>
-                <button type="button" onclick="resetTeacherProgress('${t.uid}', '${escapedName}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="รีเซ็ตคะแนนและภารกิจเป็น 0">
-                  <span>🔄</span><span>รีเซ็ต</span>
+                <button type="button" onclick="resetTeacherProgress('${t.uid}', '${escapedName}')" class="w-7 h-7 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="รีเซ็ตคะแนนและภารกิจเป็น 0">
+                  🔄
                 </button>
                 ${roleToggleBtn}
                 ${!isSelf && !isUserAdmin ? `
-                  <button type="button" onclick="toggleSuspendUser('${t.uid}', '${escapedName}', ${isSuspended})" class="${isSuspended ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200'} border text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="${isSuspended ? 'ปลดการพักการใช้งาน' : 'พักการใช้งานชั่วคราว'}">
-                    <span>${isSuspended ? '▶️' : '⏸️'}</span><span>${isSuspended ? 'ปลดพัก' : 'พัก'}</span>
+                  <button type="button" onclick="toggleSuspendUser('${t.uid}', '${escapedName}', ${isSuspended})" class="w-7 h-7 ${isSuspended ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200'} border text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="${isSuspended ? 'ปลดการพักการใช้งาน' : 'พักการใช้งานชั่วคราว'}">
+                    ${isSuspended ? '▶️' : '⏸️'}
                   </button>
-                  <button type="button" onclick="deleteTeacherRecord('${t.uid}', '${escapedName}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="ลบบัญชีและสถิติถาวร">
-                    <span>🗑️</span><span>ลบ</span>
+                  <button type="button" onclick="deleteTeacherRecord('${t.uid}', '${escapedName}')" class="w-7 h-7 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="ลบบัญชีและสถิติถาวร">
+                    🗑️
                   </button>
                 ` : (isSelf || isCoreAdmin) ? `
                   <span class="text-[10px] text-slate-400 font-bold px-2 py-1 bg-slate-100 rounded-lg">🛡️ ผู้ดูแลหลัก</span>
@@ -5090,20 +5092,20 @@
           ` : "";
 
           const adminButtons = isAdmin ? `
-            <td class="py-3 px-3 text-center whitespace-nowrap">
+            <td class="py-2.5 px-2 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
-                <button type="button" data-uid="${safeUidAttr}" onclick="openProfileModal(this.dataset.uid)" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="แก้ไขข้อมูลโพรไฟล์">
-                  <span>✏️</span><span>แก้</span>
+                <button type="button" data-uid="${safeUidAttr}" onclick="openProfileModal(this.dataset.uid)" class="w-7 h-7 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขข้อมูลโพรไฟล์">
+                  ✏️
                 </button>
-                <button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="resetTeacherProgress(this.dataset.uid, this.dataset.name)" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="รีเซ็ตคะแนนและภารกิจเป็น 0">
-                  <span>🔄</span><span>รีเซ็ต</span>
+                <button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="resetTeacherProgress(this.dataset.uid, this.dataset.name)" class="w-7 h-7 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="รีเซ็ตคะแนนและภารกิจเป็น 0">
+                  🔄
                 </button>
                 ${!isSelf ? `
-                  <button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="deleteTeacherRecord(this.dataset.uid, this.dataset.name)" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="ลบข้อมูลของครูท่านนี้">
-                    <span>🗑️</span><span>ลบ</span>
+                  <button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="deleteTeacherRecord(this.dataset.uid, this.dataset.name)" class="w-7 h-7 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="ลบข้อมูลของครูท่านนี้">
+                    🗑️
                   </button>
                 ` : `
-                  <span class="text-[10px] text-slate-400 font-bold px-1.5 py-1 bg-slate-100 rounded-lg">🛡️ แอดมิน</span>
+                  <span class="text-[10px] text-slate-400 font-bold px-1.5 py-1 bg-slate-100 rounded-lg">🛡️</span>
                 `}
               </div>
             </td>
@@ -5119,38 +5121,38 @@
 
           return `
             <tr class="hover:bg-sky-50/60 transition ${isSelf ? "bg-sky-50/40" : ""}">
-              <td class="py-3 px-3 font-bold text-slate-700 whitespace-nowrap">${rankBadge}</td>
-              <td class="py-3 px-3">
-                <div class="flex items-center gap-2.5">
+              <td class="py-2.5 px-2 font-bold text-slate-700 whitespace-nowrap">${rankBadge}</td>
+              <td class="py-2.5 px-2">
+                <div class="flex items-center gap-2 max-w-[180px] min-w-0">
                   ${avatarThumbnail}
                   <div class="min-w-0">
                     <p class="font-bold text-slate-800 truncate">${safeNameAttr}</p>
-                    ${hasFullWorkspaceAccess() ? `<p class="text-xs text-slate-500 truncate">${escapeHtml(t.email)}</p>` : ""}
+                    ${hasFullWorkspaceAccess() ? `<p class="text-[11px] text-slate-500 truncate">${escapeHtml(t.email)}</p>` : ""}
                   </div>
                 </div>
               </td>
-              <td class="py-3 px-3 text-xs">
-                <div class="inline-flex flex-col gap-0.5">
+              <td class="py-2.5 px-2 text-xs">
+                <div class="inline-flex flex-col gap-0.5 max-w-[155px]">
                   <div class="inline-flex items-center gap-1 flex-wrap">
-                    <span class="inline-block bg-sky-50 text-sky-900 border border-sky-200 font-medium px-2 py-0.5 rounded-md">
+                    <span class="inline-block bg-sky-50 text-sky-900 border border-sky-200 text-[11px] leading-snug font-medium px-2 py-0.5 rounded-md">
                       ${escapeHtml(formatTeacherRole(t))}
                     </span>
                     ${editSelfBtn}
                   </div>
-                  ${t.school ? `<span class="text-[10px] text-slate-400 truncate max-w-[170px]">${escapeHtml(t.school)}</span>` : ""}
+                  ${t.school ? `<span class="text-[10px] text-slate-400 truncate max-w-[155px]">${escapeHtml(t.school)}</span>` : ""}
                 </div>
               </td>
-              <td class="py-3 px-3 text-center font-semibold whitespace-nowrap ${t.mDone >= 1 ? 'text-emerald-700' : 'text-amber-800'}">${t.mDone >= 1 ? `✅ ${t.mDone}` : '0'}</td>
-              <td class="py-3 px-3 text-center font-semibold whitespace-nowrap ${t.sDone >= 1 ? 'text-emerald-700' : 'text-pink-800'}">${t.sDone >= 1 ? '✅ 1/1' : '0/1'}</td>
-              <td class="py-3 px-3 text-center font-semibold whitespace-nowrap ${t.aDone >= 1 ? 'text-emerald-700' : 'text-sky-800'}">${t.aDone >= 1 ? `✅ ${t.aDone}` : '0'}</td>
-              <td class="py-3 px-3 text-center font-semibold whitespace-nowrap ${t.eDone >= 1 ? 'text-purple-700' : 'text-slate-400'}">${t.eDone >= 1 ? `🏛️ ${t.eDone}/2` : '0/2'}</td>
-              <td class="py-3 px-3 text-center whitespace-nowrap">
+              <td class="py-2.5 px-1.5 text-center font-semibold whitespace-nowrap ${t.mDone >= 1 ? 'text-emerald-700' : 'text-amber-800'}">${t.mDone >= 1 ? `✅ ${t.mDone}` : '0'}</td>
+              <td class="py-2.5 px-1.5 text-center font-semibold whitespace-nowrap ${t.sDone >= 1 ? 'text-emerald-700' : 'text-pink-800'}">${t.sDone >= 1 ? '✅ 1/1' : '0/1'}</td>
+              <td class="py-2.5 px-1.5 text-center font-semibold whitespace-nowrap ${t.aDone >= 1 ? 'text-emerald-700' : 'text-sky-800'}">${t.aDone >= 1 ? `✅ ${t.aDone}` : '0'}</td>
+              <td class="py-2.5 px-1.5 text-center font-semibold whitespace-nowrap ${t.eDone >= 1 ? 'text-purple-700' : 'text-slate-400'}">${t.eDone >= 1 ? `🏛️ ${t.eDone}/2` : '0/2'}</td>
+              <td class="py-2.5 px-2 text-center whitespace-nowrap">
                 ${t.eDone > 0 && t.stagesPassed === 0
-                  ? `<span class="bg-purple-100 text-purple-800 border border-purple-300 text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">🏛️ ผอ. ${t.eDone}/2</span>`
-                  : `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap">${t.stagesPassed}/3 ช่วง (${t.totalDone} ใบ)</span>`
+                  ? `<span class="bg-purple-100 text-purple-800 border border-purple-300 text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">🏛️ ${t.eDone}/2</span>`
+                  : `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap">${t.stagesPassed}/3 (${t.totalDone})</span>`
                 }
               </td>
-              <td class="py-3 px-3 text-right font-extrabold text-teal-700 whitespace-nowrap">${t.xp.toLocaleString()} XP</td>
+              <td class="py-2.5 px-2 text-right font-extrabold text-teal-700 whitespace-nowrap">${t.xp.toLocaleString()} XP</td>
               ${adminButtons}
             </tr>
           `;
