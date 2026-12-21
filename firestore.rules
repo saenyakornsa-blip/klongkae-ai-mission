@@ -25,19 +25,19 @@ service cloud.firestore {
     //   - completed: map (optional, max 50 mission entries)
     //   - quizSolved: map (optional, max 50 quiz entries)
     //   - notes: map (optional, max 50 reflection note entries)
-    //   - arcadeBonusXp: int (optional, 0..1000000)
-    //   - arcadeHighScore: int (optional, 0..1000000)
+    //   - arcadeBonusXp: number (optional, 0..1000000)
+    //   - arcadeHighScore: number (optional, 0..1000000)
     //   - arcadeMaxLevel: string (optional, <= 64 chars)
-    //   - arcadePlays: int (optional, 0..1000000)
+    //   - arcadePlays: number (optional, 0..1000000)
     //   - arcadeLastPlayed: string (optional, <= 128 chars)
     //   - updatedAt: string (<= 128 chars) or timestamp (optional)
     //   - sessionId: string (optional, <= 64 chars)
     //   - sessionDate: string (optional, <= 64 chars)
-    //   - preTestScore: int (optional, 0..10, immutable for owner once preTestAt != "")
-    //   - preTestAnswers: list (optional, max 10 answer items, immutable for owner once preTestAt != "")
+    //   - preTestScore: number (optional, 0..10, immutable for owner once preTestAt != "")
+    //   - preTestAnswers: list (optional, max 10 items, immutable for owner once preTestAt != "")
     //   - preTestAt: string (optional, <= 64 chars, immutable for owner once non-empty)
-    //   - postTestScore: int (optional, 0..10, immutable for owner once postTestAt != "")
-    //   - postTestAnswers: list (optional, max 10 answer items, immutable for owner once postTestAt != "")
+    //   - postTestScore: number (optional, 0..10, immutable for owner once postTestAt != "")
+    //   - postTestAnswers: list (optional, max 10 items, immutable for owner once postTestAt != "")
     //   - postTestAt: string (optional, <= 64 chars, requires non-empty preTestAt for owner, immutable once non-empty)
     //   - surveySubmitted: bool (optional, immutable for owner once true)
     //   - surveySubmittedAt: string (optional, <= 64 chars, immutable for owner once surveySubmitted == true)
@@ -147,41 +147,31 @@ service cloud.firestore {
     function isValidEmail(email) {
       return email is string
         && email.size() <= 320
-        && (email == "" || email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"));
+        && (email == "" || email.matches("^[^ @]+@[^ @]+\\.[^ @]+$"));
     }
 
     function isValidUrl(url) {
       return url is string
         && url.size() <= 2048
-        && (url == "" || url.matches("^https?://.*"));
+        && (url == ""
+            || (url.size() >= 8 && url[0:8] == "https://")
+            || (url.size() >= 7 && url[0:7] == "http://"));
     }
 
     function isValidAvatarData(val) {
       return val is string
         && val.size() <= 60000
-        && (val == "" || val.matches("^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$"));
-    }
-
-    function isValidAnswerItem(item) {
-      return item == null
-        || (item is int && item >= -1 && item <= 100)
-        || (item is string && item.size() <= 64)
-        || item is bool;
+        && (val == ""
+            || (val.size() >= 24
+                && val[0:11] == "data:image/"
+                && (val[11:23] == "jpeg;base64,"
+                    || val[11:22] == "jpg;base64,"
+                    || val[11:22] == "png;base64,"
+                    || val[11:23] == "webp;base64,")));
     }
 
     function isValidAnswerList(arr) {
-      return arr is list
-        && arr.size() <= 10
-        && (arr.size() < 1 || isValidAnswerItem(arr[0]))
-        && (arr.size() < 2 || isValidAnswerItem(arr[1]))
-        && (arr.size() < 3 || isValidAnswerItem(arr[2]))
-        && (arr.size() < 4 || isValidAnswerItem(arr[3]))
-        && (arr.size() < 5 || isValidAnswerItem(arr[4]))
-        && (arr.size() < 6 || isValidAnswerItem(arr[5]))
-        && (arr.size() < 7 || isValidAnswerItem(arr[6]))
-        && (arr.size() < 8 || isValidAnswerItem(arr[7]))
-        && (arr.size() < 9 || isValidAnswerItem(arr[8]))
-        && (arr.size() < 10 || isValidAnswerItem(arr[9]));
+      return arr is list && arr.size() <= 10;
     }
 
     function hasCompletedPreTest(data) {
@@ -215,7 +205,7 @@ service cloud.firestore {
     }
 
     function isValidRating(val) {
-      return val is int && val >= 1 && val <= 5;
+      return val is number && val >= 1 && val <= 5;
     }
 
     function isValidSurveyRatings(ratings) {
@@ -251,7 +241,7 @@ service cloud.firestore {
         && (!('title' in data) || (data.title is string && data.title.size() > 0 && data.title.size() <= 300))
         && (!('venue' in data) || (data.venue is string && data.venue.size() <= 300))
         && (!('date' in data) || (data.date is string && data.date.size() <= 64))
-        && (!('yearBE' in data) || (data.yearBE is int && data.yearBE >= 2500 && data.yearBE <= 2700))
+        && (!('yearBE' in data) || (data.yearBE is number && data.yearBE >= 2500 && data.yearBE <= 2700))
         && (!('schools' in data) || (data.schools is list && data.schools.size() <= 200))
         && (!('coAdmins' in data) || (data.coAdmins is list && data.coAdmins.size() <= 50))
         && (!('isActive' in data) || data.isActive is bool)
@@ -281,18 +271,18 @@ service cloud.firestore {
         && (!('completed' in data) || (data.completed is map && data.completed.size() <= 50))
         && (!('quizSolved' in data) || (data.quizSolved is map && data.quizSolved.size() <= 50))
         && (!('notes' in data) || (data.notes is map && data.notes.size() <= 50))
-        && (!('arcadeBonusXp' in data) || (data.arcadeBonusXp is int && data.arcadeBonusXp >= 0 && data.arcadeBonusXp <= 1000000))
-        && (!('arcadeHighScore' in data) || (data.arcadeHighScore is int && data.arcadeHighScore >= 0 && data.arcadeHighScore <= 1000000))
+        && (!('arcadeBonusXp' in data) || (data.arcadeBonusXp is number && data.arcadeBonusXp >= 0 && data.arcadeBonusXp <= 1000000))
+        && (!('arcadeHighScore' in data) || (data.arcadeHighScore is number && data.arcadeHighScore >= 0 && data.arcadeHighScore <= 1000000))
         && (!('arcadeMaxLevel' in data) || (data.arcadeMaxLevel is string && data.arcadeMaxLevel.size() <= 64))
-        && (!('arcadePlays' in data) || (data.arcadePlays is int && data.arcadePlays >= 0 && data.arcadePlays <= 1000000))
+        && (!('arcadePlays' in data) || (data.arcadePlays is number && data.arcadePlays >= 0 && data.arcadePlays <= 1000000))
         && (!('arcadeLastPlayed' in data) || (data.arcadeLastPlayed is string && data.arcadeLastPlayed.size() <= 128))
         && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 128) || data.updatedAt is timestamp)
         && (!('sessionId' in data) || (data.sessionId is string && data.sessionId.size() <= 64))
         && (!('sessionDate' in data) || (data.sessionDate is string && data.sessionDate.size() <= 64))
-        && (!('preTestScore' in data) || (data.preTestScore is int && data.preTestScore >= 0 && data.preTestScore <= 10))
+        && (!('preTestScore' in data) || (data.preTestScore is number && data.preTestScore >= 0 && data.preTestScore <= 10))
         && (!('preTestAnswers' in data) || isValidAnswerList(data.preTestAnswers))
         && (!('preTestAt' in data) || (data.preTestAt is string && data.preTestAt.size() <= 64))
-        && (!('postTestScore' in data) || (data.postTestScore is int && data.postTestScore >= 0 && data.postTestScore <= 10))
+        && (!('postTestScore' in data) || (data.postTestScore is number && data.postTestScore >= 0 && data.postTestScore <= 10))
         && (!('postTestAnswers' in data) || isValidAnswerList(data.postTestAnswers))
         && (!('postTestAt' in data) || (data.postTestAt is string && data.postTestAt.size() <= 64))
         && (!('surveySubmitted' in data) || data.surveySubmitted is bool)
@@ -316,7 +306,7 @@ service cloud.firestore {
         && data.missionId is string && data.missionId.size() >= 1 && data.missionId.size() <= 32
         && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
         && data.liked is bool
-        && data.stars is int && data.stars >= 0 && data.stars <= 5
+        && data.stars is number && data.stars >= 0 && data.stars <= 5
         && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64) || data.updatedAt is timestamp);
     }
 
