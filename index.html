@@ -35,6 +35,50 @@
     .float-badge {
       animation: floatSlow 3s ease-in-out infinite;
     }
+    /* Padlet Wall 2.0 Wallpapers & Card Polish */
+    .padlet-wp-sakura {
+      background-color: #faf2f4;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(251, 207, 232, 0.55) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(254, 215, 226, 0.5) 0%, transparent 38%),
+        radial-gradient(circle at 75% 84%, rgba(254, 240, 230, 0.65) 0%, transparent 44%),
+        radial-gradient(circle at 22% 82%, rgba(245, 208, 254, 0.28) 0%, transparent 40%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%23f472b6' fill-opacity='0.11'%3E%3Ccircle cx='28' cy='34' r='4'/%3E%3Ccircle cx='35' cy='30' r='3.5'/%3E%3Ccircle cx='34' cy='39' r='3.5'/%3E%3Ccircle cx='24' cy='40' r='3'/%3E%3Ccircle cx='120' cy='24' r='3.5'/%3E%3Ccircle cx='126' cy='29' r='3'/%3E%3Ccircle cx='78' cy='96' r='4.5'/%3E%3Ccircle cx='85' cy='92' r='3.5'/%3E%3Ccircle cx='83' cy='102' r='3.5'/%3E%3Ccircle cx='138' cy='128' r='4'/%3E%3Ccircle cx='144' cy='123' r='3'/%3E%3Ccircle cx='26' cy='126' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .padlet-wp-mint {
+      background-color: #eef8f7;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(186, 230, 253, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(167, 243, 208, 0.45) 0%, transparent 42%),
+        radial-gradient(circle at 60% 85%, rgba(254, 249, 195, 0.45) 0%, transparent 45%);
+    }
+    .padlet-wp-cork {
+      background-color: #f3eadf;
+      background-image:
+        radial-gradient(rgba(168, 129, 92, 0.14) 1.2px, transparent 1.2px),
+        radial-gradient(rgba(120, 88, 58, 0.08) 1px, transparent 1px);
+      background-size: 22px 22px, 13px 13px;
+      background-position: 0 0, 7px 9px;
+    }
+    .padlet-wp-clean {
+      background-color: #f3f5f8;
+      background-image: radial-gradient(rgba(100, 116, 139, 0.16) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .padlet-card {
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .padlet-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.12), 0 3px 8px -2px rgba(15, 23, 42, 0.05);
+    }
+    .padlet-note-clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
     @media print {
       .no-print {
         display: none !important;
@@ -841,74 +885,114 @@
     </div>
   </section>
 
-  <!-- VIEW 6: Online Exhibition Wall (Padlet-Style Showcase) -->
-  <section id="view-gallery" class="max-w-6xl mx-auto hidden no-print space-y-5">
-    <div class="glass-panel border border-pink-200/80 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
-      <!-- Exhibition Header -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-pink-100">
-        <div>
-          <span class="bg-gradient-to-r from-pink-100 via-rose-100 to-amber-100 text-rose-800 border border-pink-300 text-xs px-3 py-1 rounded-full font-bold inline-flex items-center gap-1.5">
-            <span>🖼️</span><span>นิทรรศการออนไลน์ (Online Exhibition Wall • Padlet Style)</span>
-          </span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">
-            แสดงผลงานการเรียนรู้และนวัตกรรม AI คุณครู &amp; ผู้บริหาร
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
-            รวบรวมชิ้นงานจริงจากลิงก์และบันทึกผลสำเร็จ กดถูกใจ ให้คะแนนดาว หรือเขียนคอมเมนต์ชื่นชมเพื่อนครูได้แบบเรียลไทม์
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <div class="bg-white border border-slate-200 rounded-2xl px-3.5 py-2 flex items-center gap-3 text-xs font-bold shadow-2xs">
-            <span class="text-sky-700">📌 <strong id="gallery-stat-items">0</strong> ชิ้นงาน</span>
-            <span class="text-slate-300">|</span>
-            <span class="text-rose-600">❤️ <strong id="gallery-stat-likes">0</strong></span>
-            <span class="text-slate-300">|</span>
-            <span class="text-amber-600">⭐ <strong id="gallery-stat-avg">0.0</strong></span>
-            <span class="text-slate-300">|</span>
-            <span class="text-teal-700">💬 <strong id="gallery-stat-comments">0</strong></span>
+  <!-- VIEW 6: Online Exhibition Wall (Padlet Wall 2.0 Showcase) -->
+  <section id="view-gallery" class="max-w-[1440px] mx-auto hidden no-print space-y-4">
+    <div id="gallery-board-canvas" class="padlet-wp-sakura rounded-3xl p-3.5 sm:p-5 lg:p-6 shadow-md border border-white/80 space-y-4 transition-all duration-300">
+      <!-- Frosted Padlet-Style Board Header -->
+      <div class="bg-white/75 backdrop-blur-md border border-white/90 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+        <!-- Row 1: Title + Metrics + Padlet Pill Controls -->
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="bg-gradient-to-r from-pink-100 via-rose-100 to-amber-100 text-rose-800 border border-pink-200/80 text-[11px] px-2.5 py-0.5 rounded-full font-bold inline-flex items-center gap-1 whitespace-nowrap">
+                <span>🖼️</span><span>Padlet Wall 2.0 • นิทรรศการออนไลน์</span>
+              </span>
+              <span class="bg-white/90 border border-slate-200/80 rounded-full px-2.5 py-0.5 inline-flex items-center gap-2 text-[11px] font-bold shadow-2xs whitespace-nowrap">
+                <span class="text-sky-700">📌 <strong id="gallery-stat-items">0</strong></span>
+                <span class="text-slate-300">|</span>
+                <span class="text-rose-600">❤️ <strong id="gallery-stat-likes">0</strong></span>
+                <span class="text-slate-300">|</span>
+                <span class="text-amber-600">⭐ <strong id="gallery-stat-avg">0.0</strong></span>
+                <span class="text-slate-300">|</span>
+                <span class="text-teal-700">💬 <strong id="gallery-stat-comments">0</strong></span>
+              </span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1 leading-snug">
+              แสดงผลงานการเรียนรู้และนวัตกรรม AI คุณครู &amp; ผู้บริหาร
+            </h2>
           </div>
-          <button id="btn-copy-gallery-link" type="button" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition flex items-center gap-1.5">
-            <span>🔗</span><span>คัดลอกลิงก์นิทรรศการ</span>
-          </button>
+
+          <!-- Padlet Top-Right Controls -->
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="relative flex-1 sm:flex-initial min-w-[170px]">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none">🔍</span>
+              <input id="gallery-search-input" type="search" placeholder="ค้นหาชื่อครู / ผลงาน..." class="w-full sm:w-52 bg-white/95 border border-slate-200 rounded-full pl-8 pr-3 py-1.5 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-pink-300 shadow-2xs">
+            </div>
+
+            <!-- Wallpaper Swatches -->
+            <div class="bg-white/90 border border-slate-200/90 rounded-full px-2 py-1 inline-flex items-center gap-1.5 shadow-2xs" title="เปลี่ยนพื้นหลังกระดาน (Wallpaper)">
+              <span class="text-[10px] font-bold text-slate-500 pl-0.5 hidden sm:inline">พื้นหลัง</span>
+              <button type="button" data-wp="sakura" class="gallery-wp-btn w-5 h-5 rounded-full border-2 border-pink-400 bg-gradient-to-br from-pink-100 to-rose-200 ring-2 ring-pink-300/70 transition hover:scale-110" title="ซากุระพาสเทล"></button>
+              <button type="button" data-wp="mint" class="gallery-wp-btn w-5 h-5 rounded-full border-2 border-white bg-gradient-to-br from-sky-100 to-emerald-200 transition hover:scale-110" title="ฟ้า-มิ้นต์ละมุน"></button>
+              <button type="button" data-wp="cork" class="gallery-wp-btn w-5 h-5 rounded-full border-2 border-white bg-gradient-to-br from-amber-100 to-orange-200 transition hover:scale-110" title="กระดานไม้ก๊อก"></button>
+              <button type="button" data-wp="clean" class="gallery-wp-btn w-5 h-5 rounded-full border-2 border-slate-300 bg-gradient-to-br from-slate-50 to-slate-200 transition hover:scale-110" title="ขาวมินิมอล"></button>
+            </div>
+
+            <button id="btn-gallery-slideshow" type="button" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span>▶️</span><span>Slideshow</span>
+            </button>
+
+            <button id="btn-copy-gallery-link" type="button" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow-2xs transition inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span>🔗</span><span>แชร์ลิงก์</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Filters & Sort Strip -->
+        <div class="pt-2.5 border-t border-slate-200/70 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 flex-1">
+            <div id="gallery-school-filters" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-slate-500 font-semibold mr-0.5">หมวด:</span>
+              <button type="button" data-gfilter="all" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-pink-600 text-white transition">ทั้งหมด</button>
+              <button type="button" data-gfilter="links" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 hover:bg-slate-100 text-slate-700 border border-slate-200 transition">🔗 มีลิงก์</button>
+              <button type="button" data-gfilter="morning" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 hover:bg-amber-50 text-slate-700 border border-slate-200 transition">☀️ เช้า</button>
+              <button type="button" data-gfilter="shared" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 hover:bg-pink-50 text-slate-700 border border-slate-200 transition">🎨 Canva</button>
+              <button type="button" data-gfilter="afternoon" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 hover:bg-indigo-50 text-slate-700 border border-slate-200 transition">🌤️ บ่าย</button>
+              <button type="button" data-gfilter="executive" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white/95 hover:bg-purple-50 text-slate-700 border border-slate-200 transition">🏛️ ผอ.</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 self-start lg:self-center">
+            <label for="gallery-sort-select" class="text-xs font-bold text-slate-600">เรียง:</label>
+            <select id="gallery-sort-select" class="text-xs font-bold bg-white/95 border border-slate-200 rounded-full px-3 py-1 text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-300 shadow-2xs">
+              <option value="recent">🕒 มีลิงก์ / ล่าสุด</option>
+              <option value="likes">❤️ ถูกใจสูงสุด</option>
+              <option value="stars">⭐ คะแนนดาวสูงสุด</option>
+              <option value="comments">💬 ความเห็นมากสุด</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <!-- Filters & Sort Toolbar -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div class="space-y-2 flex-1">
-          <div id="gallery-school-filters" class="flex flex-wrap items-center gap-1.5"></div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[11px] text-slate-500 font-semibold mr-1">หมวด:</span>
-            <button type="button" data-gfilter="all" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-bold bg-pink-600 text-white transition">ทั้งหมด</button>
-            <button type="button" data-gfilter="links" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">🔗 เฉพาะที่มีลิงก์</button>
-            <button type="button" data-gfilter="morning" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-amber-50 text-slate-700 border border-slate-300 transition">☀️ ช่วงเช้า</button>
-            <button type="button" data-gfilter="shared" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-pink-50 text-slate-700 border border-slate-300 transition">🎨 สื่อ Canva</button>
-            <button type="button" data-gfilter="afternoon" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-indigo-50 text-slate-700 border border-slate-300 transition">🌤️ ช่วงบ่าย</button>
-            <button type="button" data-gfilter="executive" class="gallery-filter-btn px-2.5 py-1 rounded-full text-xs font-semibold bg-white hover:bg-purple-50 text-slate-700 border border-slate-300 transition">🏛️ ผู้บริหาร</button>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0 self-start md:self-center">
-          <label for="gallery-sort-select" class="text-xs font-bold text-slate-600">เรียงตาม:</label>
-          <select id="gallery-sort-select" class="text-xs font-bold bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-pink-400">
-            <option value="recent">🕒 อัปเดตล่าสุด</option>
-            <option value="likes">❤️ ถูกใจสูงสุด</option>
-            <option value="stars">⭐ คะแนนดาวสูงสุด</option>
-            <option value="comments">💬 ความเห็นมากสุด</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Padlet-Style Masonry Exhibition Wall -->
-      <div id="gallery-wall" class="columns-1 md:columns-2 xl:columns-3 gap-4 space-y-4 pt-1"></div>
+      <!-- True Padlet-Style 4-5 Column Masonry Wall -->
+      <div id="gallery-wall" class="columns-1 sm:columns-2 lg:columns-4 2xl:columns-5 gap-3.5 pt-1"></div>
 
       <!-- Empty State -->
-      <div id="gallery-empty-state" class="hidden text-center py-14 px-4 bg-white/80 border-2 border-dashed border-slate-200 rounded-3xl">
+      <div id="gallery-empty-state" class="hidden text-center py-14 px-4 bg-white/80 backdrop-blur-sm border-2 border-dashed border-slate-300/80 rounded-3xl">
         <div class="text-4xl mb-2">🎨</div>
         <p class="font-bold text-slate-700 text-base">ยังไม่มีชิ้นงานในนิทรรศการตามตัวกรองนี้</p>
-        <p class="text-xs text-slate-500 mt-1">เมื่อคุณครูทำภารกิจเสร็จและวางลิงก์ (Canva, Google Drive, Padlet, Gemini) หรือสรุปผล ชิ้นงานจะขึ้นโชว์บนกำแพงนี้อัตโนมัติครับ</p>
+        <p class="text-xs text-slate-500 mt-1">ลองเปลี่ยนคำค้นหาหรือหมวดหมู่ — เมื่อคุณครูทำภารกิจเสร็จและวางลิงก์ (Canva, Google Drive, Padlet, Gemini) ชิ้นงานจะขึ้นโชว์บนกำแพงนี้อัตโนมัติครับ</p>
       </div>
     </div>
   </section>
+
+  <!-- Padlet Slideshow / Lightbox Modal -->
+  <div id="gallery-lightbox-modal" onclick="if(event.target===this) closeGalleryLightbox()" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm p-3 sm:p-6 flex items-center justify-center no-print">
+    <div class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 border-b border-slate-200 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-extrabold text-slate-700 inline-flex items-center gap-1.5"><span>🖼️</span><span>มุมมองนิทรรศการเต็มจอ</span></span>
+          <span id="lightbox-counter" class="text-[11px] font-bold bg-white border border-slate-200 text-slate-600 px-2.5 py-0.5 rounded-full">1 / 1</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="stepGalleryLightbox(-1)" class="w-8 h-8 rounded-full bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold text-lg leading-none flex items-center justify-center transition" title="ผลงานก่อนหน้า (←)">‹</button>
+          <button type="button" onclick="stepGalleryLightbox(1)" class="w-8 h-8 rounded-full bg-white hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold text-lg leading-none flex items-center justify-center transition" title="ผลงานถัดไป (→)">›</button>
+          <button type="button" onclick="closeGalleryLightbox()" class="w-8 h-8 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 font-bold text-sm flex items-center justify-center transition ml-1" title="ปิด (Esc)">✕</button>
+        </div>
+      </div>
+      <div id="lightbox-body" class="max-h-[78vh] overflow-y-auto p-4 sm:p-6"></div>
+    </div>
+  </div>
 
   <!-- VIEW 7: Pre/Post Test (10 items) & Anonymous Satisfaction Survey -->
   <section id="view-assessment" class="max-w-6xl mx-auto hidden no-print space-y-6">
@@ -2460,6 +2544,11 @@
       gallerySchoolFilter: "all",
       galleryCategoryFilter: "all",
       gallerySort: "recent",
+      gallerySearch: "",
+      galleryWallpaper: "sakura",
+      openCommentComposers: {},
+      lastRenderedGalleryItems: [],
+      lightboxItemKey: null,
       pendingAvatarData: null,
       // Pre/Post Test & Satisfaction Survey (immutable 1-attempt per user)
       preTestScore: null,
@@ -6708,6 +6797,282 @@
       renderExhibitionWall();
     };
 
+    const GALLERY_WP_KEY = "klongkae_gallery_wallpaper_v1";
+
+    window.setGalleryWallpaper = function(wp) {
+      const valid = ["sakura", "mint", "cork", "clean"];
+      const chosen = valid.includes(wp) ? wp : "sakura";
+      state.galleryWallpaper = chosen;
+      const canvas = document.getElementById("gallery-board-canvas");
+      if (canvas) {
+        valid.forEach(k => canvas.classList.remove(`padlet-wp-${k}`));
+        canvas.classList.add(`padlet-wp-${chosen}`);
+      }
+      document.querySelectorAll(".gallery-wp-btn").forEach(btn => {
+        const isActive = btn.dataset.wp === chosen;
+        btn.classList.toggle("ring-2", isActive);
+        btn.classList.toggle("ring-pink-400", isActive);
+        btn.classList.toggle("border-pink-500", isActive);
+        btn.classList.toggle("scale-110", isActive);
+      });
+      try { localStorage.setItem(GALLERY_WP_KEY, chosen); } catch (e) {}
+    };
+
+    function getPadletCardTheme(itemKey) {
+      const str = String(itemKey || "");
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      const bucket = Math.abs(hash) % 10;
+      if (bucket === 6) return "bg-[#f4effc]/95 border-purple-200/75";
+      if (bucket === 7) return "bg-[#fef9e7]/95 border-amber-200/80";
+      if (bucket === 8) return "bg-[#edf7fb]/95 border-sky-200/80";
+      if (bucket === 9) return "bg-[#fdf2f5]/95 border-rose-200/75";
+      return "bg-white/95 border-slate-200/80";
+    }
+
+    function getPreviewThumbnailUrl(urls, isLightbox) {
+      if (!Array.isArray(urls)) return "";
+      for (const raw of urls) {
+        const u = getSafeHttpUrl(raw);
+        if (!u) continue;
+        // Google Drive / Docs / Slides / Sheets thumbnail
+        if (/^https?:\/\/(drive|docs)\.google\.com\//i.test(u)) {
+          const idMatch = u.match(/\/d\/([a-zA-Z0-9_-]{15,})/) || u.match(/[?&]id=([a-zA-Z0-9_-]{15,})/);
+          if (idMatch && idMatch[1]) {
+            return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=${isLightbox ? "w1200" : "w640"}`;
+          }
+        }
+        // YouTube thumbnail
+        const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+        if (ytMatch && ytMatch[1]) {
+          return `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`;
+        }
+        // Direct image URL
+        if (/\.(png|jpe?g|webp|gif)(\?|$)/i.test(u)) {
+          return u;
+        }
+      }
+      return "";
+    }
+
+    function getCoverGradientForUrl(url) {
+      const u = String(url || "").toLowerCase();
+      if (u.includes("canva.com")) return "from-cyan-500 via-sky-500 to-violet-600";
+      if (u.includes("drive.google.com") || u.includes("docs.google.com")) return "from-emerald-500 via-teal-500 to-sky-600";
+      if (u.includes("gemini.google.com") || u.includes("g.co/gemini")) return "from-indigo-500 via-purple-500 to-sky-500";
+      if (u.includes("youtube.com") || u.includes("youtu.be")) return "from-rose-500 via-red-500 to-orange-500";
+      if (u.includes("padlet.com")) return "from-amber-400 via-orange-500 to-rose-500";
+      return "from-slate-600 via-sky-600 to-teal-600";
+    }
+
+    function buildPadletMediaHtml(item, urls, isLightbox) {
+      if (!Array.isArray(urls) || urls.length === 0) return "";
+      const safeKey = escapeHtml(item.itemKey);
+      const primaryUrl = getSafeHttpUrl(urls[0]) || "";
+      const extraUrls = urls.slice(1).map(u => getSafeHttpUrl(u)).filter(Boolean);
+      const meta = classifyLinkBadge(primaryUrl);
+      let domain = "";
+      try { domain = new URL(primaryUrl).hostname.replace(/^www\./, ""); } catch (e) {}
+      const grad = getCoverGradientForUrl(primaryUrl);
+
+      const coverHtml = `
+        <div class="bg-gradient-to-br ${grad} text-white rounded-xl ${isLightbox ? "p-5 min-h-[140px]" : "p-3.5 min-h-[104px]"} flex flex-col justify-between gap-2 relative overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
+            <span class="bg-white/20 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full inline-flex items-center gap-1 whitespace-nowrap">
+              <span>${meta.icon}</span><span>${escapeHtml(meta.label)}</span>
+            </span>
+            <span class="text-2xl opacity-85 leading-none">${item.missionIcon || "✨"}</span>
+          </div>
+          <div class="flex items-end justify-between gap-2">
+            <span class="text-[11px] font-semibold text-white/90 truncate">${escapeHtml(domain || "ผลงานออนไลน์")}</span>
+            ${primaryUrl ? `<a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="bg-white/95 hover:bg-white text-slate-900 text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-2xs transition whitespace-nowrap shrink-0">เปิดดู ↗</a>` : ""}
+          </div>
+        </div>
+      `;
+
+      const thumbUrl = getPreviewThumbnailUrl(urls, isLightbox);
+      let primaryBlock = "";
+      if (thumbUrl) {
+        primaryBlock = `
+          <div class="rounded-xl overflow-hidden border border-black/5 bg-slate-100 relative group">
+            <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(item.missionTitle)}" loading="lazy" referrerpolicy="no-referrer"
+              class="${isLightbox ? "w-full max-h-[400px] object-contain bg-slate-50" : "w-full h-36 object-cover object-top transition duration-300 group-hover:scale-[1.03]"}"
+              onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden'); if(this.parentElement && this.parentElement.querySelector('.thumb-overlay-pill')) this.parentElement.querySelector('.thumb-overlay-pill').classList.add('hidden');">
+            <div class="hidden">${coverHtml}</div>
+            ${primaryUrl ? `<a href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="thumb-overlay-pill absolute bottom-2 right-2 bg-slate-900/75 hover:bg-slate-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-full backdrop-blur-xs transition inline-flex items-center gap-1 shadow-sm"><span>${meta.icon}</span><span>${escapeHtml(domain || "เปิดลิงก์")} ↗</span></a>` : ""}
+          </div>
+        `;
+      } else {
+        primaryBlock = coverHtml;
+      }
+
+      const extrasHtml = extraUrls.length > 0 ? `
+        <div class="flex flex-wrap gap-1.5 mt-1.5">
+          ${extraUrls.map(u => {
+            const em = classifyLinkBadge(u);
+            let ed = "";
+            try { ed = new URL(u).hostname.replace(/^www\./, ""); } catch (e) {}
+            return `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 text-[10px] font-bold border rounded-full px-2.5 py-0.5 transition ${em.cls}">${em.icon} <span class="truncate max-w-[140px]">${escapeHtml(ed || em.label)}</span> ↗</a>`;
+          }).join("")}
+        </div>
+      ` : "";
+
+      if (isLightbox) {
+        return `<div class="space-y-1.5">${primaryBlock}${extrasHtml}</div>`;
+      }
+      return `<div data-key="${safeKey}" onclick="openGalleryLightbox(this.dataset.key)" class="cursor-pointer">${primaryBlock}${extrasHtml}</div>`;
+    }
+
+    window.toggleGalleryCommentComposer = function(itemKey) {
+      if (!itemKey) return;
+      const nextOpen = !state.openCommentComposers[itemKey];
+      state.openCommentComposers[itemKey] = nextOpen;
+      renderExhibitionWall();
+      if (nextOpen) {
+        requestAnimationFrame(() => {
+          const inp = Array.from(document.querySelectorAll('#gallery-wall input[data-composer-input]')).find(el => el.dataset.composerInput === itemKey);
+          if (inp) inp.focus();
+        });
+      }
+    };
+
+    window.openGalleryLightbox = function(itemKeyOrIndex) {
+      const list = state.lastRenderedGalleryItems || [];
+      if (list.length === 0) return;
+      let target = null;
+      if (typeof itemKeyOrIndex === "number") {
+        target = list[Math.max(0, Math.min(list.length - 1, itemKeyOrIndex))];
+      } else {
+        target = list.find(e => e.item.itemKey === itemKeyOrIndex) || list[0];
+      }
+      if (!target) return;
+      state.lightboxItemKey = target.item.itemKey;
+      const modal = document.getElementById("gallery-lightbox-modal");
+      if (modal) modal.classList.remove("hidden");
+      renderGalleryLightboxContent();
+    };
+
+    window.closeGalleryLightbox = function() {
+      state.lightboxItemKey = null;
+      const modal = document.getElementById("gallery-lightbox-modal");
+      if (modal) modal.classList.add("hidden");
+    };
+
+    window.stepGalleryLightbox = function(delta) {
+      const list = state.lastRenderedGalleryItems || [];
+      if (list.length === 0) return;
+      const curIdx = list.findIndex(e => e.item.itemKey === state.lightboxItemKey);
+      const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + list.length) % list.length;
+      state.lightboxItemKey = list[nextIdx].item.itemKey;
+      renderGalleryLightboxContent();
+    };
+
+    function renderGalleryLightboxContent() {
+      const body = document.getElementById("lightbox-body");
+      const counter = document.getElementById("lightbox-counter");
+      const list = state.lastRenderedGalleryItems || [];
+      if (!body || list.length === 0) return;
+      let idx = list.findIndex(e => e.item.itemKey === state.lightboxItemKey);
+      if (idx === -1) {
+        idx = 0;
+        state.lightboxItemKey = list[0].item.itemKey;
+      }
+      if (counter) counter.innerText = `${idx + 1} / ${list.length}`;
+
+      const { item, rx, comments } = list[idx];
+      const safeKey = escapeHtml(item.itemKey);
+      const safeUid = escapeHtml(item.teacherUid);
+      const safeMid = escapeHtml(item.missionId);
+      const myUid = state.user ? state.user.uid : "";
+      const amAdmin = checkIsAdmin();
+      const canDeleteItem = (myUid && myUid === item.teacherUid) || amAdmin;
+
+      const avatarHtml = item.teacherAvatar
+        ? `<img src="${item.teacherAvatar}" alt="${escapeHtml(item.teacherName)}" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow-sm shrink-0" referrerpolicy="no-referrer">`
+        : `<div class="w-11 h-11 rounded-full bg-gradient-to-br from-sky-400 to-teal-500 text-white font-bold flex items-center justify-center text-base shrink-0 shadow-sm">${escapeHtml((item.teacherName || "ค").charAt(0))}</div>`;
+
+      let cleanNote = item.noteText;
+      item.urls.forEach(u => { cleanNote = cleanNote.replace(u, "").trim(); });
+      const mediaHtml = buildPadletMediaHtml(item, item.urls, true);
+
+      const starsHtml = [1, 2, 3, 4, 5].map(n => {
+        const active = rx.myStars >= n;
+        return `<button type="button" data-key="${safeKey}" data-uid="${safeUid}" data-mid="${safeMid}" onclick="setExhibitionStars(this.dataset.key, this.dataset.uid, this.dataset.mid, ${n})" class="text-xl leading-none transition hover:scale-125 ${active ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}" title="ให้ ${n} ดาว">${active ? '★' : '☆'}</button>`;
+      }).join("");
+
+      const commentsHtml = comments.map(c => {
+        const cAvatar = getUserAvatarSrc({ avatarData: c.authorAvatarData, photoURL: c.authorPhoto });
+        const cAvatarEl = cAvatar
+          ? `<img src="${cAvatar}" alt="${escapeHtml(c.authorName)}" class="w-7 h-7 rounded-full object-cover shrink-0 border border-slate-200" referrerpolicy="no-referrer">`
+          : `<div class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml((c.authorName || "ผ").charAt(0))}</div>`;
+        const canDel = (myUid && c.uid === myUid) || amAdmin;
+        return `
+          <div class="flex items-start gap-2.5 bg-slate-50 border border-slate-100 rounded-2xl p-2.5">
+            ${cAvatarEl}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.authorName || "ผู้ชม")}</span>
+                ${canDel ? `<button type="button" data-cid="${escapeHtml(c.id)}" onclick="deleteExhibitionComment(this.dataset.cid)" class="text-xs text-rose-400 hover:text-rose-600 font-bold shrink-0" title="ลบคอมเมนต์">✕</button>` : ""}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed break-words mt-0.5">${escapeHtml(c.text || "")}</p>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-start justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-3 min-w-0">
+              ${avatarHtml}
+              <div class="min-w-0">
+                <p class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHtml(item.teacherName)}</p>
+                <p class="text-xs text-slate-500 truncate">${escapeHtml(item.teacherSchool)} • ${escapeHtml(item.teacherRole)}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full border whitespace-nowrap ${item.missionBadgeColor}">${item.missionIcon} #${escapeHtml(item.missionCode)}</span>
+              ${canDeleteItem ? `<button type="button" data-uid="${safeUid}" data-mid="${safeMid}" data-key="${safeKey}" onclick="deleteExhibitionItem(this.dataset.uid, this.dataset.mid, this.dataset.key)" class="text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-full transition whitespace-nowrap">🗑️ ลบ</button>` : ""}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(item.missionTitle)}</h3>
+            ${mediaHtml}
+            ${cleanNote ? `<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line break-words bg-slate-50/70 rounded-2xl p-3.5 border border-slate-100">${escapeHtml(cleanNote)}</p>` : ""}
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" data-key="${safeKey}" data-uid="${safeUid}" data-mid="${safeMid}" onclick="toggleExhibitionLike(this.dataset.key, this.dataset.uid, this.dataset.mid)" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border text-sm font-bold transition ${rx.myLiked ? 'bg-rose-500 text-white border-rose-600 shadow-xs' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'}">
+              <span>${rx.myLiked ? '❤️' : '🤍'}</span>
+              <span>ถูกใจ ${rx.likeCount}</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <div class="flex items-center gap-0.5">${starsHtml}</div>
+              <span class="text-sm font-bold text-amber-700">${rx.starCount > 0 ? rx.avgStars.toFixed(1) : '-'} <span class="text-slate-400 font-normal text-xs">(${rx.starCount})</span></span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <h4 class="text-xs font-extrabold text-slate-600">💬 ความคิดเห็น (${comments.length})</h4>
+            ${commentsHtml ? `<div class="space-y-2 max-h-56 overflow-y-auto pr-1">${commentsHtml}</div>` : `<p class="text-xs text-slate-400 italic">ยังไม่มีความคิดเห็น — ร่วมแสดงความชื่นชมเป็นคนแรกได้เลยครับ</p>`}
+            <form data-key="${safeKey}" data-uid="${safeUid}" data-mid="${safeMid}" onsubmit="submitExhibitionComment(event, this.dataset.key, this.dataset.uid, this.dataset.mid)" class="space-y-1">
+              <div class="flex items-center gap-2">
+                <input type="text" name="commentText" maxlength="300" oninput="updateCommentCharCount(this)" placeholder="เขียนคอมเมนต์ชื่นชมสั้นๆ..." class="flex-1 text-xs sm:text-sm px-3.5 py-2 rounded-full border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-300 min-w-0">
+                <button type="submit" class="bg-pink-500 hover:bg-pink-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shrink-0 transition">ส่ง</button>
+              </div>
+              <div class="flex justify-end pr-2">
+                <span class="comment-char-counter text-[10px] font-semibold text-slate-400">0/300 ตัวอักษร</span>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
     window.renderExhibitionWall = function() {
       const wall = document.getElementById("gallery-wall");
       const empty = document.getElementById("gallery-empty-state");
@@ -6738,11 +7103,16 @@
       if (elAvg) elAvg.innerText = totalStarCount > 0 ? (totalStarSum / totalStarCount).toFixed(1) : "0.0";
       if (elComments) elComments.innerText = totalComments;
 
-      // Apply Filters
+      // Apply Filters + Keyword Search
+      const q = (state.gallerySearch || "").trim().toLowerCase();
       let filtered = allItems.filter(item => {
         if (state.gallerySchoolFilter !== "all" && item.teacherSchool !== state.gallerySchoolFilter) return false;
         if (state.galleryCategoryFilter === "links" && item.urls.length === 0) return false;
         if (["morning", "shared", "afternoon", "executive"].includes(state.galleryCategoryFilter) && item.missionGroup !== state.galleryCategoryFilter) return false;
+        if (q) {
+          const hay = `${item.teacherName} ${item.teacherSchool} ${item.teacherRole} ${item.missionTitle} ${item.missionCode} ${item.noteText}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
 
@@ -6764,6 +7134,8 @@
         enriched.sort((a, b) => (b.item.urls.length > 0 ? 1 : 0) - (a.item.urls.length > 0 ? 1 : 0));
       }
 
+      state.lastRenderedGalleryItems = enriched;
+
       if (enriched.length === 0) {
         wall.innerHTML = "";
         empty.classList.remove("hidden");
@@ -6776,46 +7148,39 @@
 
       wall.innerHTML = enriched.map(({ item, rx, comments }) => {
         const safeKey = escapeHtml(item.itemKey);
-        const avatarHtml = item.teacherAvatar
-          ? `<img src="${item.teacherAvatar}" alt="${escapeHtml(item.teacherName)}" class="w-10 h-10 rounded-full object-cover border-2 border-sky-200 shadow-2xs shrink-0" referrerpolicy="no-referrer">`
-          : `<div class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-teal-500 text-white font-bold flex items-center justify-center text-sm shrink-0 shadow-2xs">${escapeHtml((item.teacherName || "ค").charAt(0))}</div>`;
+        const safeUid = escapeHtml(item.teacherUid);
+        const safeMid = escapeHtml(item.missionId);
+        const cardTheme = getPadletCardTheme(item.itemKey);
+        const isComposerOpen = !!(state.openCommentComposers && state.openCommentComposers[item.itemKey]);
 
-        // Remove raw URLs from body paragraph only when rendering nice link cards below
+        const avatarHtml = item.teacherAvatar
+          ? `<img src="${item.teacherAvatar}" alt="${escapeHtml(item.teacherName)}" class="w-7 h-7 rounded-full object-cover border border-black/10 shrink-0" referrerpolicy="no-referrer">`
+          : `<div class="w-7 h-7 rounded-full bg-gradient-to-br from-sky-400 to-teal-500 text-white font-bold flex items-center justify-center text-[11px] shrink-0">${escapeHtml((item.teacherName || "ค").charAt(0))}</div>`;
+
+        // Remove raw URLs from body paragraph when rendering rich visual media below
         let cleanNote = item.noteText;
         item.urls.forEach(u => { cleanNote = cleanNote.replace(u, "").trim(); });
-        const linkCardsHtml = item.urls.map(u => {
-          const meta = classifyLinkBadge(u);
-          let domain = "";
-          try { domain = new URL(u).hostname.replace(/^www\./, ""); } catch (e) {}
-          return `
-            <a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-2 border rounded-xl px-3 py-2 text-xs font-bold transition ${meta.cls}">
-              <span class="flex items-center gap-1.5 min-w-0">
-                <span>${meta.icon}</span>
-                <span class="truncate">${meta.label}${domain ? ` • ${escapeHtml(domain)}` : ""}</span>
-              </span>
-              <span class="shrink-0">↗</span>
-            </a>
-          `;
-        }).join("");
+        const shouldClamp = cleanNote.length > 190;
+        const mediaHtml = buildPadletMediaHtml(item, item.urls, false);
 
         const starsHtml = [1, 2, 3, 4, 5].map(n => {
           const active = rx.myStars >= n;
-          return `<button type="button" onclick="setExhibitionStars('${safeKey}', '${escapeHtml(item.teacherUid)}', '${escapeHtml(item.missionId)}', ${n})" class="text-base leading-none transition hover:scale-125 ${active ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}" title="ให้ ${n} ดาว">${active ? '★' : '☆'}</button>`;
+          return `<button type="button" data-key="${safeKey}" data-uid="${safeUid}" data-mid="${safeMid}" onclick="setExhibitionStars(this.dataset.key, this.dataset.uid, this.dataset.mid, ${n})" class="text-[13px] leading-none transition hover:scale-125 ${active ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'}" title="ให้ ${n} ดาว">${active ? '★' : '☆'}</button>`;
         }).join("");
 
         const commentsHtml = comments.map(c => {
           const cAvatar = getUserAvatarSrc({ avatarData: c.authorAvatarData, photoURL: c.authorPhoto });
           const cAvatarEl = cAvatar
-            ? `<img src="${cAvatar}" alt="${escapeHtml(c.authorName)}" class="w-6 h-6 rounded-full object-cover shrink-0 border border-slate-200" referrerpolicy="no-referrer">`
-            : `<div class="w-6 h-6 rounded-full bg-slate-200 text-slate-600 font-bold text-[10px] flex items-center justify-center shrink-0">${escapeHtml((c.authorName || "ผ").charAt(0))}</div>`;
+            ? `<img src="${cAvatar}" alt="${escapeHtml(c.authorName)}" class="w-5 h-5 rounded-full object-cover shrink-0 border border-black/10" referrerpolicy="no-referrer">`
+            : `<div class="w-5 h-5 rounded-full bg-slate-200/90 text-slate-600 font-bold text-[9px] flex items-center justify-center shrink-0">${escapeHtml((c.authorName || "ผ").charAt(0))}</div>`;
           const canDel = (myUid && c.uid === myUid) || amAdmin;
           return `
-            <div class="flex items-start gap-2 bg-slate-50 border border-slate-100 rounded-xl p-2">
+            <div class="flex items-start gap-2 px-3 py-1.5 hover:bg-black/[0.02]">
               ${cAvatarEl}
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-1">
                   <span class="text-[11px] font-bold text-slate-700 truncate">${escapeHtml(c.authorName || "ผู้ชม")}</span>
-                  ${canDel ? `<button type="button" onclick="deleteExhibitionComment('${escapeHtml(c.id)}')" class="text-[10px] text-rose-400 hover:text-rose-600 font-bold shrink-0" title="ลบคอมเมนต์">✕</button>` : ""}
+                  ${canDel ? `<button type="button" data-cid="${escapeHtml(c.id)}" onclick="deleteExhibitionComment(this.dataset.cid)" class="text-[10px] text-rose-400 hover:text-rose-600 font-bold shrink-0" title="ลบคอมเมนต์">✕</button>` : ""}
                 </div>
                 <p class="text-[11px] text-slate-600 leading-snug break-words">${escapeHtml(c.text || "")}</p>
               </div>
@@ -6825,62 +7190,84 @@
 
         const canDeleteItem = (myUid && myUid === item.teacherUid) || amAdmin;
         return `
-          <article class="break-inside-avoid bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition overflow-hidden flex flex-col">
-            <div class="p-4 space-y-3">
-              <!-- Author Header -->
+          <article class="padlet-card break-inside-avoid mb-3.5 rounded-2xl border overflow-hidden flex flex-col ${cardTheme}">
+            <div class="p-3 space-y-2.5">
+              <!-- Compact Padlet Author Header -->
               <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
                   ${avatarHtml}
                   <div class="min-w-0">
-                    <p class="text-sm font-extrabold text-slate-800 truncate">${escapeHtml(item.teacherName)}</p>
-                    <p class="text-[11px] text-slate-500 truncate">${escapeHtml(item.teacherSchool)}</p>
-                    <p class="text-[10px] text-sky-700 font-semibold truncate">${escapeHtml(item.teacherRole)}</p>
+                    <p class="text-[12px] sm:text-[13px] font-extrabold text-slate-800 truncate leading-tight">${escapeHtml(item.teacherName)}</p>
+                    <p class="text-[10px] text-slate-500 truncate leading-tight">${escapeHtml(item.teacherSchool)}${item.updatedAt ? ` • ${escapeHtml(item.updatedAt)}` : ""}</p>
                   </div>
                 </div>
-                <div class="flex flex-col items-end gap-1 shrink-0">
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border whitespace-nowrap ${item.missionBadgeColor}">${item.missionIcon} #${escapeHtml(item.missionCode)}</span>
-                  ${canDeleteItem ? `<button type="button" onclick="deleteExhibitionItem('${escapeHtml(item.teacherUid)}', '${escapeHtml(item.missionId)}', '${safeKey}')" class="text-[10px] font-bold text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2 py-0.5 rounded-lg transition whitespace-nowrap" title="ลบผลงานนี้ออกจากนิทรรศการ">🗑️ ลบ</button>` : ""}
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full border whitespace-nowrap ${item.missionBadgeColor}">#${escapeHtml(item.missionCode)}</span>
+                  <button type="button" data-key="${safeKey}" onclick="openGalleryLightbox(this.dataset.key)" class="w-6 h-6 rounded-full hover:bg-black/5 text-slate-400 hover:text-slate-700 text-xs flex items-center justify-center transition" title="ขยายดูเต็มจอ">⤢</button>
+                  ${canDeleteItem ? `<button type="button" data-uid="${safeUid}" data-mid="${safeMid}" data-key="${safeKey}" onclick="deleteExhibitionItem(this.dataset.uid, this.dataset.mid, this.dataset.key)" class="w-6 h-6 rounded-full hover:bg-rose-100 text-rose-400 hover:text-rose-600 text-[11px] flex items-center justify-center transition" title="ลบผลงานนี้ออกจากนิทรรศการ">🗑️</button>` : ""}
                 </div>
               </div>
 
-              <!-- Mission Title & Note -->
-              <div class="space-y-1.5">
-                <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">${escapeHtml(item.missionTitle)}</h3>
-                ${cleanNote ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line break-words">${escapeHtml(cleanNote)}</p>` : ""}
-              </div>
+              <!-- Clickable Title -->
+              <h3 data-key="${safeKey}" onclick="openGalleryLightbox(this.dataset.key)" class="text-[13px] sm:text-[14px] font-extrabold text-slate-900 leading-snug hover:text-pink-700 cursor-pointer transition">${escapeHtml(item.missionTitle)}</h3>
 
-              <!-- Rich Link Preview Cards -->
-              ${linkCardsHtml ? `<div class="space-y-1.5">${linkCardsHtml}</div>` : ""}
+              <!-- Smart Thumbnail / Visual Cover -->
+              ${mediaHtml}
 
-              <!-- Interactive Reaction Bar (Like + 1-5 Star Rating) -->
-              <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                <button type="button" onclick="toggleExhibitionLike('${safeKey}', '${escapeHtml(item.teacherUid)}', '${escapeHtml(item.missionId)}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold transition ${rx.myLiked ? 'bg-rose-500 text-white border-rose-600 shadow-2xs' : 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200'}">
+              <!-- Clean Scannable Note -->
+              ${cleanNote ? `
+                <div class="space-y-0.5">
+                  <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line break-words ${shouldClamp ? "padlet-note-clamp" : ""}">${escapeHtml(cleanNote)}</p>
+                  ${shouldClamp ? `<button type="button" data-key="${safeKey}" onclick="openGalleryLightbox(this.dataset.key)" class="text-[11px] font-bold text-sky-700 hover:text-sky-900 transition">อ่านเพิ่มเติม...</button>` : ""}
+                </div>
+              ` : ""}
+            </div>
+
+            <!-- Hairline Padlet Footer Bar (Like + Stars | Comment Toggle) -->
+            <div class="border-t border-black/[0.06] px-3 py-2 flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-2 min-w-0">
+                <button type="button" data-key="${safeKey}" data-uid="${safeUid}" data-mid="${safeMid}" onclick="toggleExhibitionLike(this.dataset.key, this.dataset.uid, this.dataset.mid)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold transition whitespace-nowrap ${rx.myLiked ? 'bg-rose-100 text-rose-700 border border-rose-200' : 'hover:bg-black/5 text-slate-600 border border-transparent'}">
                   <span>${rx.myLiked ? '❤️' : '🤍'}</span>
-                  <span>ถูกใจ ${rx.likeCount}</span>
+                  <span>${rx.likeCount}</span>
                 </button>
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1 min-w-0">
                   <div class="flex items-center">${starsHtml}</div>
-                  <span class="text-[11px] font-bold text-amber-700">${rx.starCount > 0 ? rx.avgStars.toFixed(1) : '-'} <span class="text-slate-400 font-normal">(${rx.starCount})</span></span>
+                  ${rx.starCount > 0 ? `<span class="text-[10px] font-bold text-amber-700">${rx.avgStars.toFixed(1)}</span>` : ""}
                 </div>
               </div>
+              <button type="button" data-key="${safeKey}" onclick="toggleGalleryCommentComposer(this.dataset.key)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold transition whitespace-nowrap shrink-0 ${isComposerOpen ? 'bg-pink-100 text-pink-700' : 'hover:bg-black/5 text-slate-500 hover:text-slate-800'}" title="แสดงความคิดเห็น">
+                <span>💬</span>
+                <span>${comments.length}</span>
+              </button>
+            </div>
 
-              <!-- Comments List + Quick Comment Input with Live Char Counter -->
-              <div class="space-y-1.5 pt-1">
-                ${commentsHtml ? `<div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">${commentsHtml}</div>` : ""}
-                <form onsubmit="submitExhibitionComment(event, '${safeKey}', '${escapeHtml(item.teacherUid)}', '${escapeHtml(item.missionId)}')" class="space-y-1">
+            <!-- Inline Comments & On-Demand Composer (Hidden by Default) -->
+            ${(commentsHtml || isComposerOpen) ? `
+              <div class="border-t border-black/[0.05] bg-black/[0.015] ${commentsHtml ? 'py-1.5' : ''}">
+                ${commentsHtml ? `<div class="space-y-0.5 max-h-36 overflow-y-auto">${commentsHtml}</div>` : ""}
+                <form data-key="${safeKey}" data-uid="${safeUid}" data-mid="${safeMid}" onsubmit="submitExhibitionComment(event, this.dataset.key, this.dataset.uid, this.dataset.mid)" class="${isComposerOpen ? '' : 'hidden'} px-3 py-2 space-y-1">
                   <div class="flex items-center gap-1.5">
-                    <input type="text" name="commentText" maxlength="300" oninput="updateCommentCharCount(this)" placeholder="เขียนคอมเมนต์ชื่นชมสั้นๆ..." class="flex-1 text-xs px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-pink-400 min-w-0">
-                    <button type="submit" class="bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold px-3 py-1.5 rounded-xl shrink-0 transition">ส่ง</button>
+                    <input type="text" name="commentText" data-composer-input="${safeKey}" maxlength="300" oninput="updateCommentCharCount(this)" placeholder="เขียนคอมเมนต์ชื่นชม..." class="flex-1 text-xs px-3 py-1.5 rounded-full border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-pink-300 min-w-0">
+                    <button type="submit" class="bg-slate-800 hover:bg-pink-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0 transition">ส่ง</button>
                   </div>
                   <div class="flex justify-end pr-1">
                     <span class="comment-char-counter text-[10px] font-semibold text-slate-400">0/300 ตัวอักษร</span>
                   </div>
                 </form>
               </div>
-            </div>
+            ` : ""}
           </article>
         `;
       }).join("");
+
+      const lbModal = document.getElementById("gallery-lightbox-modal");
+      if (state.lightboxItemKey && lbModal && !lbModal.classList.contains("hidden")) {
+        if (enriched.some(e => e.item.itemKey === state.lightboxItemKey)) {
+          renderGalleryLightboxContent();
+        } else {
+          closeGalleryLightbox();
+        }
+      }
     };
 
     async function saveExhibitionReaction(itemKey, teacherUid, missionId, nextLiked, nextStars) {
@@ -8338,6 +8725,31 @@
           renderExhibitionWall();
         });
       }
+      const gallerySearchEl = document.getElementById("gallery-search-input");
+      if (gallerySearchEl) {
+        gallerySearchEl.addEventListener("input", (e) => {
+          state.gallerySearch = e.target.value || "";
+          renderExhibitionWall();
+        });
+      }
+      document.querySelectorAll(".gallery-wp-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setGalleryWallpaper(btn.dataset.wp || "sakura");
+        });
+      });
+      let savedWp = "sakura";
+      try { savedWp = localStorage.getItem(GALLERY_WP_KEY) || "sakura"; } catch (e) {}
+      setGalleryWallpaper(savedWp);
+      const btnGallerySlideshow = document.getElementById("btn-gallery-slideshow");
+      if (btnGallerySlideshow) {
+        btnGallerySlideshow.addEventListener("click", () => {
+          if (state.lastRenderedGalleryItems && state.lastRenderedGalleryItems.length > 0) {
+            openGalleryLightbox(0);
+          } else {
+            showToast("🖼️", "ยังไม่มีผลงานให้ฉายสไลด์โชว์", "ลองล้างคำค้นหาหรือเปลี่ยนตัวกรองก่อนนะครับ");
+          }
+        });
+      }
       const btnCopyGalleryLink = document.getElementById("btn-copy-gallery-link");
       if (btnCopyGalleryLink) {
         btnCopyGalleryLink.addEventListener("click", () => {
@@ -9291,6 +9703,18 @@
       }, { passive: true });
 
       window.addEventListener("keydown", (e) => {
+        const lb = document.getElementById("gallery-lightbox-modal");
+        if (lb && !lb.classList.contains("hidden")) {
+          if (e.key === "Escape") {
+            closeGalleryLightbox();
+            return;
+          }
+          const tag = (document.activeElement && document.activeElement.tagName) || "";
+          if (tag !== "INPUT" && tag !== "TEXTAREA") {
+            if (e.key === "ArrowLeft") { e.preventDefault(); stepGalleryLightbox(-1); return; }
+            if (e.key === "ArrowRight") { e.preventDefault(); stepGalleryLightbox(1); return; }
+          }
+        }
         if (e.key === "ArrowLeft") moveLeftPressed = true;
         if (e.key === "ArrowRight") moveRightPressed = true;
         if (e.key === "Escape") {
