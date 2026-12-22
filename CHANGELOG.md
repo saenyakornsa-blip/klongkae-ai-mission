@@ -8,6 +8,12 @@
 
 ---
 
+## [v2.12.0] - 2026-12-22
+### Added & Improved
+- **Admin Live Overview HUD:** ปรับกล่องมุมขวาบน (`#player-hud-card`) สำหรับบัญชี Admin ให้แสดงสถิติภาพรวมสดของห้องอบรมปัจจุบัน (จำนวนครู, จำนวนคนที่ผ่าน 3/3 ช่วงหลัก, ร้อยละความสำเร็จ และค่าเฉลี่ยภารกิจต่อคน พร้อม Progress Bar ทั้งห้อง) โดยคงปุ่มเครื่องมือวิทยากร (`คลัง 344 Prompts เสริม`, `สุ่มภารกิจ`, `เสียง`) ไว้ครบ
+- **User Management Admin Row Styling:** เพิ่มแถบคาดสีครามด้านซ้าย (`border-l-4 border-l-indigo-500`) และพื้นหลังสีครามอ่อนให้แถว Admin ในตารางจัดการผู้ใช้ พร้อมแทนที่คอลัมน์ภารกิจ/XP ด้วยข้อมูลการใช้งานจริงสำหรับ Admin (`🛡️ ผู้ดูแลหลัก / วิทยากรร่วม`, จำนวนครั้งเข้าใช้งาน, เวลาใช้งานล่าสุด, และป้าย `ไม่นับคะแนน XP`)
+- **UI Polish — `AI-Prompt Studio` Pill:** ปรับ `<p>` เป็น `leading-7` และเปลี่ยนป้ายสีเหลือง `AI-Prompt Studio` เป็น `inline-flex items-center leading-none align-baseline` เพื่อไม่ให้กรอบเกยสระภาษาไทยของบรรทัดข้างเคียง
+
 ## [v2.11.1] - 2026-12-22
 ### Fixed
 - **Firestore Map Deep-Merge Bug:** แก้ไขปัญหาการยกเลิกติ๊กภารกิจ/ล้างข้อความแล้วข้อมูลเก่ายังค้างอยู่ใน Cloud Firestore โดยเปลี่ยน `saveAdminTeacherMissions()` และ `resetTeacherProgress()` จาก `.set(..., { merge: true })` เป็น `.update(...)` เพื่อแทนที่ map `completed`/`notes`/`quizSolved` ทั้งก้อน และเปลี่ยน `saveState()` เป็น `.set(payload, { mergeFields: Object.keys(payload) })` เพื่อคงความสามารถสร้างเอกสารใหม่พร้อมแทนที่ map ที่อัปเดตจริงโดยไม่แตะฟิลด์สิทธิ์หรือผลสอบ

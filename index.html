@@ -255,8 +255,8 @@
               ด้วย AI-Prompt ครูไทย และการนิเทศเพื่อการพัฒนา
             </span>
           </h1>
-          <p class="text-slate-600 text-xs sm:text-sm mt-1.5 leading-relaxed">
-            ภารกิจกู้ชีพครูไทย &amp; ผู้นำวิชาการ (เช้า 10 สถานการณ์ • สาย Canva 1 • บ่าย 5 • ผอ. 2) • เลือกการ์ดที่ตรงกับปัญหาจริงแล้วใช้อาวุธ <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-semibold border border-amber-300 whitespace-nowrap">AI-Prompt Studio</span> พิชิตปัญหา!
+          <p class="text-slate-600 text-xs sm:text-sm mt-1.5 leading-7">
+            ภารกิจกู้ชีพครูไทย &amp; ผู้นำวิชาการ (เช้า 10 สถานการณ์ • สาย Canva 1 • บ่าย 5 • ผอ. 2) • เลือกการ์ดที่ตรงกับปัญหาจริงแล้วใช้อาวุธ <span class="inline-flex items-center bg-amber-100 text-amber-900 px-2 py-0.5 mx-0.5 rounded-md font-bold border border-amber-300 leading-none align-baseline whitespace-nowrap">AI-Prompt Studio</span> พิชิตปัญหา!
           </p>
         </div>
 
@@ -272,7 +272,8 @@
                 <span id="player-title" class="text-sm font-bold text-slate-800 truncate">ครูผู้กล้าหน้าใหม่</span>
               </div>
               <div class="text-xs text-slate-600 mt-0.5">
-                คะแนนสะสม: <strong id="xp-count" class="text-teal-700 font-bold">0</strong> XP • ผ่านเกณฑ์ <strong id="completed-count" class="text-sky-700 font-bold">0/3 ช่วง</strong>
+                <span id="hud-teacher-stats">คะแนนสะสม: <strong id="xp-count" class="text-teal-700 font-bold">0</strong> XP • ผ่านเกณฑ์ <strong id="completed-count" class="text-sky-700 font-bold">0/3 ช่วง</strong></span>
+                <span id="hud-admin-stats" class="hidden font-medium text-indigo-900/90">ครู 0 คน • ผ่าน 3/3 แล้ว 0 คน (0%) • เฉลี่ย 0.0 ใบ/คน</span>
               </div>
               <!-- Progress Bar -->
               <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-1.5 border border-slate-300/60">
@@ -1261,7 +1262,7 @@
       <div class="space-y-0.5">
         <p class="font-bold text-slate-800 flex items-center gap-1.5 flex-wrap">
           <span>🏛️ กลุ่มงานพัฒนาระบบการจัดการศึกษาตลอดชีวิต กลุ่มนิเทศ ติดตามและประเมินผล</span>
-          <span class="bg-sky-100 text-sky-800 border border-sky-200 font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">v2.11.1</span>
+          <span class="bg-sky-100 text-sky-800 border border-sky-200 font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">v2.12.0</span>
         </p>
         <p class="text-[11px] text-slate-500">สำนักงานศึกษาธิการจังหวัดนครราชสีมา • ติดต่อสอบถาม/ปรึกษาการประยุกต์ใช้ AI เพื่อการศึกษา</p>
       </div>
@@ -4234,8 +4235,38 @@
             : `<button type="button" data-uid="${safeUidAttr}" data-name="${safeNameAttr}" onclick="toggleUserAdminRole(this.dataset.uid, this.dataset.name, false)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold px-2 py-1 rounded-lg transition inline-flex items-center gap-1 shadow-2xs" title="ตั้งเป็นผู้ดูแล/วิทยากร (ไม่นับรวมในทุกสถิติ)"><span>🛡️</span><span>Admin</span></button>`
         ) : "";
 
+        const rowClasses = isUserAdmin
+          ? "bg-indigo-50/70 hover:bg-indigo-100/60 border-l-4 border-l-indigo-500 transition"
+          : (isSuspended ? "bg-amber-50/40 hover:bg-amber-50/70 border-l-4 border-l-amber-400 transition" : "hover:bg-slate-50 transition");
+
+        const col4Html = isUserAdmin ? `
+            <td class="py-2.5 px-2 text-center text-xs whitespace-nowrap">
+              <span class="font-bold text-indigo-800">${isCoreAdmin ? '🛡️ ผู้ดูแลหลัก' : '🛡️ วิทยากรร่วม'}</span>
+              <span class="text-[10px] text-indigo-600/80 block mt-0.5">เข้าใช้งาน ${Math.max(0, Number(t.loginCount || 0)).toLocaleString()} ครั้ง</span>
+            </td>
+        ` : `
+            <td class="py-2.5 px-2 text-center text-xs whitespace-nowrap">
+              <span class="font-bold text-slate-700">${missionsDone} ภารกิจ</span>
+              <span class="text-[10px] text-slate-400 block mt-0.5">ควิซ: ${quizDone} | เกม: ${t.arcadeHighScore || 0}</span>
+            </td>
+        `;
+
+        const adminLastSeen = t.lastActiveAt
+          ? formatThaiDateTimeShort(t.lastActiveAt)
+          : (t.updatedAt || "ยังไม่มีบันทึก");
+        const col5Html = isUserAdmin ? `
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">
+              <span class="text-[11px] font-bold text-slate-700 block">${escapeHtml(adminLastSeen)}</span>
+              <span class="text-[10px] text-slate-400 font-medium block mt-0.5">ไม่นับคะแนน XP</span>
+            </td>
+        ` : `
+            <td class="py-2.5 px-2 text-right font-extrabold text-teal-700 whitespace-nowrap">
+              ${userXp.toLocaleString()} XP
+            </td>
+        `;
+
         return `
-          <tr class="hover:bg-slate-50 transition ${isSuspended ? 'bg-amber-50/30' : ''} ${isSelf ? 'bg-indigo-50/30' : ''}">
+          <tr class="${rowClasses}">
             <td class="py-2.5 px-2.5">
               <div class="flex items-center gap-2 min-w-0 max-w-[230px]">
                 ${avatarThumb}
@@ -4260,13 +4291,8 @@
             <td class="py-2.5 px-2 text-center whitespace-nowrap">
               ${statusBadge}
             </td>
-            <td class="py-2.5 px-2 text-center text-xs whitespace-nowrap">
-              <span class="font-bold text-slate-700">${missionsDone} ภารกิจ</span>
-              <span class="text-[10px] text-slate-400 block mt-0.5">ควิซ: ${quizDone} | เกม: ${t.arcadeHighScore || 0}</span>
-            </td>
-            <td class="py-2.5 px-2 text-right font-extrabold text-teal-700 whitespace-nowrap">
-              ${userXp.toLocaleString()} XP
-            </td>
+            ${col4Html}
+            ${col5Html}
             <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
               <div class="inline-flex items-center gap-1">
                 <button type="button" data-uid="${safeUidAttr}" onclick="openAdminMissionsModal(this.dataset.uid)" class="w-7 h-7 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-lg transition inline-flex items-center justify-center shadow-2xs" title="แก้ไขสถานะภารกิจ 18 ข้อ / ลิงก์ผลงาน (Admin)">
@@ -4983,6 +5009,65 @@
       playTone("click");
     };
 
+    // Update top-right HUD card: Admin Live Overview HUD for Admins, Personal XP HUD for Teachers
+    function updateHudCardAppearance(teacherState) {
+      const cardEl = document.getElementById("player-hud-card");
+      const avatarEl = document.getElementById("avatar-badge");
+      const levelEl = document.getElementById("player-level");
+      const titleEl = document.getElementById("player-title");
+      const barEl = document.getElementById("progress-bar");
+      const teacherStatsEl = document.getElementById("hud-teacher-stats");
+      const adminStatsEl = document.getElementById("hud-admin-stats");
+      if (!cardEl || !avatarEl || !levelEl || !titleEl || !barEl) return;
+
+      if (checkIsAdmin()) {
+        const activeSessId = (state.currentSession && state.currentSession.id) ? state.currentSession.id : "KK-2569";
+        const participants = getParticipantTeachers(activeSessId, "all");
+        const totalMembers = participants.length;
+        let passedAll3 = 0;
+        let totalMissions = 0;
+        participants.forEach(t => {
+          const comp = t.completed || {};
+          const mDone = cards.filter(c => c.group === "morning" && comp[c.id]).length;
+          const sDone = cards.filter(c => c.group === "shared" && comp[c.id]).length;
+          const aDone = cards.filter(c => c.group === "afternoon" && comp[c.id]).length;
+          const eDone = cards.filter(c => c.group === "executive" && comp[c.id]).length;
+          totalMissions += mDone + sDone + aDone + eDone;
+          if (mDone >= 1 && sDone >= 1 && aDone >= 1) passedAll3 += 1;
+        });
+        const passPct = totalMembers > 0 ? Math.round((passedAll3 / totalMembers) * 100) : 0;
+        const avgMissions = totalMembers > 0 ? (totalMissions / totalMembers).toFixed(1) : "0.0";
+
+        cardEl.className = "w-full lg:w-[370px] shrink-0 bg-gradient-to-r from-indigo-50 via-sky-50 to-teal-50 border border-indigo-200 rounded-2xl p-3.5 flex flex-col gap-3";
+        avatarEl.className = "w-11 h-11 rounded-2xl bg-white border-2 border-indigo-300 shadow-sm flex items-center justify-center text-2xl shrink-0";
+        avatarEl.innerText = "🛡️";
+        levelEl.className = "text-xs font-bold bg-indigo-600 text-white px-2 py-0.5 rounded-full shrink-0";
+        levelEl.innerText = "Admin";
+        titleEl.innerText = `ภาพรวมห้อง ${activeSessId}`;
+        if (teacherStatsEl) teacherStatsEl.classList.add("hidden");
+        if (adminStatsEl) {
+          adminStatsEl.classList.remove("hidden");
+          adminStatsEl.innerText = `ครู ${totalMembers} คน • ผ่าน 3/3 แล้ว ${passedAll3} คน (${passPct}%) • เฉลี่ย ${avgMissions} ใบ/คน`;
+        }
+        barEl.className = "h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400 transition-all duration-500";
+        barEl.style.width = `${passPct}%`;
+        return;
+      }
+
+      cardEl.className = "w-full lg:w-[370px] shrink-0 bg-gradient-to-r from-sky-50 via-teal-50 to-amber-50 border border-sky-200 rounded-2xl p-3.5 flex flex-col gap-3";
+      avatarEl.className = "w-11 h-11 rounded-2xl bg-white border-2 border-amber-300 shadow-sm flex items-center justify-center text-2xl float-badge shrink-0";
+      levelEl.className = "text-xs font-bold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full shrink-0";
+      barEl.className = "h-full bg-gradient-to-r from-sky-400 via-teal-400 to-emerald-400 transition-all duration-500";
+      if (adminStatsEl) adminStatsEl.classList.add("hidden");
+      if (teacherStatsEl) teacherStatsEl.classList.remove("hidden");
+      if (teacherState) {
+        levelEl.innerText = teacherState.level;
+        titleEl.innerText = teacherState.title;
+        avatarEl.innerText = teacherState.avatar;
+        barEl.style.width = `${teacherState.progressPct}%`;
+      }
+    }
+
     // Calculate XP & Update Goal-Based HUD (3 Core Stages: Morning >=1 + Shared 1 + Afternoon >=1, or Executive 2/2)
     function calculateStats() {
       const completedIds = Object.keys(state.completed).filter(k => state.completed[k]);
@@ -5027,9 +5112,7 @@
         avatar = "⚡";
       }
 
-      document.getElementById("player-level").innerText = level;
-      document.getElementById("player-title").innerText = title;
-      document.getElementById("avatar-badge").innerText = avatar;
+      updateHudCardAppearance({ level, title, avatar, progressPct });
 
       // Goal-Based Section Badges (Matches "เลือกคนละ 1 ภารกิจ")
       const morningBadge = document.getElementById("status-morning");
@@ -5399,6 +5482,7 @@
       syncCurrentUserIntoTeachersList();
       updateSessionHeaderBadges();
       renderStatsSchoolFilterChips();
+      updateHudCardAppearance();
 
       // Exclude Admin & Scope to Active Session and School Filter
       const teachers = getParticipantTeachers();
