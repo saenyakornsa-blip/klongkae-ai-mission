@@ -183,7 +183,7 @@
     <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
         <div>
-          <span class="text-xs font-extrabold text-teal-700 uppercase tracking-wide">ส่วนที่ 2 • โซ่คำสั่ง 3 ขั้นต่อเนื่อง (True Multi-Turn Chain)</span>
+          <span id="steps-section-badge" class="text-xs font-extrabold text-teal-700 uppercase tracking-wide">ส่วนที่ 2 • โซ่คำสั่ง 3 ขั้นต่อเนื่อง (True Multi-Turn Chain)</span>
           <h2 id="steps-heading" class="font-head text-lg sm:text-xl font-extrabold text-slate-900">คัดลอกไปวางใน Google Gemini ทีละขั้นตามลำดับ (ไม่ต้องกรอกซ้ำ)</h2>
         </div>
         <div class="flex items-center gap-2">
@@ -195,7 +195,7 @@
 
       <div class="bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm text-sky-900 flex items-start gap-2">
         <span class="text-base">💡</span>
-        <span><strong>กฎทองหน้างาน:</strong> 1 ภารกิจให้กด <strong>"+ แชตใหม่"</strong> ใน <span id="golden-rule-ai">Google Gemini</span> เสมอ แล้ววาง <strong>ขั้นที่ 1 ➔ รอตอบ ➔ วางขั้นที่ 2 ➔ รอตอบ ➔ วางขั้นที่ 3</strong> ในแชตเดียวกัน เพื่อให้ได้ชิ้นงานที่สมบูรณ์พร้อมนำไปใช้จริงครับ</span>
+        <span><strong>กฎทองหน้างาน:</strong> 1 ภารกิจให้กด <strong>"+ แชตใหม่"</strong> ใน <span id="golden-rule-ai">Google Gemini</span> เสมอ แล้ววาง <strong id="golden-rule-steps-flow">ขั้นที่ 1 ➔ รอตอบ ➔ ขั้นที่ 2 ➔ รอตอบ ➔ ขั้นที่ 3</strong> ในแชตเดียวกัน เพื่อให้ได้ชิ้นงานที่สมบูรณ์พร้อมนำไปใช้จริงครับ</span>
       </div>
 
       <div id="steps-container" class="space-y-4"></div>
@@ -218,6 +218,7 @@
           📝 วางลิงก์ชิ้นงานจริง (Canva / Google Drive / Gemini Share) หรือสรุปสิ่งที่คุณครูทำเสร็จจริง:
         </label>
         <textarea id="evidence-note" rows="3" placeholder="เช่น วางลิงก์ https://www.canva.com/... หรือสรุปสั้นๆ ว่าสร้างแผน/ใบงานอะไรเสร็จแล้ว (ต้องกรอกก่อนกดบันทึก)" class="w-full text-xs sm:text-sm px-3.5 py-2.5 rounded-2xl border border-emerald-300 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        <div id="link-hygiene-alert" class="hidden mt-2 rounded-xl px-3 py-2 text-xs leading-relaxed border"></div>
         <p class="text-[11px] text-emerald-800/80 mt-1">💡 ระบบจะไม่เติมข้อความหลอกให้อัตโนมัติ เพื่อป้องกันการส่งงานที่ยังทำไม่เสร็จขึ้นนิทรรศการครับ</p>
       </div>
 
@@ -241,7 +242,7 @@
       <div class="space-y-0.5">
         <p class="font-bold text-slate-800 flex items-center gap-1.5 flex-wrap">
           <span>🏛️ กลุ่มงานพัฒนาระบบการจัดการศึกษาตลอดชีวิต กลุ่มนิเทศ ติดตามและประเมินผล</span>
-          <span class="bg-sky-100 text-sky-800 border border-sky-200 font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">v2.10.0</span>
+          <span class="bg-sky-100 text-sky-800 border border-sky-200 font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">v2.11.0</span>
         </p>
         <p class="text-[11px] text-slate-500">สำนักงานศึกษาธิการจังหวัดนครราชสีมา • ติดต่อสอบถาม/ปรึกษาการประยุกต์ใช้ AI เพื่อการศึกษา</p>
       </div>
@@ -276,11 +277,13 @@
       const BOARD_KEY = isTestMode ? "klongkae_test_sandbox_v1" : "klongkae_mission_bright_v2";
 
       let boardUser = null;
+      let boardNotes = {};
       try {
         const rawBoard = localStorage.getItem(BOARD_KEY);
         if (rawBoard) {
           const parsedBoard = JSON.parse(rawBoard);
           boardUser = parsedBoard && parsedBoard.user ? parsedBoard.user : null;
+          boardNotes = parsedBoard && parsedBoard.notes && typeof parsedBoard.notes === "object" ? parsedBoard.notes : {};
         }
       } catch (e) {}
 
@@ -454,17 +457,32 @@
           ? Object.assign({}, studioMemory.drafts[mission.code])
           : {};
         let usedCarryOver = null;
+        let autoFormatApplied = false;
 
-        // Carry-over from Morning -> S01 or A02-A05
-        if (mission.carryOverFrom === "morning" && studioMemory.morning) {
+        // Carry-over from Morning (or E01) -> S01 Canva Smart Adapter
+        if (mission.family === "canva_media") {
+          const src = studioMemory.morning || (studioMemory.E01 ? {
+            code: "E01",
+            subjectTopic: studioMemory.E01.strategicGoal || studioMemory.E01.schoolModel,
+            grade: "ผู้บริหาร / คณะกรรมการสถานศึกษา / ผู้ปกครอง"
+          } : null);
+          if (src) {
+            if (!savedDraft.morningTopic && src.subjectTopic) { savedDraft.morningTopic = src.subjectTopic + " (จากภารกิจ #" + src.code + ")"; usedCarryOver = src.code; }
+            if (!savedDraft.grade && src.grade) { savedDraft.grade = src.grade; usedCarryOver = src.code; }
+            if (!savedDraft.mediaFormat && window.STUDIO_HELPERS && window.STUDIO_HELPERS.recommendCanvaFormat) {
+              savedDraft.mediaFormat = window.STUDIO_HELPERS.recommendCanvaFormat(src.code);
+              usedCarryOver = src.code;
+              autoFormatApplied = true;
+            }
+          }
+        } else if (mission.carryOverFrom === "morning" && studioMemory.morning && mission.family === "qa_docs") {
           const m = studioMemory.morning;
-          if (mission.family === "canva_media") {
-            if (!savedDraft.morningTopic && m.subjectTopic) { savedDraft.morningTopic = m.subjectTopic + " (จากภารกิจ #" + m.code + ")"; usedCarryOver = m.code; }
-            if (!savedDraft.grade && m.grade) { savedDraft.grade = m.grade; usedCarryOver = m.code; }
-          } else if (mission.family === "qa_docs") {
-            if (!savedDraft.morningInnovation && m.subjectTopic) { savedDraft.morningInnovation = m.subjectTopic + " (ต่อยอดจากภารกิจ #" + m.code + ")"; usedCarryOver = m.code; }
-            if (!savedDraft.gradeTarget && m.grade) { savedDraft.gradeTarget = m.grade; usedCarryOver = m.code; }
-            if (!savedDraft.evidenceResult && m.studentGap) { savedDraft.evidenceResult = m.studentGap; usedCarryOver = m.code; }
+          if (!savedDraft.morningInnovation && m.subjectTopic) { savedDraft.morningInnovation = m.subjectTopic + " (ต่อยอดจากภารกิจ #" + m.code + ")"; usedCarryOver = m.code; }
+          if (!savedDraft.gradeTarget && m.grade) { savedDraft.gradeTarget = m.grade; usedCarryOver = m.code; }
+          // Do NOT copy pre-lesson studentGap into post-lesson evidenceResult for A02 or PLC notes for A03
+          if (mission.code !== "A02" && mission.code !== "A03" && !savedDraft.evidenceResult && m.studentGap) {
+            savedDraft.evidenceResult = m.studentGap;
+            usedCarryOver = m.code;
           }
         }
 
@@ -483,7 +501,7 @@
           if (mission.family === "qa_docs" && !savedDraft.gradeTarget) savedDraft.gradeTarget = urlGrade;
         }
 
-        return { values: savedDraft, carryOverCode: usedCarryOver };
+        return { values: savedDraft, carryOverCode: usedCarryOver, autoFormatApplied: autoFormatApplied };
       }
 
       function saveCurrentToMemory() {
@@ -590,6 +608,12 @@
         });
 
         document.getElementById("chain-progress-pill").textContent = "ทำแล้ว " + doneCount + "/" + steps.length + " ขั้น";
+        const badgeEl = document.getElementById("steps-section-badge");
+        if (badgeEl) badgeEl.textContent = "ส่วนที่ 2 • โซ่คำสั่ง " + steps.length + " ขั้นต่อเนื่อง (True Multi-Turn Chain)";
+        const flowEl = document.getElementById("golden-rule-steps-flow");
+        if (flowEl) {
+          flowEl.textContent = steps.map(function (_, i) { return "ขั้นที่ " + (i + 1); }).join(" ➔ รอตอบ ➔ ");
+        }
       }
 
       function renderDynamicFields() {
@@ -677,8 +701,9 @@
 
         const coBanner = document.getElementById("carryover-banner");
         if (init.carryOverCode) {
-          document.getElementById("carryover-text").textContent =
-            "ดึงข้อมูลจากภารกิจ #" + init.carryOverCode + " ที่คุณบันทึกไว้มาต่อยอดให้อัตโนมัติแล้ว (แก้ไขเพิ่มเติมได้ทันที)";
+          document.getElementById("carryover-text").textContent = init.autoFormatApplied
+            ? "ดึงข้อมูลจากภารกิจ #" + init.carryOverCode + " และเลือกรูปแบบสื่อ Canva ให้ตรงกับภารกิจต้นทางอัตโนมัติแล้ว (แก้ไขได้ทันที)"
+            : "ดึงข้อมูลจากภารกิจ #" + init.carryOverCode + " ที่คุณบันทึกไว้มาต่อยอดให้อัตโนมัติแล้ว (แก้ไขเพิ่มเติมได้ทันที)";
           coBanner.classList.remove("hidden");
         } else {
           coBanner.classList.add("hidden");
@@ -687,6 +712,68 @@
         renderDynamicFields();
         renderSteps();
         document.getElementById("evidence-note").value = "";
+        updateLinkHygieneAlert();
+      }
+
+      function normalizeUrlForDup(u) {
+        return String(u || "").trim().replace(/\/+$/, "").toLowerCase();
+      }
+
+      function inspectSubmissionLink(noteText, missionCode, missionId) {
+        const text = String(noteText || "");
+        const urls = (text.match(/https?:\/\/[^\s"'<>]+/gi) || []).map(function (u) { return u.replace(/[),.;]+$/, ""); });
+        const critical = [];
+        const hints = [];
+
+        urls.forEach(function (u) {
+          if (/canva\.com\/chat\//i.test(u)) {
+            critical.push("ตรวจพบลิงก์หน้าแชต Canva AI (canva.com/chat/) คนอื่นเปิดชมในนิทรรศการไม่ได้ กรุณากด 'แชร์' → คัดลอกลิงก์รูปแบบ canva.link แทนครับ");
+          } else if (/canva\.com\/design\/[^?\s]+\/edit/i.test(u)) {
+            critical.push("ตรวจพบลิงก์แก้ไขส่วนตัว Canva (/edit) คนอื่นอาจเปิดดูไม่ได้ กรุณากด 'แชร์' → 'ทุกคนที่มีลิงก์ดูได้' → คัดลอกลิงก์ canva.link แทนครับ");
+          }
+          const nu = normalizeUrlForDup(u);
+          Object.keys(boardNotes || {}).forEach(function (otherId) {
+            if (String(otherId) === String(missionId)) return;
+            const otherText = String(boardNotes[otherId] || "");
+            const otherUrls = (otherText.match(/https?:\/\/[^\s"'<>]+/gi) || []).map(function (x) { return normalizeUrlForDup(x.replace(/[),.;]+$/, "")); });
+            if (otherUrls.indexOf(nu) !== -1) {
+              const otherMission = window.STUDIO_HELPERS.getMission(otherId);
+              const otherCode = otherMission ? "#" + otherMission.code : "#" + otherId;
+              critical.push("ลิงก์นี้ซ้ำกับผลงานที่คุณส่งไว้แล้วในภารกิจ " + otherCode + " กรุณาตรวจสอบว่าวางลิงก์ตรงภารกิจหรือไม่");
+            }
+          });
+        });
+
+        if (missionCode === "S01" && urls.length > 0) {
+          const hasCanva = urls.some(function (u) { return /canva\.(com|link)/i.test(u); });
+          const hasDoc = urls.some(function (u) { return /docs\.google\.com/i.test(u); });
+          if (hasDoc && !hasCanva) {
+            hints.push("คำแนะนำสำหรับ #S01: ตรวจพบลิงก์ Google Docs หากคุณทำชิ้นงานภาพใน Canva เสร็จแล้ว แนะนำให้วางลิงก์แชร์ canva.link เพื่อให้ผู้ชมเห็นชิ้นงานภาพโดยตรงครับ");
+          }
+        }
+
+        return {
+          critical: Array.from(new Set(critical)),
+          hints: Array.from(new Set(hints))
+        };
+      }
+
+      function updateLinkHygieneAlert() {
+        const el = document.getElementById("link-hygiene-alert");
+        if (!el) return;
+        const noteText = document.getElementById("evidence-note").value.trim();
+        if (!noteText) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+        const res = inspectSubmissionLink(noteText, currentMission.code, currentMission.id);
+        if (res.critical.length > 0) {
+          el.className = "mt-2 rounded-xl px-3 py-2 text-xs leading-relaxed border bg-rose-50 border-rose-300 text-rose-900 font-semibold space-y-1";
+          el.innerHTML = res.critical.map(function (m) { return "<div>⚠️ " + m + "</div>"; }).join("");
+        } else if (res.hints.length > 0) {
+          el.className = "mt-2 rounded-xl px-3 py-2 text-xs leading-relaxed border bg-amber-50 border-amber-300 text-amber-900 font-medium space-y-1";
+          el.innerHTML = res.hints.map(function (m) { return "<div>💡 " + m + "</div>"; }).join("");
+        } else {
+          el.classList.add("hidden");
+          el.innerHTML = "";
+        }
       }
 
       // Wire Controls
@@ -735,6 +822,7 @@
 
       document.getElementById("evidence-note").addEventListener("input", function () {
         noteManuallyEdited = true;
+        updateLinkHygieneAlert();
       });
 
       document.getElementById("btn-redraft-note").addEventListener("click", function () {
@@ -752,10 +840,20 @@
           return;
         }
 
+        const linkCheck = inspectSubmissionLink(noteText, currentMission.code, currentMission.id);
+        if (linkCheck.critical.length > 0) {
+          const proceed = confirm("⚠️ ตรวจพบจุดที่อาจทำให้ผู้ชมเปิดดูผลงานไม่ได้ หรือส่งลิงก์ซ้ำ:\n\n• " + linkCheck.critical.join("\n• ") + "\n\nกด 'ตกลง' หากยืนยันส่งตามนี้ หรือกด 'ยกเลิก' เพื่อกลับไปแก้ไขลิงก์ก่อนครับ");
+          if (!proceed) {
+            noteEl.focus();
+            return;
+          }
+        }
+
+        const totalSteps = currentMission.buildSteps(currentValues, userSchool).length;
         const doneMap = (studioMemory.stepDone && studioMemory.stepDone[currentMission.code]) || {};
-        const doneSteps = [0, 1, 2].filter(function (i) { return !!doneMap[i]; }).length;
-        if (doneSteps < 3) {
-          const ok = confirm("คุณเพิ่งติ๊กทำไป " + doneSteps + "/3 ขั้นตอน แน่ใจหรือไม่ว่าต้องการบันทึกพิชิตภารกิจและส่งผลงานขึ้นนิทรรศการตอนนี้?");
+        const doneSteps = Array.from({ length: totalSteps }, function (_, i) { return i; }).filter(function (i) { return !!doneMap[i]; }).length;
+        if (doneSteps < totalSteps) {
+          const ok = confirm("คุณเพิ่งติ๊กทำไป " + doneSteps + "/" + totalSteps + " ขั้นตอน แน่ใจหรือไม่ว่าต้องการบันทึกพิชิตภารกิจและส่งผลงานขึ้นนิทรรศการตอนนี้?");
           if (!ok) return;
         }
 

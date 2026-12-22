@@ -1261,7 +1261,7 @@
       <div class="space-y-0.5">
         <p class="font-bold text-slate-800 flex items-center gap-1.5 flex-wrap">
           <span>🏛️ กลุ่มงานพัฒนาระบบการจัดการศึกษาตลอดชีวิต กลุ่มนิเทศ ติดตามและประเมินผล</span>
-          <span class="bg-sky-100 text-sky-800 border border-sky-200 font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">v2.10.0</span>
+          <span class="bg-sky-100 text-sky-800 border border-sky-200 font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">v2.11.0</span>
         </p>
         <p class="text-[11px] text-slate-500">สำนักงานศึกษาธิการจังหวัดนครราชสีมา • ติดต่อสอบถาม/ปรึกษาการประยุกต์ใช้ AI เพื่อการศึกษา</p>
       </div>
@@ -2446,14 +2446,14 @@
         code: "S01",
         group: "shared",
         icon: "🎨",
-        title: "ใบงานเดิมเริ่มจืด อยากยืดสมองเด็กด้วย Canva",
-        desc: "ใบงานขาวดำตัวหนังสือล้วน เด็กเบื่อหน่าย ไม่กระตุ้นการคิดสร้างสรรค์ตามจุดเน้นนวัตกรรมโรงเรียน",
-        task: "นำเนื้อหาจากการ์ดช่วงเช้า มาสร้างสคริปต์ Infographic & Design Brief เพื่อทำใบงานภาพสีสันสดใสต่อใน Canva",
+        title: "แปลงผลงานเช้าเป็นสื่อภาพ & เครื่องมือพร้อมใช้ด้วย Canva",
+        desc: "ผลงานช่วงเช้ายังเป็นตัวหนังสือยาว เด็กหรือผู้ปกครองอ่านไม่สนุก ไม่สอดคล้องกับรูปแบบกิจกรรมจริงของแต่ละภารกิจ",
+        task: "นำเนื้อหาจากการ์ดช่วงเช้า มาแปลงเป็นสื่อ Canva ที่ตรงงานจริง (ใบงานภาพ / ป้ายฐาน-Flash Cards / บัตรคู่หู-อินโฟกราฟิก / โปสเตอร์นำเสนอ) และส่งเป็นลิงก์ canva.link",
         badge: "สื่อสร้างสรรค์ (ทุกคน)",
         bcolor: "bg-pink-100 text-pink-800 border-pink-300",
         cardBg: "hover:border-pink-400",
         quizOptions: [
-          { text: "แปลงเนื้อหาจากแผนช่วงเช้าเป็นโครงสร้างใบงานภาพ (Visual Worksheet) สีสันสดใสสำหรับนำไปจัดวางใน Canva", correct: true },
+          { text: "เลือกรูปแบบสื่อ Canva ให้ตรงกับภารกิจช่วงเช้า (ใบงาน / ป้ายฐาน / การ์ดคู่หู / โปสเตอร์) แล้วแชร์เป็นลิงก์ canva.link", correct: true },
           { text: "พิมพ์โจทย์ตัวอักษรขนาด 10 pt อัดแน่นเต็มหน้ากระดาษ A4 โดยไม่มีพื้นที่วาดภาพ", correct: false }
         ]
       },
@@ -5281,6 +5281,29 @@
       const c = cards.find(item => item.id === id);
       const noteVal = document.getElementById("m-note-input").value.trim();
       if (noteVal) {
+        const urls = (noteVal.match(/https?:\/\/[^\s"'<>]+/gi) || []).map(u => u.replace(/[),.;]+$/, ""));
+        const warnings = [];
+        urls.forEach(u => {
+          if (/canva\.com\/chat\//i.test(u)) {
+            warnings.push("ตรวจพบลิงก์หน้าแชต Canva AI (canva.com/chat/) คนอื่นเปิดชมในนิทรรศการไม่ได้ แนะนำแชร์เป็นลิงก์ canva.link แทน");
+          } else if (/canva\.com\/design\/[^?\s]+\/edit/i.test(u)) {
+            warnings.push("ตรวจพบลิงก์แก้ไขส่วนตัว Canva (/edit) แนะนำกด 'แชร์' → 'ทุกคนที่มีลิงก์ดูได้' → คัดลอกลิงก์ canva.link แทน");
+          }
+          const nu = u.toLowerCase().replace(/\/+$/, "");
+          Object.keys(state.notes || {}).forEach(otherId => {
+            if (otherId === id) return;
+            const otherUrls = (String(state.notes[otherId] || "").match(/https?:\/\/[^\s"'<>]+/gi) || []).map(x => x.replace(/[),.;]+$/, "").toLowerCase().replace(/\/+$/, ""));
+            if (otherUrls.includes(nu)) {
+              const oc = cards.find(item => item.id === otherId);
+              warnings.push(`ลิงก์นี้ซ้ำกับภารกิจ #${oc ? (oc.code || otherId) : otherId} ที่คุณส่งไว้แล้ว`);
+            }
+          });
+        });
+        if (warnings.length > 0) {
+          const uniq = Array.from(new Set(warnings));
+          const ok = confirm(`⚠️ ตรวจพบจุดที่ควรตรวจสอบก่อนบันทึก:\n\n• ${uniq.join("\n• ")}\n\nกด 'ตกลง' หากยืนยันบันทึก หรือกด 'ยกเลิก' เพื่อแก้ไขลิงก์ก่อนครับ`);
+          if (!ok) return;
+        }
         state.notes[id] = noteVal;
       }
 
@@ -7560,7 +7583,7 @@
             missionIcon: "🎨",
             missionBadge: "สื่อสร้างสรรค์ (ทุกคน)",
             missionBadgeColor: "bg-pink-100 text-pink-800 border-pink-300",
-            missionTitle: "ใบงานเดิมเริ่มจืด อยากยืดสมองเด็กด้วย Canva",
+            missionTitle: "แปลงผลงานเช้าเป็นสื่อภาพ & เครื่องมือพร้อมใช้ด้วย Canva",
             noteText: "แปลงแผนร้อยละเชื่อมตลาดนัดชุมชนเป็น Visual Worksheet 1 หน้า พร้อมสีพาสเทลสบายตา https://www.canva.com/",
             urls: ["https://www.canva.com/"],
             updatedAt: "11:20 น."
