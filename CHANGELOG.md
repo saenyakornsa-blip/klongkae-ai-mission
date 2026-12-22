@@ -8,6 +8,10 @@
 
 ---
 
+## [v2.11.1] - 2026-12-22
+### Fixed
+- **Firestore Map Deep-Merge Bug:** แก้ไขปัญหาการยกเลิกติ๊กภารกิจ/ล้างข้อความแล้วข้อมูลเก่ายังค้างอยู่ใน Cloud Firestore โดยเปลี่ยน `saveAdminTeacherMissions()` และ `resetTeacherProgress()` จาก `.set(..., { merge: true })` เป็น `.update(...)` เพื่อแทนที่ map `completed`/`notes`/`quizSolved` ทั้งก้อน และเปลี่ยน `saveState()` เป็น `.set(payload, { mergeFields: Object.keys(payload) })` เพื่อคงความสามารถสร้างเอกสารใหม่พร้อมแทนที่ map ที่อัปเดตจริงโดยไม่แตะฟิลด์สิทธิ์หรือผลสอบ
+
 ## [v2.11.0] - 2026-12-22
 ### Changed & Added
 - **Adaptive 2–3 Step Chains (ตามประเภทชิ้นงาน):** ปลดล็อก hardcode `3` ขั้นใน `studio.html` ให้รองรับโซ่คำสั่งแบบยืดหยุ่น: คง **3 ขั้นละเอียด** สำหรับแผนการสอน/วิจัย/ว.PA/ผู้บริหาร (`M01–M10`, `A04`, `A05`, `E01`, `E02`) และยุบ **2 ขั้นกระชับ** พอดี 1 หน้า A4 สำหรับกลุ่ม One-Page & สื่อ (`S01`, `A01`, `A02`, `A03`)
