@@ -1262,7 +1262,7 @@
       <div class="space-y-0.5">
         <p class="font-bold text-slate-800 flex items-center gap-1.5 flex-wrap">
           <span>🏛️ กลุ่มงานพัฒนาระบบการจัดการศึกษาตลอดชีวิต กลุ่มนิเทศ ติดตามและประเมินผล</span>
-          <span class="bg-sky-100 text-sky-800 border border-sky-200 font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">v2.12.0</span>
+          <span class="bg-sky-100 text-sky-800 border border-sky-200 font-mono font-extrabold text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap">v2.12.1</span>
         </p>
         <p class="text-[11px] text-slate-500">สำนักงานศึกษาธิการจังหวัดนครราชสีมา • ติดต่อสอบถาม/ปรึกษาการประยุกต์ใช้ AI เพื่อการศึกษา</p>
       </div>
@@ -10155,8 +10155,10 @@
     }
 
     // Track anonymous public guest visits (strictly monotonic +1 per browser session per day/tab)
+    const guestVisitInFlight = new Set();
     function trackPublicGuestVisit(tabName) {
       if (state.user || state.isTestMode || !state.firebaseConnected || !firestoreDb) return;
+      if (firebaseAuth && firebaseAuth.currentUser) return;
       const publicFieldMap = {
         gallery: "galleryVisits",
         stats: "statsVisits",
@@ -10174,44 +10176,39 @@
       let needTotal = false;
       let needTab = false;
       try {
-        if (!sessionStorage.getItem(sessionKey)) {
-          needTotal = true;
-          sessionStorage.setItem(sessionKey, "1");
-        }
-        if (fieldName && !sessionStorage.getItem(tabKey)) {
-          needTab = true;
-          sessionStorage.setItem(tabKey, "1");
-        }
+        if (!sessionStorage.getItem(sessionKey)) needTotal = true;
+        if (fieldName && !sessionStorage.getItem(tabKey)) needTab = true;
       } catch (e) {
         return;
       }
       if (!needTotal && !needTab) return;
 
-      const inc = firebase.firestore.FieldValue.increment(1);
+      const flightKey = `${docId}_${needTotal ? 1 : 0}_${fieldName || "none"}`;
+      if (guestVisitInFlight.has(flightKey)) return;
+      guestVisitInFlight.add(flightKey);
+
       const ref = firestoreDb.collection("klongkae_guest_visits").doc(docId);
+      // Write-only atomic upsert: set({merge:true}) + FieldValue.increment works for BOTH create & update
+      // (ref.update() on a missing admin-only-read doc returns permission-denied instead of not-found!)
       const payload = {
         sessionId: sessId,
         date: dateStr,
+        totalVisits: firebase.firestore.FieldValue.increment(needTotal ? 1 : 0),
         lastVisitAt: d.toISOString()
       };
-      if (needTotal) payload.totalVisits = inc;
-      if (needTab && fieldName) payload[fieldName] = inc;
+      if (needTab && fieldName) {
+        payload[fieldName] = firebase.firestore.FieldValue.increment(1);
+      }
 
-      // Write-only monotonic increment (NO ref.get() — read is strictly Admin-only!)
-      const initDoc = {
-        sessionId: sessId,
-        date: dateStr,
-        totalVisits: needTotal ? 1 : 0,
-        galleryVisits: (needTab && fieldName === "galleryVisits") ? 1 : 0,
-        statsVisits: (needTab && fieldName === "statsVisits") ? 1 : 0,
-        reportVisits: (needTab && fieldName === "reportVisits") ? 1 : 0,
-        badgesVisits: (needTab && fieldName === "badgesVisits") ? 1 : 0,
-        lastVisitAt: d.toISOString()
-      };
-      ref.update(payload).catch(err => {
-        if (err && (err.code === "not-found" || String(err.message || "").includes("No document to update"))) {
-          return ref.set(initDoc).catch(() => {});
-        }
+      ref.set(payload, { merge: true }).then(() => {
+        try {
+          if (needTotal) sessionStorage.setItem(sessionKey, "1");
+          if (needTab && tabKey) sessionStorage.setItem(tabKey, "1");
+        } catch (e) {}
+      }).catch(err => {
+        console.warn("Guest visit track skipped:", err && err.code ? err.code : err);
+      }).finally(() => {
+        guestVisitInFlight.delete(flightKey);
       });
     }
 

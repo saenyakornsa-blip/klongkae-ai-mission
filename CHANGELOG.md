@@ -8,6 +8,10 @@
 
 ---
 
+## [v2.12.1] - 2026-12-23
+### Fixed
+- **Guest Visit Counter (`klongkae_guest_visits`):** แก้ไขบั๊กที่โหมดผู้ชมทั่วไปไม่ถูกนับสถิติรายวันเลย สาเหตุเพราะเมื่อเอกสารรายวันยังไม่มีใน Firestore คำสั่ง `ref.update()` จะถูก Security Rules คืน `permission-denied` แทน `not-found` ทำให้ fallback `ref.set()` ไม่เคยทำงาน (และ `sessionStorage` ถูกตั้งค่าล่วงหน้าไปแล้ว) → เปลี่ยนเป็น atomic `ref.set(payload, { merge: true })` ร่วมกับ `FieldValue.increment(1/0)`, เพิ่ม `in-flight` guard, ข้ามเมื่อมี `firebaseAuth.currentUser`, และบันทึก `sessionStorage` เฉพาะหลัง `.then()` สำเร็จเท่านั้น
+
 ## [v2.12.0] - 2026-12-22
 ### Added & Improved
 - **Admin Live Overview HUD:** ปรับกล่องมุมขวาบน (`#player-hud-card`) สำหรับบัญชี Admin ให้แสดงสถิติภาพรวมสดของห้องอบรมปัจจุบัน (จำนวนครู, จำนวนคนที่ผ่าน 3/3 ช่วงหลัก, ร้อยละความสำเร็จ และค่าเฉลี่ยภารกิจต่อคน พร้อม Progress Bar ทั้งห้อง) โดยคงปุ่มเครื่องมือวิทยากร (`คลัง 344 Prompts เสริม`, `สุ่มภารกิจ`, `เสียง`) ไว้ครบ
